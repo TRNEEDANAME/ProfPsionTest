@@ -1,0 +1,83 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Default" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Guid>88b1e259-d262-4101-96ba-7b734c878efd</Guid>
+    <Name>ProfPsionTest</Name>
+    <Description>Description of My XCOM 2 Mod.</Description>
+    <SteamPublishID>0</SteamPublishID>
+    <AssemblyName>ProfPsionTest</AssemblyName>
+    <RootNamespace>ProfPsionTest</RootNamespace>
+    <ProjectGuid>{34861fb3-048b-4425-a2c5-79961c018204}</ProjectGuid>
+  </PropertyGroup>
+  <PropertyGroup>
+    <SolutionRoot>$(MSBuildProjectDirectory)\..\</SolutionRoot>
+    <ScriptsDir>$(SolutionRoot).scripts\\</ScriptsDir>
+    <BuildCommonRoot>$(ScriptsDir)X2ModBuildCommon\</BuildCommonRoot>
+  </PropertyGroup>
+  <Import Project="$(BuildCommonRoot)XCOM2.targets" />
+  <ItemGroup>
+    <Folder Include="Config\" />
+    <Folder Include="Config\Base\" />
+    <Folder Include="Localization\" />
+    <Folder Include="Src\" />
+    <Folder Include="Content\" />
+    <Folder Include="ContentForCook\" />
+    <Folder Include="Src\ProfPsionTest\" />
+    <Folder Include="Src\ProfPsionTest\Classes\" />
+    <Content Include="ReadMe.txt" />
+    <Content Include="ModPreview.jpg" />
+    <Content Include="ContentOptions.json" />
+    <Content Include="Config\Base\XComEditor.ini" />
+    <Content Include="Config\Base\XComEngine.ini" />
+    <Content Include="Config\Base\XComGame.ini" />
+    <Content Include="Config\XComTemplateCreator.ini" />
+    <Content Include="Config\XComTemplateEditor.ini" />
+    <Content Include="Localization\XComGame.int" />
+    <Content Include="Localization\ProfPsionTest.int" />
+    <Content Include="Src\extra_globals.uci" />
+    <Content Include="Src\ProfPsionTest\Classes\X2DLCInfo_ProfPsionTest.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\Help.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\ConfigEngine.uc" />
+    <Content Include="Config\XComClassData.ini" />
+    <Content Include="Config\XcomGameBoard.ini" />
+    <Content Include="Config\XComGameData.ini" />
+    <Content Include="Config\XComGameData_WeaponData.ini" />
+    <Content Include="Config\XComPromotionUIMod.ini" />
+    <Content Include="Config\XComPsiPPSkills.ini" />
+    <Content Include="Config\XComStrategyTuning.ini" />
+    <Content Include="Config\XComWOTC_CostBasedAbilityColors.ini" />
+    <Content Include="Src\ProfPsionTest\Classes\TR_PsiPP_ClassUnlocks.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\UIStrategyScreenListener_TR_PsiPP_ClassUnlocks.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Ability_Envoy.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Ability_TR_PsiPPAbilitySet.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Condition_PsiPP_WeaponTech.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Condition_WOTC_APA_TargetRankRequirement.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2DownloadableContentInfo_ProfTestPsi.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_NeuralNetwork.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_NeuralNetworkAim.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_MindMerge.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_NeuralNetwork.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_NeuralNetwork_Buff.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_NeuralInhibition.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_ProficiencyTier2.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_ProficiencyTier3.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_WOTC_APA_AddAbilitiesToTarget.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2DownloadableContentInfo_ProfPsionTest.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_Immobilise.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_DodgeLoss.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Condition_PsiPP_Health.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_Restoration.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\XComGameState_Effect_PsiPP_Immobilise.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_MindOverMatter.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_MindOverMatter_Will.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_OverKill_AoE.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2EventListener_PsiPP_Disconnect_Overkill.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_CostRefund.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_DrawPower.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Condition_PsiPP_ValidAbilityName.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_CooldownReset.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_ActionPoint.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2EventListener_PsiPP_StunAfterTurnEnd.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Condition_PsiPP_ComeBackToMe.uc" />
+  </ItemGroup>
+</Project>
