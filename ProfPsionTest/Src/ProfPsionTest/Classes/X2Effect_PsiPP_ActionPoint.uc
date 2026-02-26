@@ -8,7 +8,9 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 	local XComGameState_Unit UnitState;
 	local XComGameState_Ability AbilityState;
 	local int i;
+	// local X2Effect Effect;
 	local X2AbilityTemplate					AbilityTemplate;
+	local X2DataTemplate					Template;
 	local int				AbilityCostIndex;
 
 	History = `XCOMHISTORY;
@@ -16,20 +18,22 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 	for (i = 0; i < UnitState.Abilities.Length; ++i)
 	{
 		AbilityState = XComGameState_Ability(History.GetGameStateForObjectID(UnitState.Abilities[i].ObjectID));
-		if (AbilityState == none || AbilityState.GetMyTemplate() == none)
-		{
-			continue;
-		}
-
-		AbilityTemplate = AbilityState.GetMyTemplate();
+		AbilityTemplate = X2AbilityTemplate(Template);
 
 		for( AbilityCostIndex = 0; AbilityCostIndex < AbilityTemplate.AbilityCosts.Length; ++AbilityCostIndex )
 		{
-			if (AbilityTemplate.AbilityCosts[AbilityCostIndex].IsA('X2AbilityCost_ActionPoints') && AbilityTemplate.AbilityCooldown != none && AbilityTemplate.AbilitySourceName == 'eAbilitySource_Psionic')
+			if( AbilityTemplate.AbilityCosts[AbilityCostIndex].IsA('X2AbilityCost_ActionPoints') && AbilityState != none && AbilityState.GetMyTemplate().AbilityCooldown != none && AbilityState.GetMyTemplate().AbilitySourceName == 'eAbilitySource_Psionic')
 			{
 				X2AbilityCost_ActionPoints(AbilityTemplate.AbilityCosts[AbilityCostIndex]).bConsumeAllPoints = false;
 			}
 		}
+
+		// if(AbilityTemplate.AbilityCosts[AbilityCostIndex].IsA('X2AbilityCost_ActionPoints') && AbilityState != none && AbilityState.GetMyTemplate().AbilityCooldown != none && AbilityState.GetMyTemplate().AbilitySourceName == 'eAbilitySource_Psionic')
+		// {
+		// 	AbilityState = XComGameState_Ability(NewGameState.ModifyStateObject(AbilityState.Class, AbilityState.ObjectID));
+		// 	AbilityTemplate.AbilityCosts.bConsumeAllPoints = false;
+		// 	AbilityTemplate.AbilityCosts.iNumPoints = 1;
+		// }
 	}
 }
 

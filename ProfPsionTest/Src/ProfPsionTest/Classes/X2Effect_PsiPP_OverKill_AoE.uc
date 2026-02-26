@@ -18,7 +18,6 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 	local int OverKillDamage;
 	local int TileDeltaX;
 	local int TileDeltaY;
-	local int PreviousHistoryIndex;
 
 	History = `XCOMHISTORY;
 	TargetUnit = XComGameState_Unit(kNewTargetState);
@@ -43,11 +42,6 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 		return;
 	}
 
-	if (Ability.GetMyTemplateName() != 'PsiPP_Disconnect')
-	{
-		return;
-	}
-
 	SourceWeapon = Ability.GetSourceWeapon();
 	if (SourceWeapon != none)
 	{
@@ -67,18 +61,13 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 		}
 	}
 
-	PreviousHistoryIndex = NewGameState.HistoryIndex - 1;
-	PreviousTargetUnit = XComGameState_Unit(History.GetGameStateForObjectID(TargetUnit.ObjectID, eReturnType_Reference, PreviousHistoryIndex));
+	PreviousTargetUnit = XComGameState_Unit(History.GetGameStateForObjectID(TargetUnit.ObjectID, eReturnType_Reference, NewGameState.HistoryIndex - 1));
 	if (PreviousTargetUnit == none)
 	{
-		PreviousTargetUnit = XComGameState_Unit(History.GetGameStateForObjectID(TargetUnit.ObjectID));
-		if (PreviousTargetUnit == none)
-		{
-			return;
-		}
+		return;
 	}
 
-	if (TargetUnit.GetCurrentStat(eStat_HP) > 0 && !TargetUnit.IsDead())
+	if (!TargetUnit.IsDead())
 	{
 		return;
 	}
@@ -127,4 +116,9 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 	}
 
 	super.OnEffectAdded(ApplyEffectParameters, kNewTargetState, NewGameState, NewEffectState);
+}
+
+defaultproperties
+{
+	PsiPP_Disconnect_AoERadiusTiles = 2
 }

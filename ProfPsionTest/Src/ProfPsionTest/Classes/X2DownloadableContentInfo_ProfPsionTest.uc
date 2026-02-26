@@ -158,10 +158,6 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		//! DISCONNECT
 		case 'PsiPP_Disconnect_AP_Cost_ABH': OutString = string(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_Disconnect_AP_Cost); return true;
 		case 'PsiPP_Disconnect_Cooldown_ABH': OutString = string(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_Disconnect_Cooldown); return true;
-		case 'PsiPP_Disconnect_Damage_CV_ABH': OutString = GetDamageRangeString(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_Disconnect_Damage_CV); return true;
-		case 'PsiPP_Disconnect_Damage_MG_ABH': OutString = GetDamageRangeString(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_Disconnect_Damage_MG); return true;
-		case 'PsiPP_Disconnect_Damage_BM_ABH': OutString = GetDamageRangeString(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_Disconnect_Damage_BM); return true;
-		case 'PsiPP_Disconnect_AoERadius_ABH': OutString = string(int(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_Disconnect_AoERadius)); return true;
 		case 'PsiPP_Disconnect_ConsumeAllPoints_ABH':
 			OutString = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_Disconnect_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False;
 			return true;
