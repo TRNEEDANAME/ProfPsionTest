@@ -81,9 +81,7 @@ static protected function EventListenerReturn PsiPP_EmbraceVoidEL(Object EventDa
 	local XComGameState_Ability AbilityState;
 	local XComGameStateHistory History;
 	local XComGameState NewGameState;
-	local EffectAppliedData ApplyData;
 	local X2Effect_Stunned StunnedEffect;
-	local X2AbilityTemplate Template;
 
 	History = `XCOMHISTORY;
 	UnitState = XComGameState_Unit(GameState.GetGameStateForObjectID(XComGameState_Ability(CallbackData).OwnerStateObject.ObjectID));
@@ -96,17 +94,9 @@ static protected function EventListenerReturn PsiPP_EmbraceVoidEL(Object EventDa
 		{
 			NewGameState = class'XComGameStateContext_ChangeContainer'.static.CreateChangeState(string(GetFuncName()));
 			UnitState = XComGameState_Unit(NewGameState.ModifyStateObject(UnitState.Class, UnitState.ObjectID));
-			//  apply the EverVigilantActivated effect directly to the unit
-			ApplyData.EffectRef.LookupType = TELT_AbilityShooterEffects;
-			ApplyData.EffectRef.TemplateEffectLookupArrayIndex = 0;
-			ApplyData.EffectRef.SourceTemplateName = 'PsiPP_EmbraceVoid';
-			ApplyData.PlayerStateObjectRef = UnitState.ControllingPlayer;
-			ApplyData.SourceStateObjectRef = UnitState.GetReference();
-			ApplyData.TargetStateObjectRef = UnitState.GetReference();
 
             StunnedEffect = class'X2StatusEffects'.static.CreateStunnedStatusEffect(2, 100, false);
             StunnedEffect.bRemoveWhenSourceDies = false;
-			Template.AddTargetEffect(StunnedEffect);
             UnitState.SetUnitFloatValue(class'X2AbilityTemplateManager'.default.StunnedName, 1, eCleanup_BeginTurn);
 
             `TACTICALRULES.SubmitGameState(NewGameState);
@@ -125,9 +115,7 @@ static protected function EventListenerReturn PsiPP_GreaterMindMergeEL(Object Ev
 	local XComGameState_Ability AbilityState;
 	local XComGameStateHistory History;
 	local XComGameState NewGameState;
-	local EffectAppliedData ApplyData;
 	local X2Effect_Stunned StunnedEffect;
-	local X2AbilityTemplate Template;
 
 	History = `XCOMHISTORY;
 	UnitState = XComGameState_Unit(GameState.GetGameStateForObjectID(XComGameState_Ability(CallbackData).OwnerStateObject.ObjectID));
@@ -140,17 +128,9 @@ static protected function EventListenerReturn PsiPP_GreaterMindMergeEL(Object Ev
 		{
 			NewGameState = class'XComGameStateContext_ChangeContainer'.static.CreateChangeState(string(GetFuncName()));
 			UnitState = XComGameState_Unit(NewGameState.ModifyStateObject(UnitState.Class, UnitState.ObjectID));
-			//  apply the EverVigilantActivated effect directly to the unit
-			ApplyData.EffectRef.LookupType = TELT_AbilityShooterEffects;
-			ApplyData.EffectRef.TemplateEffectLookupArrayIndex = 0;
-			ApplyData.EffectRef.SourceTemplateName = 'PsiPP_GreaterMindMerge';
-			ApplyData.PlayerStateObjectRef = UnitState.ControllingPlayer;
-			ApplyData.SourceStateObjectRef = UnitState.GetReference();
-			ApplyData.TargetStateObjectRef = UnitState.GetReference();
 
             StunnedEffect = class'X2StatusEffects'.static.CreateStunnedStatusEffect(2, 100, false);
             StunnedEffect.bRemoveWhenSourceDies = false;
-            Template.AddTargetEffect(StunnedEffect);
             UnitState.SetUnitFloatValue(class'X2AbilityTemplateManager'.default.StunnedName, 1, eCleanup_BeginTurn);
 
             `TACTICALRULES.SubmitGameState(NewGameState);
@@ -169,9 +149,7 @@ static protected function EventListenerReturn PsiPP_PowerOfManyEL(Object EventDa
 	local XComGameState_Ability AbilityState;
 	local XComGameStateHistory History;
 	local XComGameState NewGameState;
-	local EffectAppliedData ApplyData;
 	local X2Effect_Stunned StunnedEffect;
-	local X2AbilityTemplate Template;
 
 	History = `XCOMHISTORY;
 
@@ -186,17 +164,9 @@ static protected function EventListenerReturn PsiPP_PowerOfManyEL(Object EventDa
 		{
 			NewGameState = class'XComGameStateContext_ChangeContainer'.static.CreateChangeState(string(GetFuncName()));
 			UnitState = XComGameState_Unit(NewGameState.ModifyStateObject(UnitState.Class, UnitState.ObjectID));
-			//  apply the EverVigilantActivated effect directly to the unit
-			ApplyData.EffectRef.LookupType = TELT_AbilityShooterEffects;
-			ApplyData.EffectRef.TemplateEffectLookupArrayIndex = 0;
-			ApplyData.EffectRef.SourceTemplateName = 'PsiPP_PowerOfMany';
-			ApplyData.PlayerStateObjectRef = UnitState.ControllingPlayer;
-			ApplyData.SourceStateObjectRef = UnitState.GetReference();
-			ApplyData.TargetStateObjectRef = UnitState.GetReference();
 
             StunnedEffect = class'X2StatusEffects'.static.CreateStunnedStatusEffect(2, 100, false);
             StunnedEffect.bRemoveWhenSourceDies = false;
-            Template.AddTargetEffect(StunnedEffect);
             UnitState.SetUnitFloatValue(class'X2AbilityTemplateManager'.default.StunnedName, 1, eCleanup_BeginTurn);
 
             `TACTICALRULES.SubmitGameState(NewGameState);
@@ -215,9 +185,7 @@ static protected function EventListenerReturn PsiPP_ComeBackToMeEL(Object EventD
 	local XComGameState_Ability AbilityState;
 	local XComGameStateHistory History;
 	local XComGameState NewGameState;
-	local EffectAppliedData ApplyData;
 	local X2Effect_Stunned StunnedEffect;
-	local X2AbilityTemplate Template;
 	local int AttackVal, DefendVal, TargetRoll, RandRoll;
 	local XComGameStateContext_Ability	AbilityContext;
 
@@ -226,8 +194,14 @@ static protected function EventListenerReturn PsiPP_ComeBackToMeEL(Object EventD
 	if (UnitState == none)
 	UnitState = XComGameState_Unit(History.GetGameStateForObjectID(XComGameState_Ability(CallbackData).OwnerStateObject.ObjectID));
 
+	AbilityContext = XComGameStateContext_Ability(GameState.GetContext());
 	if (TargetUnit == none)
-		TargetUnit = XComGameState_Unit(GameState.GetGameStateForObjectID(AbilityContext.InputContext.PrimaryTarget.ObjectID));
+	{
+		if (AbilityContext != none)
+		{
+			TargetUnit = XComGameState_Unit(GameState.GetGameStateForObjectID(AbilityContext.InputContext.PrimaryTarget.ObjectID));
+		}
+	}
 
         AbilityRef = UnitState.FindAbility('ComeBackToMe_Passive');
 		AbilityState = XComGameState_Ability(History.GetGameStateForObjectID(AbilityRef.ObjectID));
@@ -235,15 +209,8 @@ static protected function EventListenerReturn PsiPP_ComeBackToMeEL(Object EventD
 		{
 			NewGameState = class'XComGameStateContext_ChangeContainer'.static.CreateChangeState(string(GetFuncName()));
 			UnitState = XComGameState_Unit(NewGameState.ModifyStateObject(UnitState.Class, UnitState.ObjectID));
-			//  apply the EverVigilantActivated effect directly to the unit
-			ApplyData.EffectRef.LookupType = TELT_AbilityShooterEffects;
-			ApplyData.EffectRef.TemplateEffectLookupArrayIndex = 0;
-			ApplyData.EffectRef.SourceTemplateName = 'ComeBackToMe';
-			ApplyData.PlayerStateObjectRef = UnitState.ControllingPlayer;
-			ApplyData.SourceStateObjectRef = UnitState.GetReference();
-			ApplyData.TargetStateObjectRef = UnitState.GetReference();
 
-			if (TargetUnit.IsMindControlled())
+			if (TargetUnit != none && TargetUnit.IsMindControlled())
 			{
 				AttackVal = TargetUnit.GetCurrentStat(eStat_PsiOffense);
 				DefendVal = TargetUnit.GetCurrentStat(eStat_PsiOffense);
@@ -255,7 +222,6 @@ static protected function EventListenerReturn PsiPP_ComeBackToMeEL(Object EventD
 				{
 					StunnedEffect = class'X2StatusEffects'.static.CreateStunnedStatusEffect(2, 100, false);
 					StunnedEffect.bRemoveWhenSourceDies = false;
-					Template.AddTargetEffect(StunnedEffect);
 					UnitState.SetUnitFloatValue(class'X2AbilityTemplateManager'.default.StunnedName, 1, eCleanup_BeginTurn);
 
 				}

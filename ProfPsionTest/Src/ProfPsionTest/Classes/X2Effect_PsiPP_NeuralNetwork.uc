@@ -1,6 +1,5 @@
 class X2Effect_PsiPP_NeuralNetwork extends X2Effect_PersistentStatChange;
 
-var name NeuralNetworkReactAnim;
 var localized string NeuralNetworkEffectAcquiredString;
 
 simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffectParameters, XComGameState_BaseObject kNewTargetState, XComGameState NewGameState, XComGameState_Effect NewEffectState)
@@ -12,7 +11,6 @@ simulated function OnEffectRemoved(const out EffectAppliedData ApplyEffectParame
 {
 	super.OnEffectRemoved(ApplyEffectParameters, NewGameState, bCleansed, RemovedEffectState);
 }
-
 simulated function AddX2ActionsForVisualization(XComGameState VisualizeGameState, out VisualizationActionMetadata BuildTrack, name EffectApplyResult)
 {
 	local XComGameState_Unit UnitState;
@@ -31,19 +29,17 @@ simulated function AddX2ActionsForVisualization(XComGameState VisualizeGameState
 		return;
 	}
 
-	// play a react animation and update the unit flag
 	MindControlAction = X2Action_MindControlled(class'X2Action_MindControlled'.static.AddToVisualizationTree(BuildTrack, VisualizeGameState.GetContext(), false, BuildTrack.LastActionAdded));
-	MindControlAction.MindControlledAnim = NeuralNetworkReactAnim;
 	
 	// pan to the networked unit
-	//class'X2StatusEffects'.static.AddEffectCameraPanToAffectedUnitToTrack(BuildTrack, VisualizeGameState.GetContext());
+	class'X2StatusEffects'.static.AddEffectCameraPanToAffectedUnitToTrack(BuildTrack, VisualizeGameState.GetContext());
 	class'X2StatusEffects'.static.AddEffectSoundAndFlyOverToTrack(BuildTrack, VisualizeGameState.GetContext(), FriendlyName, '', eColor_Bad,,8.0f);
 	class'X2StatusEffects'.static.AddEffectMessageToTrack(
 		BuildTrack,
 		default.NeuralNetworkEffectAcquiredString,
 		VisualizeGameState.GetContext(),
 		FriendlyName,
-		"img:///UILibrary_PerkIcons.UIPerk_domination",
+		"img:///UILibrary_MZChimeraIcons.Ability_PsiDomain",
 		eUIState_Good);
 }
 
@@ -115,7 +111,6 @@ static function GatherEnemiesInNeuralNetwork(StateObjectReference CasterUnitRef,
 
 defaultproperties
 {
-	NeuralNetworkReactAnim="HL_Psi_ProjectileMedium"
 	EffectName="NeuralNetworkEffect"
 	bRemoveWhenTargetDies=false
 }

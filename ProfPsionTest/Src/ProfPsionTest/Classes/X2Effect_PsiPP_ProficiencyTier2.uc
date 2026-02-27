@@ -4,6 +4,29 @@ var int DamageMod;
 var name PsionicDamageTypeName;
 var int PsiPP_ProfTier2_BonusDamage;
 
+static function int GetNetworkDamageBonus(XComGameState_Unit Attacker, int PerTwoUnitsBonus)
+{
+    local StateObjectReference CasterRef;
+    local array<StateObjectReference> NetworkedEnemyRefs;
+    local int NetworkedIndex;
+
+    if (Attacker == none || PerTwoUnitsBonus <= 0)
+    {
+        return 0;
+    }
+
+    CasterRef.ObjectID = Attacker.ObjectID;
+    class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedEnemyRefs);
+
+    NetworkedIndex = NetworkedEnemyRefs.Length;
+    if (NetworkedIndex < 2)
+    {
+        return 0;
+    }
+
+    return (NetworkedIndex / 2) * PerTwoUnitsBonus;
+}
+
 function RegisterForEvents(XComGameState_Effect EffectGameState)
 {
 	local XComGameState_Unit SourceUnit;
@@ -69,44 +92,47 @@ function int GetDamageModifier(XComGameState_Effect EffectState, XComGameState_U
                                 const out EffectAppliedData AppliedData, const int CurrentDamage, X2Effect_ApplyWeaponDamage WeaponDamageEffect, optional XComGameState NewGameState)
 {
     local int BonusDamageMod;
-	local StateObjectReference				CasterRef;
-	local array<StateObjectReference>		NetworkedEnemyRefs;
-	local int								NetworkedIndex;
 
-	CasterRef.ObjectID = Attacker.ObjectID;
-
-	class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedEnemyRefs);
-
-	NetworkedIndex = NetworkedEnemyRefs.Length;
-	`assert(NetworkedIndex != INDEX_NONE);
-
-
-    if (NetworkedIndex <= 0)
+    if (WeaponDamageEffect == none)
     {
         return 0;
     }
 
-    else if (NetworkedIndex >= 2)
+    if ((WeaponDamageEffect.EffectDamageValue.DamageType != PsionicDamageTypeName) && (WeaponDamageEffect.DamageTypes.Find(PsionicDamageTypeName) == INDEX_NONE))
     {
-
-        // The damage effect's DamageTypes must be psionic in order to adjust the damage
-        if( (WeaponDamageEffect.EffectDamageValue.DamageType == PsionicDamageTypeName) || (WeaponDamageEffect.DamageTypes.Find(PsionicDamageTypeName) != INDEX_NONE))
-        {
-            BonusDamageMod = NetworkedIndex / 2;
-            PsiPP_ProfTier2_BonusDamage = BonusDamageMod;
-
-            return DamageMod + BonusDamageMod;
-
-        }
-
         return 0;
     }
 
-    return 0;
+    BonusDamageMod = GetNetworkDamageBonus(Attacker, DamageMod);
+    PsiPP_ProfTier2_BonusDamage = BonusDamageMod;
+
+    return BonusDamageMod;
+}
+
+function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGameState_Unit Attacker, Damageable TargetDamageable, XComGameState_Ability AbilityState, const out EffectAppliedData AppliedData, const int CurrentDamage, optional XComGameState NewGameState)
+{
+    local X2AbilityTemplate AbilityTemplate;
+    local int BonusDamageMod;
+
+    if (AbilityState == none)
+    {
+        return 0;
+    }
+
+    AbilityTemplate = AbilityState.GetMyTemplate();
+    if (AbilityTemplate == none || AbilityTemplate.AbilitySourceName != 'eAbilitySource_Psionic')
+    {
+        return 0;
+    }
+
+    BonusDamageMod = GetNetworkDamageBonus(Attacker, DamageMod);
+    PsiPP_ProfTier2_BonusDamage = BonusDamageMod;
+
+    return BonusDamageMod;
 }
 
     defaultproperties
     {
-        PsionicDamageTypeName="psionic"
+        PsionicDamageTypeName="Psi"
         bDisplayInSpecialDamageMessageUI = true
     }

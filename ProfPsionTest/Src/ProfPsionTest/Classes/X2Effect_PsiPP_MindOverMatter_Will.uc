@@ -41,12 +41,9 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 //show a flyover on target
 simulated function AddX2ActionsForVisualization(XComGameState VisualizeGameState, out VisualizationActionMetadata ActionMetadata, name EffectApplyResult)
 {
-	local XComGameState_Unit OldUnitState, NewUnitState;
-
 	if (EffectApplyResult == 'AA_Success')
 	{
-		OldUnitState = XComGameState_Unit(ActionMetadata.StateObject_OldState);
-		NewUnitState = XComGameState_Unit(ActionMetadata.StateObject_NewState);
+		return;
 	}
 }
 

@@ -79,5 +79,18 @@
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_ActionPoint.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2EventListener_PsiPP_StunAfterTurnEnd.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Condition_PsiPP_ComeBackToMe.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Condition_PsiPP_ExcludeCharacterTemplates.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2TargetingMethod_PsiPP_Overkill.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_TurnUndeadAttackDamage.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_TurnUndead.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_GrantMoveActionPoint.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2EventListener_PsiPP_TurnUndead.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_HiveMind.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_SoulScorch.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2AbilityMultiTarget_TR_PsiPP_SoulScorch.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_TurnUndead.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2AbilityToHitCalc_TR_PsiPP_MindControl.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2AbilityToHitCalc_TR_PsiPP_StatCheck_UnitVsUnit.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2AbilityToHitCalc_TR_PsiPP_VoidCall.uc" />
   </ItemGroup>
 </Project>

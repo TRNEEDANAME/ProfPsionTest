@@ -8,14 +8,9 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 {
 	local XComGameState_Unit TargetUnit, SourceUnit;
 	local XComGameState_Ability Ability;
-	local int TargetUnit_Will;
 	local int SourceUnit_Psi;
-	local int TargetUnit_WillLowered;
-	local int TargetUnit_AimLowered;
-	local int SourceUnit_PsiRaised;
-	local int WillNerfDivisor;
-	local int RequestedWillLoss;
-	local int ActualWillLoss;
+	local int TargetUnit_WillLowered, TargetUnit_AimLowered, SourceUnit_PsiRaised;
+	local int NerfDivisor, NerfFlat;
 
 	//ensure the ability exsists?
 	Ability = XComGameState_Ability(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.AbilityStateObjectRef.ObjectID));
@@ -25,43 +20,35 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 	}
 
 	//get the source unit
-	SourceUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+	//SourceUnit = XComGameState_Unit(`XCOMHISTORY.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+	SourceUnit = XComGameState_Unit( NewGameState.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
 	if (SourceUnit == none)
 	{
 		SourceUnit = XComGameState_Unit(NewGameState.ModifyStateObject(class'XComGameState_Unit', ApplyEffectParameters.SourceStateObjectRef.ObjectID));
 	}
 
-		// Target has 2 effects:
-		// 1. Lower Will by : (Psion's Psi / Divisor) + Flat
-		// 2. Lower Aim by configured amount
-		TargetUnit = XComGameState_Unit(kNewTargetState);
-	if (TargetUnit != none && SourceUnit != none && Ability != none)
-	{
-		WillNerfDivisor = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_DrawPower_WillNerfDivisor;
-		if (WillNerfDivisor <= 0)
-		{
-			WillNerfDivisor = 1;
-		}
-
-		SourceUnit_Psi = SourceUnit.GetCurrentStat(eStat_PsiOffense);
-		RequestedWillLoss = (SourceUnit_Psi / WillNerfDivisor) + class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_DrawPower_WillNerfFlat;
-
-		TargetUnit_Will = TargetUnit.GetCurrentStat(eStat_Will);
-		ActualWillLoss = Min(TargetUnit_Will, RequestedWillLoss);
-		TargetUnit_WillLowered = -ActualWillLoss;
-		TargetUnit_AimLowered = -class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_DrawPower_AimNerf;
-
-		TargetUnit.ModifyCurrentStat(eStat_Will, TargetUnit_WillLowered);
-		TargetUnit.ModifyCurrentStat(eStat_Offense, TargetUnit_AimLowered);
-	}
-
 	if (SourceUnit != none  && Ability != none )
 	{
-		// Source has 1 Effect :
-		// 1. Increase Psi by half the Will loss
-		SourceUnit_PsiRaised = ActualWillLoss / 2;
+		TargetUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(kNewTargetState.ObjectID));
+		if (TargetUnit == none)
+		{
+			TargetUnit = XComGameState_Unit(NewGameState.ModifyStateObject(class'XComGameState_Unit', kNewTargetState.ObjectID));
+		}
 
-		SourceUnit.ModifyCurrentStat(eStat_PsiOffense, SourceUnit_PsiRaised);
+		if (TargetUnit != none)
+		{
+			NerfDivisor = Max(1, class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_DrawPower_WillNerfDivisor);
+			NerfFlat = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_DrawPower_WillNerfFlat;
+
+			SourceUnit_Psi = SourceUnit.GetCurrentStat(eStat_PsiOffense);
+			TargetUnit_WillLowered = Min(TargetUnit.GetCurrentStat(eStat_Will), (SourceUnit_Psi / NerfDivisor) + NerfFlat);
+			TargetUnit_AimLowered = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_DrawPower_AimNerf;
+			SourceUnit_PsiRaised = TargetUnit_WillLowered / 2;
+
+			TargetUnit.ModifyCurrentStat(eStat_Will, -TargetUnit_WillLowered);
+			TargetUnit.ModifyCurrentStat(eStat_Offense, -TargetUnit_AimLowered);
+			SourceUnit.ModifyCurrentStat(eStat_PsiOffense, SourceUnit_PsiRaised);
+		}
 	}
 }
 
@@ -82,10 +69,11 @@ simulated function AddX2ActionsForVisualization(XComGameState VisualizeGameState
 			//check new stat does not equal old stat, if they did not change StatChanged == 0
 			StatChanged_Will = NewUnitState.GetCurrentStat(eStat_Will) - OldUnitState.GetCurrentStat(eStat_Will);
 			StatChanged_Aim = NewUnitState.GetCurrentStat(eStat_Offense) - OldUnitState.GetCurrentStat(eStat_Offense);
-			if (StatChanged_Will != 0 || StatChanged_Aim != 0)
+			if (StatChanged_Will != 0 && StatChanged_Aim != 0)
 			{
 				SoundAndFlyOver = X2Action_PlaySoundAndFlyOver(class'X2Action_PlaySoundAndFlyOver'.static.AddToVisualizationTree(ActionMetadata, VisualizeGameState.GetContext(), false, ActionMetadata.LastActionAdded));
-				Msg = string(StatChanged_Will)$" Will, "$string(StatChanged_Aim)$" Aim";
+				Msg = Repl(default.StatChangedMessage, "<StatChanged/>", StatChanged_Will);
+				Msg = Repl(default.StatChangedMessage, "<StatChanged/>", StatChanged_Aim);
 				SoundAndFlyOver.SetSoundAndFlyOverParameters(None, Msg, '', Colour);
 			}
 		}

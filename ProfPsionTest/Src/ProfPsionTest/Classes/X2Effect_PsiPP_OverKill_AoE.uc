@@ -1,124 +1,99 @@
 class X2Effect_PsiPP_OverKill_AoE extends X2Effect_Persistent config(PsiPPSkills);
 
-var config int PsiPP_Disconnect_AoERadiusTiles;
-
 simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffectParameters, XComGameState_BaseObject kNewTargetState, XComGameState NewGameState, XComGameState_Effect NewEffectState)
 {
-	local XComGameState_Ability Ability;
-	local XComGameState_Unit SourceUnit;
-	local XComGameState_Unit PreviousTargetUnit;
+	local XComGameState_Unit AoETargetUnit;
+	local XComGameState_Unit DeadUnit;
 	local XComGameState_Unit CandidateUnit;
-	local XComGameState_Unit UpdatedUnit;
-	local XComGameState_Unit TargetUnit;
 	local XComGameStateHistory History;
-	local X2WeaponTemplate WeaponTemplate;
-	local XComGameState_Item SourceWeapon;
-	local WeaponDamageValue TierDamage;
-	local int TargetUnitHPBefore;
+	local XComGameStateContext_Ability AbilityContext;
+	local UnitValue OverKillValue;
 	local int OverKillDamage;
-	local int TileDeltaX;
-	local int TileDeltaY;
+	local int TargetCurrentHP;
+	local int TargetProjectedHP;
+	local XComGameState_Unit MutableTargetUnit;
 
 	History = `XCOMHISTORY;
-	TargetUnit = XComGameState_Unit(kNewTargetState);
-	if (TargetUnit == none)
+	AoETargetUnit = XComGameState_Unit(kNewTargetState);
+	if (AoETargetUnit == none || AoETargetUnit.IsDead() || AoETargetUnit.bRemovedFromPlay)
 	{
 		return;
 	}
 
-	Ability = XComGameState_Ability(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.AbilityStateObjectRef.ObjectID));
-	if (Ability == none)
-	{
-		Ability = XComGameState_Ability(History.GetGameStateForObjectID(ApplyEffectParameters.AbilityStateObjectRef.ObjectID));
-	}
-	if (Ability == none)
-	{
-		return;
-	}
+	`LOG("[DisconnectOverkillAoE] Evaluating target" @ AoETargetUnit.ObjectID);
 
-	SourceUnit = XComGameState_Unit(History.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
-	if (SourceUnit == none)
+	AbilityContext = XComGameStateContext_Ability(NewGameState.GetContext());
+	if (AbilityContext != none && AbilityContext.InputContext.PrimaryTarget.ObjectID > 0)
 	{
-		return;
-	}
-
-	SourceWeapon = Ability.GetSourceWeapon();
-	if (SourceWeapon != none)
-	{
-		WeaponTemplate = X2WeaponTemplate(SourceWeapon.GetMyTemplate());
-	}
-
-	TierDamage = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_Disconnect_Damage_CV;
-	if (WeaponTemplate != none)
-	{
-		if (WeaponTemplate.WeaponTech == 'beam')
+		CandidateUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(AbilityContext.InputContext.PrimaryTarget.ObjectID));
+		if (CandidateUnit == none)
 		{
-			TierDamage = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_Disconnect_Damage_BM;
+			CandidateUnit = XComGameState_Unit(History.GetGameStateForObjectID(AbilityContext.InputContext.PrimaryTarget.ObjectID));
 		}
-		else if (WeaponTemplate.WeaponTech == 'magnetic')
+
+		if (CandidateUnit != none && CandidateUnit.IsDead())
 		{
-			TierDamage = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_Disconnect_Damage_MG;
+			DeadUnit = CandidateUnit;
+			`LOG("[DisconnectOverkillAoE] Dead unit from PrimaryTarget:" @ DeadUnit.ObjectID);
 		}
 	}
 
-	PreviousTargetUnit = XComGameState_Unit(History.GetGameStateForObjectID(TargetUnit.ObjectID, eReturnType_Reference, NewGameState.HistoryIndex - 1));
-	if (PreviousTargetUnit == none)
+	if (DeadUnit == none && AbilityContext != none && AbilityContext.InputContext.SourceObject.ObjectID > 0)
 	{
+		CandidateUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(AbilityContext.InputContext.SourceObject.ObjectID));
+		if (CandidateUnit == none)
+		{
+			CandidateUnit = XComGameState_Unit(History.GetGameStateForObjectID(AbilityContext.InputContext.SourceObject.ObjectID));
+		}
+
+		if (CandidateUnit != none && CandidateUnit.IsDead())
+		{
+			DeadUnit = CandidateUnit;
+			`LOG("[DisconnectOverkillAoE] Dead unit from SourceObject:" @ DeadUnit.ObjectID);
+		}
+	}
+
+	if (DeadUnit == none)
+	{
+		CandidateUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+		if (CandidateUnit == none)
+		{
+			CandidateUnit = XComGameState_Unit(History.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+		}
+
+		if (CandidateUnit != none && CandidateUnit.IsDead())
+		{
+			DeadUnit = CandidateUnit;
+			`LOG("[DisconnectOverkillAoE] Dead unit from SourceStateObjectRef:" @ DeadUnit.ObjectID);
+		}
+	}
+
+	if (DeadUnit == none)
+	{
+		`LOG("[DisconnectOverkillAoE] No dead unit resolved for overkill lookup.");
 		return;
 	}
 
-	if (!TargetUnit.IsDead())
-	{
-		return;
-	}
-
-	TargetUnitHPBefore = PreviousTargetUnit.GetCurrentStat(eStat_HP);
-	if (TargetUnitHPBefore <= 0)
-	{
-		return;
-	}
-
-	OverKillDamage = TierDamage.Damage - TargetUnitHPBefore;
+	DeadUnit.GetUnitValue('OverKillDamage', OverKillValue);
+	OverKillDamage = int(OverKillValue.fValue);
+	TargetCurrentHP = int(AoETargetUnit.GetCurrentStat(eStat_HP));
+	TargetProjectedHP = TargetCurrentHP - OverKillDamage;
+	`LOG("[DisconnectOverkillAoE] DeadUnit:" @ DeadUnit.ObjectID @ "AoETarget:" @ AoETargetUnit.ObjectID @ "CurrentHP:" @ TargetCurrentHP @ "OverKillDamageRaw:" @ OverKillValue.fValue @ "OverKillDamageInt:" @ OverKillDamage @ "ProjectedHP:" @ TargetProjectedHP);
 	if (OverKillDamage <= 0)
 	{
+		`LOG("[DisconnectOverkillAoE] Skipping target because overkill damage <= 0.");
 		return;
 	}
 
-	foreach History.IterateByClassType(class'XComGameState_Unit', CandidateUnit)
+	MutableTargetUnit = XComGameState_Unit(NewGameState.ModifyStateObject(class'XComGameState_Unit', AoETargetUnit.ObjectID));
+	if (MutableTargetUnit == none)
 	{
-		if (CandidateUnit == none || CandidateUnit.ObjectID == TargetUnit.ObjectID)
-		{
-			continue;
-		}
-
-		if (CandidateUnit.IsDead() || CandidateUnit.bRemovedFromPlay)
-		{
-			continue;
-		}
-
-		if (CandidateUnit.GetTeam() == SourceUnit.GetTeam())
-		{
-			continue;
-		}
-
-		TileDeltaX = Abs(CandidateUnit.TileLocation.X - TargetUnit.TileLocation.X);
-		TileDeltaY = Abs(CandidateUnit.TileLocation.Y - TargetUnit.TileLocation.Y);
-		if (TileDeltaX > default.PsiPP_Disconnect_AoERadiusTiles || TileDeltaY > default.PsiPP_Disconnect_AoERadiusTiles)
-		{
-			continue;
-		}
-
-		UpdatedUnit = XComGameState_Unit(NewGameState.ModifyStateObject(class'XComGameState_Unit', CandidateUnit.ObjectID));
-		if (UpdatedUnit != none)
-		{
-			UpdatedUnit.ModifyCurrentStat(eStat_HP, -OverKillDamage);
-		}
+		`LOG("[DisconnectOverkillAoE] Failed to get mutable target state for unit" @ AoETargetUnit.ObjectID);
+		return;
 	}
 
-	super.OnEffectAdded(ApplyEffectParameters, kNewTargetState, NewGameState, NewEffectState);
-}
+	MutableTargetUnit.ModifyCurrentStat(eStat_HP, -OverKillDamage);
+	`LOG("[DisconnectOverkillAoE] Applied" @ OverKillDamage @ "damage to unit" @ AoETargetUnit.ObjectID @ "ResultingHP:" @ int(MutableTargetUnit.GetCurrentStat(eStat_HP)));
 
-defaultproperties
-{
-	PsiPP_Disconnect_AoERadiusTiles = 2
+	super.OnEffectAdded(ApplyEffectParameters, kNewTargetState, NewGameState, NewEffectState);
 }

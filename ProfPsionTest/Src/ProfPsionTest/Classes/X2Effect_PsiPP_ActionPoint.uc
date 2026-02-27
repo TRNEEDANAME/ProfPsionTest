@@ -10,7 +10,6 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 	local int i;
 	// local X2Effect Effect;
 	local X2AbilityTemplate					AbilityTemplate;
-	local X2DataTemplate					Template;
 	local int				AbilityCostIndex;
 
 	History = `XCOMHISTORY;
@@ -18,7 +17,16 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 	for (i = 0; i < UnitState.Abilities.Length; ++i)
 	{
 		AbilityState = XComGameState_Ability(History.GetGameStateForObjectID(UnitState.Abilities[i].ObjectID));
-		AbilityTemplate = X2AbilityTemplate(Template);
+		if (AbilityState == none)
+		{
+			continue;
+		}
+
+		AbilityTemplate = AbilityState.GetMyTemplate();
+		if (AbilityTemplate == none)
+		{
+			continue;
+		}
 
 		for( AbilityCostIndex = 0; AbilityCostIndex < AbilityTemplate.AbilityCosts.Length; ++AbilityCostIndex )
 		{

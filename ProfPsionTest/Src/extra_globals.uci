@@ -1,4 +1,3 @@
-`define AMLOG(msg) `LOG(GetFuncName() $ " " $ `msg, /* class'ProfPsionTest_Defaults'.default.VERSION_CFG > class'ProfPsionTest_MCMScreen'.default.VERSION_CFG ? class'ProfPsionTest_Defaults'.default.DEBUG_LOGGING : class'ProfPsionTest_MCMScreen'.default.DEBUG_LOGGING */, 'ProfPsionTest')
 `define ERROR(msg) `LOG("ERROR :: " $ GetFuncName() $ " " $ `msg,, 'ProfPsionTest')
 
 `define CAPS(VarName) class'UIUtilities_Text'.static.CapsCheckForGermanScharfesS(`VarName)

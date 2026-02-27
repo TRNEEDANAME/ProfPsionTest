@@ -352,7 +352,7 @@ static final function int GetForceLevel()
 	BattleData = XComGameState_BattleData(History.GetSingleGameStateObjectForClass(class'XComGameState_BattleData', true));
 	if (BattleData == none)
 	{
-		`AMLOG("WARNING :: No Battle Data!" @ GetScriptTrace());
+		`LOG("WARNING :: No Battle Data!" @ GetScriptTrace());
 		return -1;
 	}
 
@@ -373,7 +373,7 @@ static final function AddItemToHQInventory(const name TemplateName)
 
     if (ItemTemplate == none)
 	{
-		`AMLOG("WARNING :: No Item Template!" @ TemplateName @ GetScriptTrace());
+		`LOG("WARNING :: No Item Template!" @ TemplateName @ GetScriptTrace());
 		return;
 	}
     

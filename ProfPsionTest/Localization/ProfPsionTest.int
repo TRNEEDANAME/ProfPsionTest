@@ -21,9 +21,10 @@ bUnitHasAbility_Restoration_ProfT2_Suffix for every 2 Networked units."
 bPreventTargetToTeleport_True = " Prevents units from teleporting upon taking damage."
 bPreventTargetToTeleport_False = "."
 
-
 [X2Ability_TR_PsiPPAbilitySet]
-
 PsiPP_MindMerge_Name = "Mind Merged"
 PsiPP_MindMerge_Desc = "Unit is mind merged and gain boosted stats"
 PsiPP_NeuralNetwork_Description = "This unit becomes part of the neural network"
+
+[X2Effect_PsiPP_NeuralNetwork]
+NeuralNetworkEffectAcquiredString = "<XGParam:StrValue0/!UnitName/> is now part of the neural network."

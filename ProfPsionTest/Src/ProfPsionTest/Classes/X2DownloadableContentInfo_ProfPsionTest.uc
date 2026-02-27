@@ -76,6 +76,9 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		//! SOUL BURN
 		case 'PsiPP_SoulBurn_AP_Cost_ABH': OutString = string(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_SoulBurn_AP_Cost); return true;
 		case 'PsiPP_SoulBurn_Cooldown_ABH': OutString = string(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_SoulBurn_Cooldown); return true;
+		case 'PsiPP_SoulBurn_ConsumeAllPoints_ABH':
+			OutString = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_SoulBurn_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False;
+			return true;
 		case 'PsiPP_SoulBurn_Damage_CV_ABH': OutString = GetDamageRangeString(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_SoulBurn_Damage_CV); return true;
 		case 'PsiPP_SoulBurn_Damage_MG_ABH': OutString = GetDamageRangeString(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_SoulBurn_Damage_MG); return true;
 		case 'PsiPP_SoulBurn_Damage_BM_ABH': OutString = GetDamageRangeString(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_SoulBurn_Damage_BM); return true;
@@ -105,6 +108,18 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		//! VOID CALL
 		case 'PsiPP_VoidCall_AP_Cost_ABH': OutString = string(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_VoidCall_AP_Cost); return true;
 		case 'PsiPP_VoidCall_Cooldown_ABH': OutString = string(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_VoidCall_Cooldown); return true;
+		case 'PsiPP_MassHysteria_AbilityRange_ABH': OutString = string(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_MassHysteria_AbilityRange); return true;
+		case 'PsiPP_MassHysteria_AbilityRadius_ABH': OutString = string(int(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_MassHysteria_AbilityRadius)); return true;
+
+		//! SOUL SCORCH
+		case 'PsiPP_SoulScorch_DistanceBetweenTargets': OutString = GetSoulScorchDistanceTilesString(); return true;
+		case 'PsiPP_SoulScorch_DistanceBetweenTargets_ABH': OutString = GetSoulScorchDistanceTilesString(); return true;
+		case 'PsiPP_SoulScorch_DamageReduction_ABH': OutString = string(class'X2Effect_PsiPP_SoulScorch'.default.PsiPP_SoulScorch_DamageReduction); return true;
+
+		//! HIVE MIND
+		case 'PsiPP_HiveMind_OffenseBoost_ABH': OutString = string(default.PsiPP_HiveMind_AimBuff); return true;
+		case 'PsiPP_HiveMind_CritBoost_ABH': OutString = string(default.PsiPP_HiveMind_CritBuff); return true;
+		case 'PsiPP_HiveMind_DamageIncrease_ABH': OutString = string(default.PsiPP_HiveMind_DamageIncrease); return true;
 
 		//! IMMOBILISE
 		case 'PsiPP_Immobilise_AP_Cost_ABH': OutString = string(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_Immobilise_AP_Cost); return true;
@@ -181,6 +196,33 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_DrawPower_PsiGainFormula_ABH':
 			OutString = GetDrawPowerPsiGainString(SourceUnit);
 			return true;
+
+		//! MIND CONTROL
+		case 'PsiPP_MindControl_ChanceFormula_ABH':
+			OutString = GetMindControlChanceString(SourceUnit, ResolveAbilityTargetUnit(ParseObj, StrategyParseOb, GameState));
+			return true;
+		case 'PsiPP_MindControl_AP_Cost_ABH': OutString = string(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_MindControl_AP_Cost); return true;
+		case 'PsiPP_MindControl_Cooldown_ABH': OutString = string(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_MindControl_Cooldown); return true;
+		case 'PsiPP_MindControl_ConsumeAllPoints_ABH':
+			OutString = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_MindControl_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False;
+			return true;
+
+		//! TURN UNDEAD
+		case 'PsiPP_TurnUndead_Attack_Damage_ABH': OutString = GetDamageRangeString(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_TurnUndead_Attack_Damage); return true;
+		case 'PsiPP_TurnUndead_Attack_AP_Cost_ABH': OutString = string(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_TurnUndead_AP_Cost); return true;
+		case 'PsiPP_TurnUndead_Attack_ConsumeAllPoints_ABH':
+			OutString = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_TurnUndead_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False;
+			return true;
+		case 'PsiPP_TurnUndead_Corpse_AP_Cost_ABH': OutString = string(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_TurnUndead_AP_Cost); return true;
+		case 'PsiPP_TurnUndead_Corpse_ConsumeAllPoints_ABH':
+			OutString = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_TurnUndead_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False;
+			return true;
+		case 'PsiPP_TurnUndead_Cooldown_ABH': OutString = string(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_TurnUndead_Cooldown); return true;
+		case 'PsiPP_TurnUndead_BypassSustain_ABH':
+			OutString = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_TurnUndead_BypassSustain ? default.bBypassSustain_True : default.bBypassSustain_False;
+			return true;
+		case 'PsiPP_TurnUndead_ZombieHP_ABH': OutString = "?"; return true;
+		case 'PsiPP_TurnUndead_ZombieDamage_ABH': OutString = "?"; return true;
 		
 		// TIER 3
 		case 'PsiPP_ProfTier3_HasAbility_ABH':
@@ -286,6 +328,77 @@ static private function XComGameState_Unit ResolveAbilitySourceUnit(Object Parse
 	return XComGameState_Unit(ParseObj);
 }
 
+static private function XComGameState_Unit ResolveAbilityTargetUnit(Object ParseObj, Object StrategyParseObj, XComGameState GameState)
+{
+	local XComGameStateHistory History;
+	local XComGameState_Unit TargetUnit;
+	local XComGameState_Ability AbilityState;
+	local XComGameState_Effect EffectState;
+	local XComGameState ParentGameState;
+	local XComGameStateContext_Ability AbilityContext;
+
+	History = `XCOMHISTORY;
+
+	TargetUnit = XComGameState_Unit(StrategyParseObj);
+	if (TargetUnit != none)
+	{
+		return TargetUnit;
+	}
+
+	AbilityState = XComGameState_Ability(ParseObj);
+	if (AbilityState == none)
+	{
+		EffectState = XComGameState_Effect(ParseObj);
+		if (EffectState != none)
+		{
+			AbilityState = XComGameState_Ability(History.GetGameStateForObjectID(EffectState.ApplyEffectParameters.AbilityStateObjectRef.ObjectID));
+		}
+	}
+
+	if (AbilityState == none)
+	{
+		return none;
+	}
+
+	if (GameState != none)
+	{
+		AbilityContext = XComGameStateContext_Ability(GameState.GetContext());
+		if (AbilityContext != none && AbilityContext.InputContext.PrimaryTarget.ObjectID > 0)
+		{
+			TargetUnit = XComGameState_Unit(GameState.GetGameStateForObjectID(AbilityContext.InputContext.PrimaryTarget.ObjectID));
+			if (TargetUnit == none)
+			{
+				TargetUnit = XComGameState_Unit(History.GetGameStateForObjectID(AbilityContext.InputContext.PrimaryTarget.ObjectID));
+			}
+
+			if (TargetUnit != none)
+			{
+				return TargetUnit;
+			}
+		}
+	}
+
+	ParentGameState = AbilityState.GetParentGameState();
+	if (ParentGameState == none)
+	{
+		return none;
+	}
+
+	AbilityContext = XComGameStateContext_Ability(ParentGameState.GetContext());
+	if (AbilityContext == none || AbilityContext.InputContext.PrimaryTarget.ObjectID <= 0)
+	{
+		return none;
+	}
+
+	TargetUnit = XComGameState_Unit(ParentGameState.GetGameStateForObjectID(AbilityContext.InputContext.PrimaryTarget.ObjectID));
+	if (TargetUnit == none)
+	{
+		TargetUnit = XComGameState_Unit(History.GetGameStateForObjectID(AbilityContext.InputContext.PrimaryTarget.ObjectID));
+	}
+
+	return TargetUnit;
+}
+
 static private function int GetNeuralNetworkUnitCount(XComGameState_Unit SourceUnit)
 {
 	local StateObjectReference SourceRef;
@@ -353,4 +466,47 @@ static private function string GetDrawPowerPsiGainString(XComGameState_Unit Sour
 	PsiOffense = int(SourceUnit.GetCurrentStat(eStat_PsiOffense));
 	WillNerf = (PsiOffense / Divisor) + Flat;
 	return string(WillNerf / 2);
+}
+
+static private function string GetMindControlChanceString(XComGameState_Unit SourceUnit, XComGameState_Unit TargetUnit)
+{
+	local int AttackVal_Psi;
+	local int AttackVal_Will;
+	local int DefendVal_Will;
+	local int DefendVal_Psi;
+	local int FinalAttackVal;
+	local int FinalDefendVal;
+	local int TargetRoll;
+
+	if (SourceUnit == none)
+	{
+		return "((Psi + Will) * 2) / (Enemy Will/10) - (Enemy Psi/5)";
+	}
+
+	AttackVal_Psi = int(SourceUnit.GetCurrentStat(eStat_PsiOffense));
+	AttackVal_Will = int(SourceUnit.GetCurrentStat(eStat_Will));
+
+	if (TargetUnit == none)
+	{
+		return "((" $ string(AttackVal_Psi) $ " + " $ string(AttackVal_Will) $ ") * 2) / (Enemy Will/10) - (Enemy Psi/5)";
+	}
+
+	FinalAttackVal = (AttackVal_Psi + AttackVal_Will) * 2;
+
+	DefendVal_Will = int(TargetUnit.GetCurrentStat(eStat_Will));
+	DefendVal_Will = DefendVal_Will / 10;
+	FinalDefendVal = Max(1, DefendVal_Will);
+
+	DefendVal_Psi = int(TargetUnit.GetCurrentStat(eStat_PsiOffense));
+	DefendVal_Psi = DefendVal_Psi / 5;
+
+	TargetRoll = (FinalAttackVal / FinalDefendVal) - DefendVal_Psi;
+	TargetRoll = Clamp(TargetRoll, 0, 100);
+
+	return string(TargetRoll) $ "%";
+}
+
+static private function string GetSoulScorchDistanceTilesString()
+{
+	return "2";
 }

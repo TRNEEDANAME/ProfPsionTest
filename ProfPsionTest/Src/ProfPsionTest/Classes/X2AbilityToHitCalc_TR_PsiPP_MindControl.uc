@@ -1,0 +1,72 @@
+class X2AbilityToHitCalc_TR_PsiPP_MindControl extends X2AbilityToHitCalc;
+
+protected function int GetHitChance(XComGameState_Ability kAbility, AvailableTarget kTarget, optional out ShotBreakdown m_ShotBreakdown, optional bool bDebugLog = false)
+{
+	local ShotBreakdown EmptyShotBreakdown;
+	local XComGameState_Unit SourceUnit;
+	local XComGameState_Unit TargetUnit;
+	local int AttackVal_Psi;
+	local int AttackVal_Will;
+	local int FinalAttackVal;
+	local int DefendVal_Will;
+	local int FinalDefendVal;
+	local int DefendVal_Psi;
+	local int TargetRoll;
+
+	m_ShotBreakdown = EmptyShotBreakdown;
+
+	if (kTarget.PrimaryTarget.ObjectID <= 0)
+	{
+		return 0;
+	}
+
+	SourceUnit = XComGameState_Unit(`XCOMHISTORY.GetGameStateForObjectID(kAbility.OwnerStateObject.ObjectID));
+	TargetUnit = XComGameState_Unit(`XCOMHISTORY.GetGameStateForObjectID(kTarget.PrimaryTarget.ObjectID));
+	if (SourceUnit == none || TargetUnit == none)
+	{
+		return 0;
+	}
+
+	AttackVal_Psi = SourceUnit.GetCurrentStat(eStat_PsiOffense);
+	AttackVal_Will = SourceUnit.GetCurrentStat(eStat_Will);
+	FinalAttackVal = (AttackVal_Psi + AttackVal_Will) * 2;
+
+	DefendVal_Will = TargetUnit.GetCurrentStat(eStat_Will) / 10;
+	FinalDefendVal = Max(1, DefendVal_Will);
+
+	DefendVal_Psi = TargetUnit.GetCurrentStat(eStat_PsiOffense) / 5;
+
+	TargetRoll = (FinalAttackVal / FinalDefendVal) - DefendVal_Psi;
+	TargetRoll = Clamp(TargetRoll, 0, 100);
+
+	AddModifier(FinalAttackVal / FinalDefendVal, "Psi Offense", m_ShotBreakdown, eHit_Success, bDebugLog);
+	AddModifier(-DefendVal_Psi, "Psi Defense", m_ShotBreakdown, eHit_Success, bDebugLog);
+	m_ShotBreakdown.FinalHitChance = TargetRoll;
+	m_ShotBreakdown.ResultTable[eHit_Success] = TargetRoll;
+	m_ShotBreakdown.ResultTable[eHit_Miss] = 100 - TargetRoll;
+
+	return TargetRoll;
+}
+
+function RollForAbilityHit(XComGameState_Ability kAbility, AvailableTarget kTarget, out AbilityResultContext ResultContext)
+{
+	local int TargetRoll;
+	local int RandRoll;
+
+	if (kTarget.PrimaryTarget.ObjectID <= 0)
+	{
+		ResultContext.HitResult = eHit_Success;
+		return;
+	}
+
+	TargetRoll = GetHitChance(kAbility, kTarget);
+	RandRoll = `SYNC_RAND(100);
+	if (RandRoll < TargetRoll)
+	{
+		ResultContext.HitResult = eHit_Success;
+	}
+	else
+	{
+		ResultContext.HitResult = eHit_Miss;
+	}
+}
