@@ -1,6 +1,6 @@
 class X2Effect_PsiPP_ProficiencyTier3 extends X2Effect_Persistent config(PsiPPSkills);
 
-var() int PsiPP_ProfTier3_CooldownReduction;
+var config int PsiPP_ProfTier3_CooldownReduction;
 
 function RegisterForEvents(XComGameState_Effect EffectGameState)
 {
@@ -80,25 +80,27 @@ static function ApplyCooldownReduction(int SourceUnitObjectID, XComGameState New
 		return;
 	}
 
-	CooldownReduction = NetworkedIndex / 3;
+	CooldownReduction = (NetworkedIndex / 3) * Max(1, class'X2Effect_PsiPP_ProficiencyTier3'.default.PsiPP_ProfTier3_CooldownReduction);
 
 	if (CooldownReduction <= 0)
 	{
 		return;
 	}
 
-	if (NetworkedIndex >= 1)
+	// Iterate through the abilities and reduce cooldowns if the ability has one
+	for (i = 0; i < UnitState.Abilities.Length; ++i)
 	{
-		// Iterate through the abilities and reduce cooldowns if the ability has one
-		for (i = 0; i < UnitState.Abilities.Length; ++i)
+		AbilityState = XComGameState_Ability(History.GetGameStateForObjectID(UnitState.Abilities[i].ObjectID));
+		if (AbilityState != None && AbilityState.iCooldown > 0 && AbilityState.GetMyTemplate().AbilitySourceName == 'eAbilitySource_Psionic')
 		{
-			AbilityState = XComGameState_Ability(History.GetGameStateForObjectID(UnitState.Abilities[i].ObjectID));
-			if (AbilityState != None && AbilityState.iCooldown > 0 && AbilityState.GetMyTemplate().AbilitySourceName == 'eAbilitySource_Psionic')
-			{
-				// Reduce the cooldown by an additional turn for every three Networked units
-				AbilityState = XComGameState_Ability(NewGameState.ModifyStateObject(AbilityState.Class, AbilityState.ObjectID));
-				AbilityState.iCooldown -= CooldownReduction;
-			}
+			// Reduce the cooldown by an additional turn for every three Networked units
+			AbilityState = XComGameState_Ability(NewGameState.ModifyStateObject(AbilityState.Class, AbilityState.ObjectID));
+			AbilityState.iCooldown = Max(0, AbilityState.iCooldown - CooldownReduction);
 		}
-    }
+	}
+}
+
+defaultproperties
+{
+	PsiPP_ProfTier3_CooldownReduction = 1
 }

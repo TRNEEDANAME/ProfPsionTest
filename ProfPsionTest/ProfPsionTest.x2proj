@@ -49,7 +49,7 @@
     <Content Include="Src\ProfPsionTest\Classes\TR_PsiPP_ClassUnlocks.uc" />
     <Content Include="Src\ProfPsionTest\Classes\UIStrategyScreenListener_TR_PsiPP_ClassUnlocks.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Ability_Envoy.uc" />
-    <Content Include="Src\ProfPsionTest\Classes\X2Ability_TR_PsiPPAbilitySet.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Ability_PsiPPAbilitySet.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Condition_PsiPP_WeaponTech.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Condition_WOTC_APA_TargetRankRequirement.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2DownloadableContentInfo_ProfTestPsi.uc" />
@@ -86,7 +86,6 @@
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_GrantMoveActionPoint.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2EventListener_PsiPP_TurnUndead.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_HiveMind.uc" />
-    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_SoulScorch.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2AbilityMultiTarget_TR_PsiPP_SoulScorch.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_TurnUndead.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2AbilityToHitCalc_PsiPP_MindControl.uc" />
@@ -96,5 +95,19 @@
     <Content Include="Src\ProfPsionTest\Classes\X2Character_PsiPP_Zombie.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Item_PsiPP_ZombieWeapons.uc" />
     <Content Include="Config\XComGameData_CharacterStats.ini" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Ability_PsiPP_AWC.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2TargetingMethod_PsiPP_MassHysteria.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_SoulScorchFalloffDamage.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_Recall.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Action_PsiPP_Recall.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_PhoenixHeal.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_WitchHunter.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Action_PsiPP_PlayIdleAnimation.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Condition_PsiPP_Phoenix.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_MindBurst.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_MindBurstDamage.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_NoTurnEndingForPsi.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_PowerOfManyDamage.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_SetUnitValue.uc" />
   </ItemGroup>
 </Project>

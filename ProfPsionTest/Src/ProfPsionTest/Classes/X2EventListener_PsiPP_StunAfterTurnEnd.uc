@@ -37,7 +37,7 @@ static function X2EventListenerTemplate TR_PsiPP_GreaterMindMergeEL()
     Template.RegisterInTactical = true;
     //    Should listen to the event while on Avenger?
     Template.RegisterInStrategy = false;
-    Template.AddEvent('PlayerTurnEnded', PsiPP_GreaterMindMergeEL);
+	Template.AddEvent('PlayerTurnBegun', PsiPP_GreaterMindMergeEL);
 
     return Template;
 }
@@ -74,106 +74,77 @@ static function X2EventListenerTemplate TR_PsiPP_ComeBackToMeEL()
 
 static protected function EventListenerReturn PsiPP_EmbraceVoidEL(Object EventData, Object EventSource, XComGameState GameState, Name EventID, Object CallbackData)
 {
-	local XComGameState_Unit UnitState;
-	// local UnitValue NonMoveActionsThisTurn;
-	// local bool GotValue;
-	local StateObjectReference AbilityRef;
-	local XComGameState_Ability AbilityState;
-	local XComGameStateHistory History;
-	local XComGameState NewGameState;
-	local X2Effect_Stunned StunnedEffect;
-
-	History = `XCOMHISTORY;
-	UnitState = XComGameState_Unit(GameState.GetGameStateForObjectID(XComGameState_Ability(CallbackData).OwnerStateObject.ObjectID));
-	if (UnitState == none)
-		UnitState = XComGameState_Unit(History.GetGameStateForObjectID(XComGameState_Ability(CallbackData).OwnerStateObject.ObjectID));
-
-        AbilityRef = UnitState.FindAbility('PsiPP_EmbraceVoid_Passive');
-		AbilityState = XComGameState_Ability(History.GetGameStateForObjectID(AbilityRef.ObjectID));
-		if (AbilityState != none)
-		{
-			NewGameState = class'XComGameStateContext_ChangeContainer'.static.CreateChangeState(string(GetFuncName()));
-			UnitState = XComGameState_Unit(NewGameState.ModifyStateObject(UnitState.Class, UnitState.ObjectID));
-
-            StunnedEffect = class'X2StatusEffects'.static.CreateStunnedStatusEffect(2, 100, false);
-            StunnedEffect.bRemoveWhenSourceDies = false;
-            UnitState.SetUnitFloatValue(class'X2AbilityTemplateManager'.default.StunnedName, 1, eCleanup_BeginTurn);
-
-            `TACTICALRULES.SubmitGameState(NewGameState);
-				return AbilityState.AbilityTriggerEventListener_Self(EventData, EventSource, GameState, EventID, CallbackData);
-		}
-
+	ApplyPendingStunMarkerToCurrentPlayer(EventData, EventSource, 'PsiPP_EmbraceVoid_StunPendingEndTurn', 2);
 	return ELR_NoInterrupt;
 }
 
 static protected function EventListenerReturn PsiPP_GreaterMindMergeEL(Object EventData, Object EventSource, XComGameState GameState, Name EventID, Object CallbackData)
 {
-	local XComGameState_Unit UnitState;
-	// local UnitValue NonMoveActionsThisTurn;
-	// local bool GotValue;
-	local StateObjectReference AbilityRef;
-	local XComGameState_Ability AbilityState;
-	local XComGameStateHistory History;
-	local XComGameState NewGameState;
-	local X2Effect_Stunned StunnedEffect;
-
-	History = `XCOMHISTORY;
-	UnitState = XComGameState_Unit(GameState.GetGameStateForObjectID(XComGameState_Ability(CallbackData).OwnerStateObject.ObjectID));
-	if (UnitState == none)
-		UnitState = XComGameState_Unit(History.GetGameStateForObjectID(XComGameState_Ability(CallbackData).OwnerStateObject.ObjectID));
-
-        AbilityRef = UnitState.FindAbility('PsiPP_GreaterMindMerge_Passive');
-		AbilityState = XComGameState_Ability(History.GetGameStateForObjectID(AbilityRef.ObjectID));
-		if (AbilityState != none)
-		{
-			NewGameState = class'XComGameStateContext_ChangeContainer'.static.CreateChangeState(string(GetFuncName()));
-			UnitState = XComGameState_Unit(NewGameState.ModifyStateObject(UnitState.Class, UnitState.ObjectID));
-
-            StunnedEffect = class'X2StatusEffects'.static.CreateStunnedStatusEffect(2, 100, false);
-            StunnedEffect.bRemoveWhenSourceDies = false;
-            UnitState.SetUnitFloatValue(class'X2AbilityTemplateManager'.default.StunnedName, 1, eCleanup_BeginTurn);
-
-            `TACTICALRULES.SubmitGameState(NewGameState);
-				return AbilityState.AbilityTriggerEventListener_Self(EventData, EventSource, GameState, EventID, CallbackData);
-		}
-
+	ApplyPendingStunMarkerToCurrentPlayer(EventData, EventSource, 'PsiPP_GreaterMindMerge_StunPendingBeginTurn', 2);
 	return ELR_NoInterrupt;
 }
 
 static protected function EventListenerReturn PsiPP_PowerOfManyEL(Object EventData, Object EventSource, XComGameState GameState, Name EventID, Object CallbackData)
 {
-	local XComGameState_Unit UnitState;
-	// local UnitValue NonMoveActionsThisTurn;
-	// local bool GotValue;
-	local StateObjectReference AbilityRef;
-	local XComGameState_Ability AbilityState;
+	ApplyPendingStunMarkerToCurrentPlayer(EventData, EventSource, 'PsiPP_PowerOfMany_StunPendingEndTurn', 2);
+	return ELR_NoInterrupt;
+}
+
+static private function ApplyPendingStunMarkerToCurrentPlayer(Object EventData, Object EventSource, name PendingMarkerName, float StunValue)
+{
 	local XComGameStateHistory History;
+	local XComGameState_Player CurrentPlayer;
+	local XComGameState_Unit UnitState, MutableUnit;
 	local XComGameState NewGameState;
-	local X2Effect_Stunned StunnedEffect;
+	local UnitValue PendingMarker;
+	local bool bHasChanges;
+
+	CurrentPlayer = XComGameState_Player(EventData);
+	if (CurrentPlayer == none)
+	{
+		CurrentPlayer = XComGameState_Player(EventSource);
+	}
+
+	if (CurrentPlayer == none)
+	{
+		return;
+	}
 
 	History = `XCOMHISTORY;
+	NewGameState = class'XComGameStateContext_ChangeContainer'.static.CreateChangeState(string(PendingMarkerName));
 
-	History = `XCOMHISTORY;
-	UnitState = XComGameState_Unit(GameState.GetGameStateForObjectID(XComGameState_Ability(CallbackData).OwnerStateObject.ObjectID));
-	if (UnitState == none)
-		UnitState = XComGameState_Unit(History.GetGameStateForObjectID(XComGameState_Ability(CallbackData).OwnerStateObject.ObjectID));
-
-        AbilityRef = UnitState.FindAbility('PsiPP_PowerOfMany_Passive');
-		AbilityState = XComGameState_Ability(History.GetGameStateForObjectID(AbilityRef.ObjectID));
-		if (AbilityState != none)
+	foreach History.IterateByClassType(class'XComGameState_Unit', UnitState)
+	{
+		if (UnitState == none || UnitState.IsDead() || UnitState.bRemovedFromPlay)
 		{
-			NewGameState = class'XComGameStateContext_ChangeContainer'.static.CreateChangeState(string(GetFuncName()));
-			UnitState = XComGameState_Unit(NewGameState.ModifyStateObject(UnitState.Class, UnitState.ObjectID));
-
-            StunnedEffect = class'X2StatusEffects'.static.CreateStunnedStatusEffect(2, 100, false);
-            StunnedEffect.bRemoveWhenSourceDies = false;
-            UnitState.SetUnitFloatValue(class'X2AbilityTemplateManager'.default.StunnedName, 1, eCleanup_BeginTurn);
-
-            `TACTICALRULES.SubmitGameState(NewGameState);
-				return AbilityState.AbilityTriggerEventListener_Self(EventData, EventSource, GameState, EventID, CallbackData);
+			continue;
 		}
 
-	return ELR_NoInterrupt;
+		if (UnitState.ControllingPlayer.ObjectID != CurrentPlayer.ObjectID)
+		{
+			continue;
+		}
+
+		UnitState.GetUnitValue(PendingMarkerName, PendingMarker);
+		if (PendingMarker.fValue <= 0)
+		{
+			continue;
+		}
+
+		MutableUnit = XComGameState_Unit(NewGameState.ModifyStateObject(class'XComGameState_Unit', UnitState.ObjectID));
+		MutableUnit.SetUnitFloatValue(class'X2AbilityTemplateManager'.default.StunnedName, StunValue, eCleanup_BeginTurn);
+		MutableUnit.ClearUnitValue(PendingMarkerName);
+		bHasChanges = true;
+	}
+
+	if (bHasChanges)
+	{
+		`TACTICALRULES.SubmitGameState(NewGameState);
+	}
+	else
+	{
+		History.CleanupPendingGameState(NewGameState);
+	}
 }
 
 static protected function EventListenerReturn PsiPP_ComeBackToMeEL(Object EventData, Object EventSource, XComGameState GameState, Name EventID, Object CallbackData)

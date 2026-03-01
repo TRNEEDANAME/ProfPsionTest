@@ -77,8 +77,8 @@ static function EventListenerReturn UpdatePsiStatOnDeath(Object EventData, Objec
 
             if (SourceUnitState != none)
             {
-                SourceUnitState.ModifyCurrentStat(eStat_PsiOffense, class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_ProfTier2_PsiBuffOnKill);
-                `XEVENTMGR.TriggerEvent(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_TriggerEventName, SourceUnitState, SourceUnitState, NewGameState);
+                SourceUnitState.ModifyCurrentStat(eStat_PsiOffense, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_ProfTier2_PsiBuffOnKill);
+                `XEVENTMGR.TriggerEvent(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_TriggerEventName, SourceUnitState, SourceUnitState, NewGameState);
             }
 
             break;

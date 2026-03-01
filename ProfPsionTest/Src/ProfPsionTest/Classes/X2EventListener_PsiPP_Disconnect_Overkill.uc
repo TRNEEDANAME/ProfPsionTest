@@ -19,7 +19,7 @@ static function X2EventListenerTemplate TR_PsiPP_Disconnect_Overkill_EL()
     Template.RegisterInTactical = true;
     //    Should listen to the event while on Avenger?
     Template.RegisterInStrategy = false;
-    Template.AddEvent('KillMail', class'X2Ability_TR_PsiPPAbilitySet'.static.PsiPP_Disconnect_Overkill_EL);
+    Template.AddEvent('KillMail', class'X2Ability_PsiPPAbilitySet'.static.PsiPP_Disconnect_Overkill_EL);
 
     return Template;
 }

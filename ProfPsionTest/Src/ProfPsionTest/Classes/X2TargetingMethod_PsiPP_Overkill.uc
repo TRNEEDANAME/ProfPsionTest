@@ -1,12 +1,90 @@
 class X2TargetingMethod_PsiPP_Overkill extends X2TargetingMethod_TopDown;
 
+simulated private function GetUnitsInOverkillRadiusAtActor(Actor TargetActor, out array<Actor> OutActors)
+{
+	local XComGameStateHistory History;
+	local XComGameState_Unit UnitState;
+	local Actor UnitActor;
+	local TTile CenterTile;
+	local TTile UnitTile;
+	local int RadiusTilesInt;
+
+	if (TargetActor == none)
+	{
+		return;
+	}
+
+	History = `XCOMHISTORY;
+	RadiusTilesInt = int(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_AoERadius);
+	`XWORLD.GetFloorTileForPosition(TargetActor.Location, CenterTile);
+
+	foreach History.IterateByClassType(class'XComGameState_Unit', UnitState)
+	{
+		if (UnitState == none || UnitState.IsDead() || UnitState.bRemovedFromPlay)
+		{
+			continue;
+		}
+
+		UnitTile = UnitState.TileLocation;
+		if (class'Help'.static.GetTileDistanceBetweenTiles(CenterTile, UnitTile) > RadiusTilesInt)
+		{
+			continue;
+		}
+
+		UnitActor = History.GetVisualizer(UnitState.ObjectID);
+		if (UnitActor != none)
+		{
+			OutActors.AddItem(UnitActor);
+		}
+	}
+}
+
+simulated private function RefreshOverkillPreviewAtActor(Actor TargetActor)
+{
+	local array<TTile> Tiles;
+	local array<TTile> FilteredTiles;
+	local TTile FloorTile;
+	local TTile CandidateTile;
+	local vector FloorLocation;
+	local float RadiusTiles;
+	local int RadiusTilesInt;
+	local int TileIndex;
+	local X2AbilityMultiTarget_Radius RadiusMultiTarget;
+
+	if (TargetActor == none)
+	{
+		return;
+	}
+
+	RadiusTiles = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_AoERadius;
+	RadiusTilesInt = int(RadiusTiles);
+	`XWORLD.GetFloorTileForPosition(TargetActor.Location, FloorTile);
+	FloorLocation = `XWORLD.GetPositionFromTileCoordinates(FloorTile);
+
+	RadiusMultiTarget = new class'X2AbilityMultiTarget_Radius';
+	RadiusMultiTarget.fTargetRadius = RadiusTiles * 1.5f;
+	RadiusMultiTarget.bIgnoreBlockingCover = true;
+	RadiusMultiTarget.GetValidTilesForLocation(Ability, FloorLocation, Tiles);
+
+	for (TileIndex = 0; TileIndex < Tiles.Length; ++TileIndex)
+	{
+		CandidateTile = Tiles[TileIndex];
+		if (class'Help'.static.GetTileDistanceBetweenTiles(FloorTile, CandidateTile) <= RadiusTilesInt)
+		{
+			FilteredTiles.AddItem(CandidateTile);
+		}
+	}
+
+	DrawAOETiles(FilteredTiles);
+
+	`LOG("[DisconnectTargeting] Drew AoE preview tiles:" @ FilteredTiles.Length @ "radiusTiles:" @ RadiusTiles @ "floorTile:" @ FloorTile.X @ FloorTile.Y @ FloorTile.Z);
+}
+
 function DirectSetTarget(int TargetIndex)
 {
 	local XComGameState_Unit TargetUnit;
 	local int TargetID;
-	local array<TTile> Tiles;
 	local Actor TargetActor;
-	local X2AbilityMultiTarget_Radius FallbackMultiTarget;
 
 	super.DirectSetTarget(TargetIndex);
 
@@ -21,12 +99,7 @@ function DirectSetTarget(int TargetIndex)
 			TargetActor = GetTargetedActor();
 			if (TargetActor != none)
 			{
-				FallbackMultiTarget = new class'X2AbilityMultiTarget_Radius';
-				FallbackMultiTarget.fTargetRadius = `TILESTOUNITS(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_Disconnect_AoERadius);
-				FallbackMultiTarget.bIgnoreBlockingCover = true;
-				FallbackMultiTarget.GetValidTilesForLocation(Ability, TargetActor.Location, Tiles);
-				DrawAOETiles(Tiles);
-				`LOG("[DisconnectTargeting] Drew AoE preview tiles:" @ Tiles.Length @ "radius:" @ class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_Disconnect_AoERadius @ "target:" @ TargetUnit.ObjectID);
+				RefreshOverkillPreviewAtActor(TargetActor);
 			}
 		}
 	}
@@ -52,7 +125,9 @@ function Update(float DeltaTime)
 
 	if(NewTargetLocation != CachedTargetLocation)
 	{		
-		GetTargetedActors(NewTargetLocation, CurrentlyMarkedTargets);
+		RefreshOverkillPreviewAtActor(TargetActor);
+
+		GetUnitsInOverkillRadiusAtActor(TargetActor, CurrentlyMarkedTargets);
 		CheckForFriendlyUnit(CurrentlyMarkedTargets);	
 		MarkTargetedActors(CurrentlyMarkedTargets, (!AbilityIsOffensive) ? FiringUnit.GetTeam() : eTeam_None );
 		CachedTargetLocation = NewTargetLocation;

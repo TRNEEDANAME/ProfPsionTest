@@ -44,11 +44,11 @@ simulated private function RecalculateCasterConnectedPsiBonus(const out EffectAp
 
 	if (SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier3'))
 	{
-		PerUnitBonus = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_T3;
+		PerUnitBonus = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_T3;
 	}
 	else
 	{
-		PerUnitBonus = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff;
+		PerUnitBonus = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff;
 	}
 
 	DesiredConnectedBonus = NumNetworkedUnits * PerUnitBonus;
@@ -74,7 +74,7 @@ simulated private function RecalculateCasterConnectedPsiBonus(const out EffectAp
 		PsiPP_ProfTier3_PsiOffenseBuff = 0;
 	}
 
-	`XEVENTMGR.TriggerEvent(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_TriggerEventName, SourceUnit, SourceUnit, NewGameState);
+	`XEVENTMGR.TriggerEvent(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_TriggerEventName, SourceUnit, SourceUnit, NewGameState);
 }
 
 simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffectParameters, XComGameState_BaseObject kNewTargetState, XComGameState NewGameState, XComGameState_Effect NewEffectState)

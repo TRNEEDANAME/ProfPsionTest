@@ -34,14 +34,11 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 
 	CasterRef = ApplyEffectParameters.SourceStateObjectRef;
 	class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedRefs);
-	NetworkSize = NetworkedRefs.Length + 1;
+	NetworkSize = NetworkedRefs.Length;
 
-	AimBonus = NetworkSize * class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_HiveMind_AimBuff;
-	CritBonus = NetworkSize * class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_HiveMind_CritChanceBuff;
-	DamageBonus = (NetworkSize / 2) * class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease;
-
-	TargetUnit.ModifyCurrentStat(eStat_Offense, AimBonus);
-	TargetUnit.ModifyCurrentStat(eStat_CritChance, CritBonus);
+	AimBonus = NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AimBuff;
+	CritBonus = NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_CritChanceBuff;
+	DamageBonus = (NetworkSize / 2) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease;
 
 	TargetUnit.SetUnitFloatValue(default.HiveMindAimBonusValueName, AimBonus, eCleanup_BeginTactical);
 	TargetUnit.SetUnitFloatValue(default.HiveMindCritBonusValueName, CritBonus, eCleanup_BeginTactical);
@@ -52,8 +49,6 @@ simulated function OnEffectRemoved(const out EffectAppliedData ApplyEffectParame
 {
 	local XComGameStateHistory History;
 	local XComGameState_Unit TargetUnit;
-	local UnitValue AimBonusValue;
-	local UnitValue CritBonusValue;
 
 	History = `XCOMHISTORY;
 	TargetUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.TargetStateObjectRef.ObjectID));
@@ -71,26 +66,55 @@ simulated function OnEffectRemoved(const out EffectAppliedData ApplyEffectParame
 		return;
 	}
 
-	TargetUnit.GetUnitValue(default.HiveMindAimBonusValueName, AimBonusValue);
-	TargetUnit.GetUnitValue(default.HiveMindCritBonusValueName, CritBonusValue);
-
-	if (AimBonusValue.fValue != 0)
-	{
-		TargetUnit.ModifyCurrentStat(eStat_Offense, -int(AimBonusValue.fValue));
-	}
-
-	if (CritBonusValue.fValue != 0)
-	{
-		TargetUnit.ModifyCurrentStat(eStat_CritChance, -int(CritBonusValue.fValue));
-	}
-
 	TargetUnit.ClearUnitValue(default.HiveMindAimBonusValueName);
 	TargetUnit.ClearUnitValue(default.HiveMindCritBonusValueName);
 	TargetUnit.ClearUnitValue(default.HiveMindDamageBonusValueName);
 }
 
+function GetToHitModifiers(XComGameState_Effect EffectState, XComGameState_Unit Attacker, XComGameState_Unit Target, XComGameState_Ability AbilityState, class<X2AbilityToHitCalc> ToHitType, bool bMelee, bool bFlanking, bool bIndirectFire, out array<ShotModifierInfo> ShotModifiers)
+{
+	local StateObjectReference CasterRef;
+	local array<StateObjectReference> NetworkedRefs;
+	local int NetworkSize;
+	local int AimBonus;
+	local int CritBonus;
+	local ShotModifierInfo AimModifier;
+	local ShotModifierInfo CritModifier;
+
+	if (Attacker == none || EffectState == none)
+	{
+		return;
+	}
+
+	CasterRef = EffectState.ApplyEffectParameters.SourceStateObjectRef;
+	class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedRefs);
+	NetworkSize = NetworkedRefs.Length + 1;
+
+	AimBonus = NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AimBuff;
+	CritBonus = NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_CritChanceBuff;
+
+	if (AimBonus > 0)
+	{
+		AimModifier.ModType = eHit_Success;
+		AimModifier.Value = AimBonus;
+		AimModifier.Reason = FriendlyName;
+		ShotModifiers.AddItem(AimModifier);
+	}
+
+	if (CritBonus > 0)
+	{
+		CritModifier.ModType = eHit_Crit;
+		CritModifier.Value = CritBonus;
+		CritModifier.Reason = FriendlyName;
+		ShotModifiers.AddItem(CritModifier);
+	}
+}
+
 function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGameState_Unit Attacker, Damageable TargetDamageable, XComGameState_Ability AbilityState, const out EffectAppliedData AppliedData, const int CurrentDamage, optional XComGameState NewGameState)
 {
+	local StateObjectReference CasterRef;
+	local array<StateObjectReference> NetworkedRefs;
+	local int NetworkSize;
 	local UnitValue DamageBonusValue;
 
 	if (Attacker == none)
@@ -106,6 +130,19 @@ function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGa
 	if (!class'XComGameStateContext_Ability'.static.IsHitResultHit(AppliedData.AbilityResultContext.HitResult))
 	{
 		return 0;
+	}
+
+	if (EffectState != none)
+	{
+		CasterRef = EffectState.ApplyEffectParameters.SourceStateObjectRef;
+		class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedRefs);
+		NetworkSize = NetworkedRefs.Length + 1;
+		PsiPP_HiveMind_DamageIncrease_Effect = (NetworkSize / 2) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease;
+
+		if (PsiPP_HiveMind_DamageIncrease_Effect > 0)
+		{
+			return PsiPP_HiveMind_DamageIncrease_Effect;
+		}
 	}
 
 	Attacker.GetUnitValue(default.HiveMindDamageBonusValueName, DamageBonusValue);
