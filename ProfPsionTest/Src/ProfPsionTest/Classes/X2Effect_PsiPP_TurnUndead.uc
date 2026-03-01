@@ -86,7 +86,7 @@ function OnSpawnComplete(const out EffectAppliedData ApplyEffectParameters, Stat
 
 	if (DeadUnitGameState.bReadOnly)
 	{
-		`RedScreen("X2Effect_PsiPP_TurnUndead: This cannot run on a read only object: " $DeadUnitGameState.ObjectID);
+		`RedScreen("X2Effect_SpawnLostZombie: This cannot run on a read only object: " $DeadUnitGameState.ObjectID);
 	}
 
 	// The zombie can't become a zombie once dead and save the dead unit's ref so it can be accessed later

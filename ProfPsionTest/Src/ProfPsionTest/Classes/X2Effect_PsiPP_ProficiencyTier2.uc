@@ -133,6 +133,6 @@ function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGa
 
     defaultproperties
     {
-        PsionicDamageTypeName="Psi"
+        PsionicDamageTypeName="psi"
         bDisplayInSpecialDamageMessageUI = true
     }

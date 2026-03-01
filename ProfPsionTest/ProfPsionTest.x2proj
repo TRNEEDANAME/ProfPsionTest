@@ -89,8 +89,12 @@
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_SoulScorch.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2AbilityMultiTarget_TR_PsiPP_SoulScorch.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_TurnUndead.uc" />
-    <Content Include="Src\ProfPsionTest\Classes\X2AbilityToHitCalc_TR_PsiPP_MindControl.uc" />
-    <Content Include="Src\ProfPsionTest\Classes\X2AbilityToHitCalc_TR_PsiPP_StatCheck_UnitVsUnit.uc" />
-    <Content Include="Src\ProfPsionTest\Classes\X2AbilityToHitCalc_TR_PsiPP_VoidCall.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2AbilityToHitCalc_PsiPP_MindControl.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2AbilityToHitCalc_PsiPP_StatCheck_UnitVsUnit.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2AbilityToHitCalc_PsiPP_VoidCall.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_SharedCooldown.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Character_PsiPP_Zombie.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Item_PsiPP_ZombieWeapons.uc" />
+    <Content Include="Config\XComGameData_CharacterStats.ini" />
   </ItemGroup>
 </Project>

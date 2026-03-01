@@ -1,4 +1,4 @@
-class X2AbilityToHitCalc_TR_PsiPP_MindControl extends X2AbilityToHitCalc;
+class X2AbilityToHitCalc_PsiPP_MindControl extends X2AbilityToHitCalc;
 
 protected function int GetHitChance(XComGameState_Ability kAbility, AvailableTarget kTarget, optional out ShotBreakdown m_ShotBreakdown, optional bool bDebugLog = false)
 {

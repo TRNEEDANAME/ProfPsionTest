@@ -208,7 +208,10 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 			return true;
 
 		//! TURN UNDEAD
-		case 'PsiPP_TurnUndead_Attack_Damage_ABH': OutString = GetDamageRangeString(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_TurnUndead_Attack_Damage); return true;
+		case 'PsiPP_TurnUndead_Attack_Damage_CV_ABH': OutString = GetDamageRangeString(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_TurnUndead_Attack_Damage_CV); return true;
+		case 'PsiPP_TurnUndead_Attack_Damage_MG_ABH': OutString = GetDamageRangeString(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_TurnUndead_Attack_Damage_MG); return true;
+		case 'PsiPP_TurnUndead_Attack_Damage_BM_ABH': OutString = GetDamageRangeString(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_TurnUndead_Attack_Damage_BM); return true;
+
 		case 'PsiPP_TurnUndead_Attack_AP_Cost_ABH': OutString = string(class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_TurnUndead_AP_Cost); return true;
 		case 'PsiPP_TurnUndead_Attack_ConsumeAllPoints_ABH':
 			OutString = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_TurnUndead_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False;

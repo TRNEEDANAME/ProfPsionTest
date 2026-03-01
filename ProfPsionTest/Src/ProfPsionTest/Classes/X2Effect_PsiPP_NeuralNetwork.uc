@@ -14,7 +14,6 @@ simulated function OnEffectRemoved(const out EffectAppliedData ApplyEffectParame
 simulated function AddX2ActionsForVisualization(XComGameState VisualizeGameState, out VisualizationActionMetadata BuildTrack, name EffectApplyResult)
 {
 	local XComGameState_Unit UnitState;
-	local X2Action_MindControlled MindControlAction;
 
 	super.AddX2ActionsForVisualization(VisualizeGameState, BuildTrack, EffectApplyResult);
 
@@ -29,7 +28,7 @@ simulated function AddX2ActionsForVisualization(XComGameState VisualizeGameState
 		return;
 	}
 
-	MindControlAction = X2Action_MindControlled(class'X2Action_MindControlled'.static.AddToVisualizationTree(BuildTrack, VisualizeGameState.GetContext(), false, BuildTrack.LastActionAdded));
+	//MindControlAction = X2Action_MindControlled(class'X2Action_MindControlled'.static.AddToVisualizationTree(BuildTrack, VisualizeGameState.GetContext(), false, BuildTrack.LastActionAdded));
 	
 	// pan to the networked unit
 	class'X2StatusEffects'.static.AddEffectCameraPanToAffectedUnitToTrack(BuildTrack, VisualizeGameState.GetContext());
