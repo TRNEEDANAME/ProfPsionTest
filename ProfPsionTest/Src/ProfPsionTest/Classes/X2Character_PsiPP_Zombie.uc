@@ -23,7 +23,18 @@ static function X2CharacterTemplate TR_PsiPP_PsiZombie(Name TemplateName)
 
 	`CREATE_X2CHARACTER_TEMPLATE(CharTemplate, TemplateName);
 	CharTemplate.CharacterGroupName = 'PsiZombie';
-	CharTemplate.DefaultLoadout='PsiZombie_Loadout';
+	if( TemplateName == 'PsiPP_PsiZombie_M3' || TemplateName == 'PsiPP_PsiZombieHuman_M3' )
+	{
+		CharTemplate.DefaultLoadout='PsiPP_PsiZombie_Loadout_BM';
+	}
+	else if( TemplateName == 'PsiPP_PsiZombie_M2' || TemplateName == 'PsiPP_PsiZombieHuman_M2' )
+	{
+		CharTemplate.DefaultLoadout='PsiPP_PsiZombie_Loadout_MG';
+	}
+	else
+	{
+		CharTemplate.DefaultLoadout='PsiPP_PsiZombie_Loadout_CV';
+	}
 	CharTemplate.BehaviorClass=class'XGAIBehavior';
 	CharTemplate.strPawnArchetypes.AddItem("GameUnit_Zombie.ARC_GameUnit_Zombie");
 	CharTemplate.strPawnArchetypes.AddItem("GameUnit_Zombie.ARC_GameUnit_Zombie_F");
@@ -89,7 +100,7 @@ static function X2CharacterTemplate TR_PsiPP_PsiZombie_M3()
 	`CREATE_X2CHARACTER_TEMPLATE(CharTemplate, 'PsiPP_PsiZombie_M3');
 
 	CharTemplate.CharacterGroupName = 'PsiZombie';
-	CharTemplate.DefaultLoadout='PsiZombie_Loadout';
+	CharTemplate.DefaultLoadout='PsiPP_PsiZombie_Loadout_BM';
 	CharTemplate.BehaviorClass=class'XGAIBehavior';
 	CharTemplate.strPawnArchetypes.AddItem("GameUnit_Zombie.ARC_GameUnit_Zombie");
 	CharTemplate.strPawnArchetypes.AddItem("GameUnit_Zombie.ARC_GameUnit_Zombie_F");

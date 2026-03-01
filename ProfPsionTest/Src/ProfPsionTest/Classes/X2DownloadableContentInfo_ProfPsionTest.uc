@@ -224,8 +224,8 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_TurnUndead_BypassSustain_ABH':
 			OutString = class'X2Ability_TR_PsiPPAbilitySet'.default.PsiPP_TurnUndead_BypassSustain ? default.bBypassSustain_True : default.bBypassSustain_False;
 			return true;
-		case 'PsiPP_TurnUndead_ZombieHP_ABH': OutString = "?"; return true;
-		case 'PsiPP_TurnUndead_ZombieDamage_ABH': OutString = "?"; return true;
+		case 'PsiPP_TurnUndead_ZombieHP_ABH': OutString = GetTurnUndeadZombieHPString(); return true;
+		case 'PsiPP_TurnUndead_ZombieDamage_ABH': OutString = GetTurnUndeadZombieDamageString(); return true;
 		
 		// TIER 3
 		case 'PsiPP_ProfTier3_HasAbility_ABH':
@@ -511,5 +511,67 @@ static private function string GetMindControlChanceString(XComGameState_Unit Sou
 
 static private function string GetSoulScorchDistanceTilesString()
 {
-	return "2";
+	local X2AbilityTemplate SoulScorchTemplate;
+	local X2AbilityMultiTarget_Volt VoltMultiTarget;
+	local float DistanceInTiles;
+
+	SoulScorchTemplate = class'X2AbilityTemplateManager'.static.GetAbilityTemplateManager().FindAbilityTemplate('PsiPP_Soulburn_SoulScorch');
+	if (SoulScorchTemplate == none)
+	{
+		return "N/A";
+	}
+
+	VoltMultiTarget = X2AbilityMultiTarget_Volt(SoulScorchTemplate.AbilityMultiTargetStyle);
+	if (VoltMultiTarget == none)
+	{
+		return "N/A";
+	}
+
+	DistanceInTiles = Sqrt(VoltMultiTarget.DistanceBetweenTargets) / class'XComWorldData'.const.WORLD_StepSize;
+	return string(int(DistanceInTiles + 0.5f));
+}
+
+static private function string GetTurnUndeadZombieHPString()
+{
+	local X2CharacterTemplateManager CharacterTemplateManager;
+	local X2CharacterTemplate ZombieTemplateCV;
+	local X2CharacterTemplate ZombieTemplateMG;
+	local X2CharacterTemplate ZombieTemplateBM;
+	local int ZombieHPCV;
+	local int ZombieHPMG;
+	local int ZombieHPBM;
+
+	CharacterTemplateManager = class'X2CharacterTemplateManager'.static.GetCharacterTemplateManager();
+	if (CharacterTemplateManager == none)
+	{
+		return "N/A";
+	}
+
+	ZombieTemplateCV = CharacterTemplateManager.FindCharacterTemplate('PsiPP_PsiZombie_M1');
+	ZombieTemplateMG = CharacterTemplateManager.FindCharacterTemplate('PsiPP_PsiZombie_M2');
+	ZombieTemplateBM = CharacterTemplateManager.FindCharacterTemplate('PsiPP_PsiZombie_M3');
+
+	if (ZombieTemplateCV == none || ZombieTemplateMG == none || ZombieTemplateBM == none)
+	{
+		return "N/A";
+	}
+
+	ZombieHPCV = int(ZombieTemplateCV.CharacterBaseStats[eStat_HP] + 0.5f);
+	ZombieHPMG = int(ZombieTemplateMG.CharacterBaseStats[eStat_HP] + 0.5f);
+	ZombieHPBM = int(ZombieTemplateBM.CharacterBaseStats[eStat_HP] + 0.5f);
+
+	return string(ZombieHPCV) $ "/" $ string(ZombieHPMG) $ "/" $ string(ZombieHPBM);
+}
+
+static private function string GetTurnUndeadZombieDamageString()
+{
+	local string DamageCV;
+	local string DamageMG;
+	local string DamageBM;
+
+	DamageCV = GetDamageRangeString(class'X2Item_PsiPP_ZombieWeapons'.default.PsiPP_ZombieMeleeAttack_Damage_CV);
+	DamageMG = GetDamageRangeString(class'X2Item_PsiPP_ZombieWeapons'.default.PsiPP_ZombieMeleeAttack_Damage_MG);
+	DamageBM = GetDamageRangeString(class'X2Item_PsiPP_ZombieWeapons'.default.PsiPP_ZombieMeleeAttack_Damage_BM);
+
+	return DamageCV $ "/" $ DamageMG $ "/" $ DamageBM;
 }

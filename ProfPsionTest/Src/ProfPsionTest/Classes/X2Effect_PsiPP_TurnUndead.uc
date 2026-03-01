@@ -6,26 +6,71 @@ var privatewrite name TurnedZombieName;
 
 var name AnimationName;
 var name AltUnitToSpawnName;
+var name UnitToSpawnName_CV;
+var name UnitToSpawnName_MG;
+var name UnitToSpawnName_BM;
+var name AltUnitToSpawnName_CV;
+var name AltUnitToSpawnName_MG;
+var name AltUnitToSpawnName_BM;
 var float StartAnimationMinDelaySec;
 var float StartAnimationMaxDelaySec;
 
 function name GetUnitToSpawnName(const out EffectAppliedData ApplyEffectParameters)
 {
-	local XComGameState_Unit TargetUnitState;
+	local XComGameState_Unit SourceUnitState;
+	local XComGameState_Item SecondaryWeaponState;
+	local X2WeaponTemplate WeaponTemplate;
 	local XComGameStateHistory History;
-	local XComHumanPawn HumanPawn;
 	local name UnitName;
+	local string TemplateString;
 
 	History = `XCOMHISTORY;
+	UnitName = UnitToSpawnName_CV;
 
-	TargetUnitState = XComGameState_Unit(History.GetGameStateForObjectID(ApplyEffectParameters.TargetStateObjectRef.ObjectID));
-	`assert(TargetUnitState != none);
-
-	UnitName = UnitToSpawnName;
-	HumanPawn = XComHumanPawn(XGUnit(History.GetVisualizer(TargetUnitState.ObjectID)).GetPawn());
-	if( HumanPawn != None )
+	SourceUnitState = XComGameState_Unit(History.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+	if( SourceUnitState != none )
 	{
-		UnitName = AltUnitToSpawnName;
+		SecondaryWeaponState = SourceUnitState.GetItemInSlot(eInvSlot_SecondaryWeapon);
+		if( SecondaryWeaponState != none )
+		{
+			WeaponTemplate = X2WeaponTemplate(SecondaryWeaponState.GetMyTemplate());
+			if( WeaponTemplate != none )
+			{
+				if( WeaponTemplate.WeaponTech == 'beam' )
+				{
+					UnitName = UnitToSpawnName_BM;
+				}
+				else if( WeaponTemplate.WeaponTech == 'magnetic' )
+				{
+					UnitName = UnitToSpawnName_MG;
+				}
+				else if( WeaponTemplate.WeaponTech == 'conventional' )
+				{
+					UnitName = UnitToSpawnName_CV;
+				}
+				else
+				{
+					TemplateString = string(WeaponTemplate.DataName);
+					if( InStr(TemplateString, "_BM") != INDEX_NONE || InStr(TemplateString, "Beam") != INDEX_NONE )
+					{
+						UnitName = UnitToSpawnName_BM;
+					}
+					else if( InStr(TemplateString, "_MG") != INDEX_NONE || InStr(TemplateString, "Mag") != INDEX_NONE )
+					{
+						UnitName = UnitToSpawnName_MG;
+					}
+					else
+					{
+						UnitName = UnitToSpawnName_CV;
+					}
+				}
+			}
+		}
+	}
+
+	if( UnitName == '' )
+	{
+		UnitName = UnitToSpawnName;
 	}
 
 	return UnitName;
@@ -139,7 +184,14 @@ function AddSpawnVisualizationsToTracks(XComGameStateContext Context, XComGameSt
 	CopyDeadUnitAction.bWaitForOriginalUnitMessage = true;
 	CopyDeadUnitAction.OriginalUnit = XGUnit(History.GetVisualizer(EffectTargetUnit.ObjectID));
 	CopyDeadUnitAction.ReanimatorAbilityState = XComGameState_Ability(History.GetGameStateForObjectID(SpawnLostZombieEffect.ApplyEffectParameters.AbilityInputContext.AbilityRef.ObjectID));
-	CopyDeadUnitAction.ShouldCopyAppearance = SpawnedUnit.GetMyTemplateName() == UnitToSpawnName || SpawnedUnit.GetMyTemplateName() == AltUnitToSpawnName;
+	CopyDeadUnitAction.ShouldCopyAppearance = SpawnedUnit.GetMyTemplateName() == UnitToSpawnName ||
+		SpawnedUnit.GetMyTemplateName() == UnitToSpawnName_CV ||
+		SpawnedUnit.GetMyTemplateName() == UnitToSpawnName_MG ||
+		SpawnedUnit.GetMyTemplateName() == UnitToSpawnName_BM ||
+		SpawnedUnit.GetMyTemplateName() == AltUnitToSpawnName ||
+		SpawnedUnit.GetMyTemplateName() == AltUnitToSpawnName_CV ||
+		SpawnedUnit.GetMyTemplateName() == AltUnitToSpawnName_MG ||
+		SpawnedUnit.GetMyTemplateName() == AltUnitToSpawnName_BM;
 	CopyDeadUnitAction.StartAnimationMinDelaySec = StartAnimationMinDelaySec;
 	CopyDeadUnitAction.StartAnimationMaxDelaySec = StartAnimationMaxDelaySec;
 
@@ -152,8 +204,14 @@ function AddSpawnVisualizationsToTracks(XComGameStateContext Context, XComGameSt
 
 defaultproperties
 {
-	UnitToSpawnName="PsiZombie"
-	AltUnitToSpawnName="PsiZombieHuman"
+	UnitToSpawnName="PsiPP_PsiZombie_M1"
+	AltUnitToSpawnName="PsiPP_PsiZombieHuman_M1"
+	UnitToSpawnName_CV="PsiPP_PsiZombie_M1"
+	UnitToSpawnName_MG="PsiPP_PsiZombie_M2"
+	UnitToSpawnName_BM="PsiPP_PsiZombie_M3"
+	AltUnitToSpawnName_CV="PsiPP_PsiZombieHuman_M1"
+	AltUnitToSpawnName_MG="PsiPP_PsiZombieHuman_M2"
+	AltUnitToSpawnName_BM="PsiPP_PsiZombieHuman_M3"
 	TurnedZombieName="TurnedIntoPsiZombie"
 	EffectName="SpawnPsiZombieEffect"
 	AnimationName="HL_GetUpA"
