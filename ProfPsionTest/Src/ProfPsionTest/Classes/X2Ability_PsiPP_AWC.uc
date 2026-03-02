@@ -93,32 +93,31 @@ static function array<X2DataTemplate> CreateTemplates()
 // DAMAGE : NONE
 // VAR : PsiPP_KineticWave_Range, PsiPP_KineticWave_Width, PsiPP_KineticWave_DesorientChance, PsiPP_KineticWave_DesorientNumTurn, PsiPP_KineticWave_AP_Cost, PsiPP_KineticWave_ConsumeAllPoints, PsiPP_KineticWave_Cooldown
 // NOTE : In a line, 10 range and 3 width. Use PsiOffence vs Defense for hit calc. 50% chance to desorient
-static function X2AbilityTemplate TR_PsiPP_KineticWave()
-{	
-	local X2AbilityTemplate					Template;
-	local X2AbilityCost_ActionPoints		ActionPointCost;
-	local X2AbilityCharges					Charges;
-	local X2AbilityCost_Charges				ChargeCost;
-	local X2AbilityCooldown					Cooldown;
-	local X2AbilityTarget_Cursor			CursorTarget;
-	local X2AbilityMultiTarget_Cone			ConeMultiTarget;
-	local X2Effect_ApplyWeaponDamage		PhysicalDamageEffect;
-	local X2Effect_Knockback				KnockbackEffect;
-	local X2Condition_UnitProperty          UnitPropertyCondition;
-	local array<name> SkipExclusions;
+static function X2DataTemplate TR_PsiPP_KineticWave()
+{
+	local X2AbilityTemplate                         Template;
+	local X2AbilityCost_ActionPoints                ActionPointCost;
+	local X2AbilityCooldown                         Cooldown;
+	local X2AbilityTarget_Cursor                    CursorTarget;
+	local X2AbilityMultiTarget_Cone                 ConeMultiTarget;
+	local X2Effect_ApplyWeaponDamage                PhysicalDamageEffect;
+	local X2Condition_UnitType                      UnitTypeCondition;
+	local X2Effect_Knockback                        KnockbackEffect;
+	local X2AbilityToHitCalc_PercentChance          ApplyChance;
+	local array<name>                               SkipExclusions;
+    local X2AbilityToHitCalc_StatCheck_UnitVsUnit	StatContest;
+
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_KineticWave');
-
 	Template.IconImage = "img:///UILibrary_XPACK_Common.PerkIcons.UIPerk_harborwave";
 
-	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_HideSpecificErrors;
-	Template.HideErrors.AddItem('AA_CannotAfford_Charges');
-	Template.AbilitySourceName = 'eAbilitySource_Standard';
-	
-	// Ability Cost
+	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
+	Template.AbilitySourceName = 'eAbilitySource_Psionic';
+	Template.Hostility = eHostility_Offensive;
+
+	// This ability is a free action
 	ActionPointCost = new class'X2AbilityCost_ActionPoints';
 	ActionPointCost.iNumPoints = default.PsiPP_KineticWave_AP_Cost;
-	ActionPointCost.bConsumeAllPoints = default.PsiPP_KineticWave_ConsumeAllPoints;
 	Template.AbilityCosts.AddItem(ActionPointCost);
 
 	if (default.PsiPP_KineticWave_Cooldown > 0)
@@ -128,61 +127,74 @@ static function X2AbilityTemplate TR_PsiPP_KineticWave()
 		Template.AbilityCooldown = Cooldown;
 	}
 
-	//Shooter Conditions
+	//Can't use while dead
 	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
+
+	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
+	
+	SkipExclusions.AddItem(class'X2StatusEffects'.default.BurningName);
+	SkipExclusions.AddItem(class'X2AbilityTemplateManager'.default.DisorientedName);
 	Template.AddShooterEffectExclusions(SkipExclusions);
 
-	//	Targeting and Triggering
-	Template.AbilityToHitCalc = default.DeadEye;
+	ApplyChance = new class'X2AbilityToHitCalc_PercentChance';
+	ApplyChance.PercentToHit = default.HARBORWAVE_APPLY_CHANCE;
+	Template.AbilityToHitCalc = ApplyChance;
+	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
+
 	Template.TargetingMethod = class'X2TargetingMethod_Cone';
 
 	CursorTarget = new class'X2AbilityTarget_Cursor';
 	CursorTarget.bRestrictToWeaponRange = false;
-	CursorTarget.FixedAbilityRange = default.PsiPP_KineticWave_Length_Tiles * class'XComWorldData'.const.WORLD_StepSize;
+	CursorTarget.FixedAbilityRange = default.PsiPP_KineticWave_Range * class'XComWorldData'.const.WORLD_StepSize;
 	Template.AbilityTargetStyle = CursorTarget;
 
 	ConeMultiTarget = new class'X2AbilityMultiTarget_Cone';
-	ConeMultiTarget.ConeEndDiameter = default.PsiPP_KineticWave_EndDiameter_Tiles * class'XComWorldData'.const.WORLD_StepSize;
-	ConeMultiTarget.ConeLength = default.PsiPP_KineticWave_Length_Tiles * class'XComWorldData'.const.WORLD_StepSize;
+	ConeMultiTarget.ConeEndDiameter = default.PsiPP_KineticWave_Width * class'XComWorldData'.const.WORLD_StepSize;
+	ConeMultiTarget.ConeLength = default.PsiPP_KineticWave_Range * class'XComWorldData'.const.WORLD_StepSize;
 	ConeMultiTarget.fTargetRadius = Sqrt(Square(ConeMultiTarget.ConeEndDiameter / 2) + Square(ConeMultiTarget.ConeLength)) * class'XComWorldData'.const.WORLD_UNITS_TO_METERS_MULTIPLIER;
 	ConeMultiTarget.bExcludeSelfAsTargetIfWithinRadius = true;
 	ConeMultiTarget.bLockShooterZ = true;
-	ConeMultiTarget.bIgnoreBlockingCover = true;
 	Template.AbilityMultiTargetStyle = ConeMultiTarget;
 
-	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
+	Template.AbilityMultiTargetConditions.AddItem(default.LivingHostileUnitOnlyProperty);
 
-	//	Target Conditions	-- same as Throw Grenade
-	UnitPropertyCondition = new class'X2Condition_UnitProperty';
-	UnitPropertyCondition.ExcludeDead = false;
-	UnitPropertyCondition.ExcludeFriendlyToSource = false;
-	UnitPropertyCondition.ExcludeHostileToSource = false;
-	Template.AbilityMultiTargetConditions.AddItem(UnitPropertyCondition);
+	// Only The Lost get damaged (for now)
+	UnitTypeCondition = new class'X2Condition_UnitType';
+	UnitTypeCondition.IncludeTypes.AddItem('TheLost');
+	PhysicalDamageEffect.TargetConditions.AddItem(UnitTypeCondition);
+
+	Template.AddMultiTargetEffect(PhysicalDamageEffect);
+
+	// Knockback and Stun
+	// Lost don't get knockback or dazed
+	UnitTypeCondition = new class'X2Condition_UnitType';
+	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
 
 	// Knockback 
 	KnockbackEffect = new class'X2Effect_Knockback';
-	KnockbackEffect.KnockbackDistance = default.PsiPP_KineticWave_KnockbackDistance; //class'X2Ability_ChosenAssassin'.default.HARBORWAVE_KNOCKBACK_DISTANCE;
+	KnockbackEffect.KnockbackDistance = default.PsiPP_KineticWave_KnockbackDistance;
+   	KnockbackEffect.ApplyChanceFn = PsiPP_KineticWave_ApplyChance;
 	KnockbackEffect.OnlyOnDeath = false;
+	KnockbackEffect.TargetConditions.AddItem(UnitTypeCondition);
 	Template.AddMultiTargetEffect(KnockbackEffect);
 
-	Template.bShowActivation = true;
+	// Desorient effect
+	DisorientedEffect = class'X2StatusEffects'.static.CreateDisorientedStatusEffect();
+	DisorientedEffect.iNumTurns = default.PsiPP_KineticWave_DesorientNumTurn;
+	DisorientedEffect.DamageTypes.AddItem('Psi');
+	Template.AddMultiTargetEffect(DisorientedEffect);
+
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;	//	can be interrupted
-	Template.Hostility = eHostility_Offensive;
-
-	//Template.ActivationSpeech = 'KillZone';
-	Template.ActivationSpeech = 'NullLance';
 
 	Template.CustomFireAnim = 'HL_HarborWave';
+	Template.bShowActivation = true;
 	Template.ActionFireClass = class'X2Action_Fire_Wave';
-	
-	Template.FrameAbilityCameraType = eCameraFraming_Always;
-	//Template.CinescriptCameraType = "ChosenAssassin_HarborWave";	// doesn't work on soldiers
-	//Template.CinescriptCameraType = "Grenadier_GrenadeLauncher";
-	Template.CinescriptCameraType = "Psionic_FireAtUnit";
-	
+
+	Template.CinescriptCameraType = "ChosenAssassin_HarborWave";
+//BEGIN AUTOGENERATED CODE: Template Overrides 'HarborWave'
 	Template.bFrameEvenWhenUnitIsHidden = true;
+//END AUTOGENERATED CODE: Template Overrides 'HarborWave'
 		
 	return Template;
 }
@@ -314,7 +326,7 @@ static function X2AbilityTemplate TR_PsiPP_Pillar()
 // END TURN : PsiPP_Blink_ConsumeAllPoints = false
 // COOLDOWN : PsiPP_Blink_Cooldown = 4
 // CHARGES : NONE
-// DAMAGE : NONE (BUFF)
+// DAMAGE : NONE
 // VAR : PsiPP_Blink_AP_Cost, PsiPP_Blink_ConsumeAllPoints, PsiPP_Blink_Cooldown, PsiPP_Blink_Range
 // NOTE : Range of 6 tiles
 static function X2DataTemplate TR_PsiPP_Blink()
