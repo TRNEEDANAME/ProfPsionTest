@@ -99,8 +99,3 @@ static function ApplyCooldownReduction(int SourceUnitObjectID, XComGameState New
 		}
 	}
 }
-
-defaultproperties
-{
-	PsiPP_ProfTier3_CooldownReduction = 1
-}

@@ -22,8 +22,6 @@ var localized string bUnitHasAbility_ProfT3_False;
 
 var localized string bUnitHasAbility_ProfT2_True;
 var localized string bUnitHasAbility_ProfT2_False;
-var localized string bUnitHasAbility_ProfT2_Prefix;
-var localized string bUnitHasAbility_ProfT2_Suffix;
 
 var localized string bUnitHasAbility_HiveMind_True;
 var localized string bUnitHasAbility_HiveMind_False;
@@ -32,9 +30,6 @@ var localized string bPreventTargetToTeleport_True;
 var localized string bPreventTargetToTeleport_False;
 
 var config(Game) string ExpandedFontColour;
-var config(Game) int PsiPP_HiveMind_AimBuff;
-var config(Game) int PsiPP_HiveMind_CritBuff;
-var config(Game) int PsiPP_HiveMind_DamageIncrease;
 
 /// <summary>
 /// This method is run if the player loads a saved game that was created prior to this DLC / Mod being installed, and allows the
@@ -60,6 +55,7 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 	local string ColoredAim;
 	local string ColoredCrit;
 	local string ColoredDamage;
+	local string ColoredBonus;
 
 	SourceUnit = ResolveAbilitySourceUnit(ParseObj, StrategyParseOb);
 	if (SourceUnit != none)
@@ -116,9 +112,9 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_SoulScorch_DistanceBetweenTargets_ABH': OutString = GetSoulScorchDistanceTilesString(); return true;
 
 		//! HIVE MIND
-		case 'PsiPP_HiveMind_OffenseBoost_ABH': OutString = string(default.PsiPP_HiveMind_AimBuff); return true;
-		case 'PsiPP_HiveMind_CritBoost_ABH': OutString = string(default.PsiPP_HiveMind_CritBuff); return true;
-		case 'PsiPP_HiveMind_DamageIncrease_ABH': OutString = string(default.PsiPP_HiveMind_DamageIncrease); return true;
+		case 'PsiPP_HiveMind_OffenseBoost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AimBuff); return true;
+		case 'PsiPP_HiveMind_CritBoost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_CritChanceBuff); return true;
+		case 'PsiPP_HiveMind_DamageIncrease_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease); return true;
 
 		//! IMMOBILISE
 		case 'PsiPP_Immobilise_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_AP_Cost); return true;
@@ -238,7 +234,9 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_ProfT2_HasAbility_ABH':
 			if (bUnitHasAbility_ProfT2)
 			{
-				OutString = default.bUnitHasAbility_ProfT2_Prefix @ "<font color='" $ default.ExpandedFontColour $ "'> <Ability:PsiPP_Restoration_Network_Prof2_Heal_ABH/>" $ default.bUnitHasAbility_ProfT2_Suffix;
+				ColoredBonus = "<font color='" $ default.ExpandedFontColour $ "'>" $ GetProficiencyTier2BonusDamageString(SourceUnit) $ "</font>";
+				OutString = default.bUnitHasAbility_ProfT2_True;
+				OutString = Repl(OutString, "{BONUS}", ColoredBonus, false);
 				return true;
 			}
 			OutString = default.bUnitHasAbility_ProfT2_False;
@@ -247,9 +245,9 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_HiveMind_HasAbility_ABH':
 			if (bUnitHasAbility_HiveMind)
 			{
-				ColoredAim = "<font color='" $ default.ExpandedFontColour $ "'>" $ string(default.PsiPP_HiveMind_AimBuff) $ "</font>";
-				ColoredCrit = "<font color='" $ default.ExpandedFontColour $ "'>" $ string(default.PsiPP_HiveMind_CritBuff) $ "</font>";
-				ColoredDamage = "<font color='" $ default.ExpandedFontColour $ "'>" $ string(default.PsiPP_HiveMind_DamageIncrease) $ "</font>";
+				ColoredAim = "<font color='" $ default.ExpandedFontColour $ "'>" $ string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AimBuff) $ "</font>";
+				ColoredCrit = "<font color='" $ default.ExpandedFontColour $ "'>" $ string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_CritChanceBuff) $ "</font>";
+				ColoredDamage = "<font color='" $ default.ExpandedFontColour $ "'>" $ string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease) $ "</font>";
 
 				OutString = default.bUnitHasAbility_HiveMind_True;
 				OutString = Repl(OutString, "{AIM}", ColoredAim, false);
@@ -294,6 +292,15 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_SoulBurn_BypassSustain_ABH':
 			OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulBurn_BypassSustain ? default.bBypassSustain_True : default.bBypassSustain_False;
 			return true;
+
+			case 'PsiPP_HuntersMark_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_AP_Cost); return true;
+			case 'PsiPP_HuntersMark_Cooldown_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_Cooldown); return true;
+			case 'PsiPP_HuntersMark_ConsumeAllPoints_ABH':
+				OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False;
+				return true;
+			case 'PsiPP_HuntersMark_CritBonus_CV_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_CritBonus_CV); return true;
+			case 'PsiPP_HuntersMark_CritBonus_MG_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_CritBonus_MG); return true;
+			case 'PsiPP_HuntersMark_CritBonus_BM_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_CritBonus_BM); return true;
 
 		default:
 	}

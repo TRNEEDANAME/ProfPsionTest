@@ -22,7 +22,7 @@ static function X2EventListenerTemplate TR_PsiPP_EmbraceVoidEL()
     Template.RegisterInTactical = true;
     //    Should listen to the event while on Avenger?
     Template.RegisterInStrategy = false;
-    Template.AddEvent('PlayerTurnEnded', PsiPP_EmbraceVoidEL);
+	Template.AddEvent('PlayerTurnBegun', PsiPP_EmbraceVoidEL);
 
     return Template;
 }

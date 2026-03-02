@@ -10,7 +10,7 @@ bUnitHasAbility_ProfT3_False = "Networked units give +<font color='#932EAA'><Abi
 bUnitHasAbility_HiveMind_True = "For each Networked unit, your Mind Merged ally gains +{AIM} Aim and +{CRIT} Crit. For every 2 Networked units, they also gain {DMG} bonus damage."
 bUnitHasAbility_HiveMind_False = ""
 
-bUnitHasAbility_ProfT2_True = "You have a damage boost of <font color='#932EAA'><Ability:PsiPP_ProfTier2_BonusDamage_ABH/></font> for every 2 Networked units."
+bUnitHasAbility_ProfT2_True = "You have a damage boost of {BONUS} for every 2 Networked units."
 bUnitHasAbility_ProfT2_False = ""
 bUnitHasAbility_ProfT2_Prefix = "You have a damage boost of"
 bUnitHasAbility_ProfT2_Suffix = " for every 2 Networked units."

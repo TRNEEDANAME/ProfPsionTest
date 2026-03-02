@@ -3,7 +3,7 @@ class X2TargetingMethod_PsiPP_Overkill extends X2TargetingMethod_TopDown;
 simulated private function GetUnitsInOverkillRadiusAtActor(Actor TargetActor, out array<Actor> OutActors)
 {
 	local XComGameStateHistory History;
-	local XComGameState_Unit UnitState;
+	local XComGameState_Unit UnitGameState;
 	local Actor UnitActor;
 	local TTile CenterTile;
 	local TTile UnitTile;
@@ -18,20 +18,20 @@ simulated private function GetUnitsInOverkillRadiusAtActor(Actor TargetActor, ou
 	RadiusTilesInt = int(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_AoERadius);
 	`XWORLD.GetFloorTileForPosition(TargetActor.Location, CenterTile);
 
-	foreach History.IterateByClassType(class'XComGameState_Unit', UnitState)
+	foreach History.IterateByClassType(class'XComGameState_Unit', UnitGameState)
 	{
-		if (UnitState == none || UnitState.IsDead() || UnitState.bRemovedFromPlay)
+		if (UnitGameState == none || UnitGameState.IsDead() || UnitGameState.bRemovedFromPlay)
 		{
 			continue;
 		}
 
-		UnitTile = UnitState.TileLocation;
+		UnitTile = UnitGameState.TileLocation;
 		if (class'Help'.static.GetTileDistanceBetweenTiles(CenterTile, UnitTile) > RadiusTilesInt)
 		{
 			continue;
 		}
 
-		UnitActor = History.GetVisualizer(UnitState.ObjectID);
+		UnitActor = History.GetVisualizer(UnitGameState.ObjectID);
 		if (UnitActor != none)
 		{
 			OutActors.AddItem(UnitActor);

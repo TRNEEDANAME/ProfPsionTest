@@ -61,6 +61,7 @@ var config int PsiPP_MindOverMatter_RegenAmountPerTurn;
 var config int PsiPP_MindMerge_SeverConnection_AP_Cost;
 var config bool PsiPP_MindMerge_SeverConnection_ConsumeAllPoints;
 var config int PsiPP_MindMerge_SeverConnection_Cooldown;
+var config bool PsiPP_MindMerge_SeverConnection_DoesDamage;
 var config WeaponDamageValue PsiPP_MindMerge_SeverConnection_Damage_CV;
 var config WeaponDamageValue PsiPP_MindMerge_SeverConnection_Damage_MG;
 var config WeaponDamageValue PsiPP_MindMerge_SeverConnection_Damage_BM;
@@ -239,10 +240,8 @@ static function array<X2DataTemplate> CreateTemplates()
 	Templates.AddItem(TR_PsiPP_HiveMind());
 
 	// Colonel : Power of Many, Embrace Void, Greater Mind Merge
-	Templates.AddItem(TR_PsiPP_PowerOfMany_Passive());
 	Templates.AddItem(TR_PsiPP_PowerOfMany());
 	Templates.AddItem(TR_PsiPP_EmbraceVoid());
-	Templates.AddItem(TR_PsiPP_GreaterMindMerge_Passive());
 	Templates.AddItem(TR_PsiPP_GreaterMindMerge());
 
 
@@ -907,28 +906,11 @@ static function X2DataTemplate TR_PsiPP_MindMerge_Death()
 	UnconsciousEventListener.ListenerData.EventFn = class'XComGameState_Ability'.static.AbilityTriggerEventListener_SelfWithAdditionalTargets;
 	Template.AbilityTriggers.AddItem(UnconsciousEventListener);
 
-	// This ability fires when the unit goes stunned
-	StunnedEventListener = new class'X2AbilityTrigger_EventListener';
-	StunnedEventListener.ListenerData.Deferral = ELD_OnStateSubmitted;
-	StunnedEventListener.ListenerData.EventID = class'X2AbilityTemplateManager'.default.StunnedName;
-	StunnedEventListener.ListenerData.Filter = eFilter_Unit;
-	StunnedEventListener.ListenerData.EventFn = class'XComGameState_Ability'.static.AbilityTriggerEventListener_SelfWithAdditionalTargets;
-	Template.AbilityTriggers.AddItem(StunnedEventListener);
-
 	Template.AbilityMultiTargetStyle = new class'X2AbilityMultiTarget_AllUnits';
 
 	TargetEffectCondition = new class'X2Condition_UnitEffectsWithAbilitySource';
 	TargetEffectCondition.AddRequireEffect(default.PsiPP_MindMerge_EffectName, 'AA_UnitIsImmune');
 	Template.AbilityMultiTargetConditions.AddItem(TargetEffectCondition);
-
-	AddPsiAmpTieredDamageEffects(
-		Template,
-		default.PsiPP_MindMerge_SeverConnection_Damage_CV,
-		default.PsiPP_MindMerge_SeverConnection_Damage_MG,
-		default.PsiPP_MindMerge_SeverConnection_Damage_BM,
-		true,
-		true,
-		true);
 
 	// If source unit dies / goes KO, linked units get severed and knocked unconscious
 	UnconsciousEffect = class'X2StatusEffects'.static.CreateUnconsciousStatusEffect();
@@ -1073,14 +1055,17 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 	TargetEffectCondition.AddRequireEffect(default.PsiPP_MindMerge_EffectName, 'AA_UnitIsImmune');
 	Template.AbilityMultiTargetConditions.AddItem(TargetEffectCondition);
 
-	AddPsiAmpTieredDamageEffects(
-		Template,
-		default.PsiPP_MindMerge_SeverConnection_Damage_CV,
-		default.PsiPP_MindMerge_SeverConnection_Damage_MG,
-		default.PsiPP_MindMerge_SeverConnection_Damage_BM,
-		true,
-		true,
-		true);
+	if (default.PsiPP_MindMerge_SeverConnection_DoesDamage) {
+		AddPsiAmpTieredDamageEffects(
+			Template,
+			default.PsiPP_MindMerge_SeverConnection_Damage_CV,
+			default.PsiPP_MindMerge_SeverConnection_Damage_MG,
+			default.PsiPP_MindMerge_SeverConnection_Damage_BM,
+			true,
+			true,
+			true);
+	}
+
 
 	RemoveEffects = new class'X2Effect_RemoveEffects';
 	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
@@ -3262,18 +3247,6 @@ static function X2AbilityTemplate TR_PsiPP_HiveMind()
 //? -------------- COLONEL ABILITIES -------------------
 //? ----------------------------------------------------
 
-// ABILITY NAME : PsiPP_PowerOfMany_Passive
-// ABILITY DESC : Grants Power Of Many active
-static function X2AbilityTemplate TR_PsiPP_PowerOfMany_Passive()
-{
-	local X2AbilityTemplate Template;
-
-	Template = PurePassive('PsiPP_PowerOfMany_Passive', "img:///UILibrary_PerkIcons.UIPerk_gatekeeper_deathexplosion");
-	Template.AdditionalAbilities.AddItem('PsiPP_PowerOfMany');
-
-	return Template;
-}
-
 // ABILITY NAME : PsiPP_PowerOfMany
 // ABILITY DESC : Deal 4 damage + repeat cast per Networked unit, then stun self
 static function X2AbilityTemplate TR_PsiPP_PowerOfMany()
@@ -3348,7 +3321,7 @@ static function X2AbilityTemplate TR_PsiPP_PowerOfMany()
 }
 
 // ABILITY NAME : PsiPP_EmbraceVoid
-// ABILITY DESC : Reset psi cooldowns, next psi free, psi abilities not turn-ending this turn, then stun at end turn
+// ABILITY DESC : Reset psi cooldowns, next psi free, psi abilities not turn-ending this turn, then stun at next player turn
 static function X2AbilityTemplate TR_PsiPP_EmbraceVoid()
 {
 	local X2AbilityTemplate                     Template;
@@ -3425,46 +3398,35 @@ static function X2AbilityTemplate TR_PsiPP_EmbraceVoid()
 	return Template;
 }
 
-// ABILITY NAME : PsiPP_GreaterMindMerge_Passive
-// ABILITY DESC : Grants Greater Mind Merge active
-static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge_Passive()
-{
-	local X2AbilityTemplate Template;
-
-	Template = PurePassive('PsiPP_GreaterMindMerge_Passive', "img:///UILibrary_PerkIcons.UIPerk_mindmerge");
-	Template.AdditionalAbilities.AddItem('PsiPP_GreaterMindMerge');
-
-	return Template;
-}
-
 // ABILITY NAME : PsiPP_GreaterMindMerge
 // ABILITY DESC : Mind Merge benefits to all allies for 1 turn, no networking, stun self at next turn begin
 static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 {
-	local X2AbilityTemplate                 Template;
-	local X2AbilityCost_ActionPoints        ActionPointCost;
-	local X2AbilityCharges                  Charges;
-	local X2AbilityCost_Charges             ChargeCost;
-	local X2AbilityMultiTarget_AllUnits     MultiTargetStyle;
-	local X2Condition_UnitProperty          UnitPropertyCondition;
-	local X2Condition_UnitEffects           ExcludeEffectsCondition;
-	local X2Effect_PersistentStatChange     MindMergeEffect_CV;
-	local X2Effect_PersistentStatChange     MindMergeEffect_MG;
-	local X2Effect_PersistentStatChange     MindMergeEffect_BM;
-	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_CV;
-	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_MG;
-	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_BM;
-	local X2Effect_PsiPP_HiveMind			HiveMindEffect;
-	local X2Condition_AbilityProperty		HiveMindCondition;
-	local X2Effect_PsiPP_MindOverMatter 	PsiPP_MindOverMatter;
-	local X2Condition_AbilityProperty      	MindOverMatterCondition;
-	local X2Effect_PsiPP_SetUnitValue       SetPendingBeginTurnStun;
+	local X2AbilityTemplate                 			Template;
+	local X2AbilityCost_ActionPoints        			ActionPointCost;
+	local X2AbilityCharges                  			Charges;
+	local X2AbilityCost_Charges             			ChargeCost;
+	local X2AbilityMultiTarget_AllUnits     			MultiTargetStyle;
+	local X2Condition_UnitProperty          			UnitPropertyCondition;
+	local X2Condition_UnitEffects           			ExcludeEffectsCondition;
+	local X2Effect_PersistentStatChange     			MindMergeEffect_CV;
+	local X2Effect_PersistentStatChange     			MindMergeEffect_MG;
+	local X2Effect_PersistentStatChange     			MindMergeEffect_BM;
+	local X2Condition_PsiPP_WeaponTech      			WeaponTechCondition_CV;
+	local X2Condition_PsiPP_WeaponTech      			WeaponTechCondition_MG;
+	local X2Condition_PsiPP_WeaponTech      			WeaponTechCondition_BM;
+	local X2Effect_PsiPP_HiveMind						HiveMindEffect;
+	local X2Condition_AbilityProperty					HiveMindCondition;
+	local X2Effect_PsiPP_MindOverMatter 				PsiPP_MindOverMatter;
+	local X2Condition_AbilityProperty      				MindOverMatterCondition;
+	local X2Effect_PsiPP_SetUnitValue       			SetPendingBeginTurnStun;
+	local X2Condition_UnitEffectsWithAbilitySource		EffectCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_GreaterMindMerge');
 
 	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_mindmerge";
 	Template.AbilitySourceName = 'eAbilitySource_Psionic';
-	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
+	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_ShowIfAvailable;
 	Template.Hostility = eHostility_Offensive;
 
 	ActionPointCost = new class'X2AbilityCost_ActionPoints';
@@ -3489,6 +3451,10 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	MultiTargetStyle = new class'X2AbilityMultiTarget_AllUnits';
 	MultiTargetStyle.NumTargetsRequired = 1;
 	Template.AbilityMultiTargetStyle = MultiTargetStyle;
+
+	EffectCondition = new class'X2Condition_UnitEffectsWithAbilitySource';
+	EffectCondition.AddRequireEffect(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName, 'AA_MissingRequiredEffect');
+	Template.AbilityMultiTargetConditions.AddItem(EffectCondition);
 
 	UnitPropertyCondition = new class'X2Condition_UnitProperty';
 	UnitPropertyCondition.ExcludeDead = true;
