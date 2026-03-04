@@ -109,5 +109,8 @@
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_NoTurnEndingForPsi.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_PowerOfManyDamage.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_SetUnitValue.uc" />
+    <Content Include="PublishedFileId.ID" />
+    <Content Include="Src\ProfPsionTest\Classes\X2AbilityMultiTarget_PowerOfMany.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_HuntersMarkCrit.uc" />
   </ItemGroup>
 </Project>

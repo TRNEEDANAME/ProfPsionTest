@@ -9,6 +9,7 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 	local XComGameState_Ability Ability;
 	local XComGameState_Unit TargetUnit, SourceUnit;
 	local int SourceObjectID, HealAmount;
+	local int NetworkedCount;
 	local XComGameStateHistory History;
 	// local StateObjectReference				CasterRef;
 
@@ -21,11 +22,12 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 	{
 		SourceObjectID = ApplyEffectParameters.SourceStateObjectRef.ObjectID;
 		SourceUnit = XComGameState_Unit(History.GetGameStateForObjectID(SourceObjectID));
+		NetworkedCount = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetNetworkedUnitCountForUnit(SourceUnit);
 
-        if (class'X2Effect_PsiPP_NeuralNetwork_Buff'.default.NetworkedIndex >= 2 && SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2'))
+		if (NetworkedCount >= 2 && SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2'))
         {
-			PsiPP_Restoration_Network_Prof2_Heal = class'X2Effect_PsiPP_NeuralNetwork_Buff'.default.NetworkedIndex / 2;
-            HealAmount = PerUseHP + class'X2Effect_PsiPP_NeuralNetwork_Buff'.default.NetworkedIndex / 2;
+			PsiPP_Restoration_Network_Prof2_Heal = NetworkedCount / 2;
+			HealAmount = PerUseHP + NetworkedCount / 2;
         }
 
         else

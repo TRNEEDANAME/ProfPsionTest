@@ -28,3 +28,9 @@ PsiPP_NeuralNetwork_Description = "This unit becomes part of the neural network"
 
 [X2Effect_PsiPP_NeuralNetwork]
 NeuralNetworkEffectAcquiredString = "<XGParam:StrValue0/!UnitName/> is now part of the neural network."
+
+[X2Effect_PsiPP_HiveMind]
+FriendlyName = "Hive Mind"
+HiveMindAimBonusReason = "Hive Mind Aim"
+HiveMindCritBonusReason = "Hive Mind Crit"
+HiveMindDamageBonusReason = "Hive Mind Damage"

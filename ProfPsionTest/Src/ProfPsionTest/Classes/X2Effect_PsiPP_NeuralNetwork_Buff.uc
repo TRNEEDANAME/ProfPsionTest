@@ -5,12 +5,43 @@ var() int PsiPP_ProfTier1_PsiOffenseBuff;
 var() int PsiPP_ProfTier3_PsiOffenseBuff;
 var name ConnectedPsiBonusUnitValueName;
 
+static function int GetNetworkedUnitCountForRef(StateObjectReference CasterRef)
+{
+	local array<StateObjectReference> NetworkedEnemyRefs;
+
+	class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedEnemyRefs);
+	return NetworkedEnemyRefs.Length;
+}
+
+static function int GetNetworkedUnitCountForUnit(XComGameState_Unit SourceUnit)
+{
+	if (SourceUnit == none)
+	{
+		return 0;
+	}
+
+	return GetNetworkedUnitCountForRef(SourceUnit.GetReference());
+}
+
+static function int GetPerUnitPsiBonusForUnit(XComGameState_Unit SourceUnit)
+{
+	if (SourceUnit != none && SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier3'))
+	{
+		return class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_T3;
+	}
+
+	return class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff;
+}
+
+static function int GetConnectedPsiBonusForUnit(XComGameState_Unit SourceUnit)
+{
+	return GetNetworkedUnitCountForUnit(SourceUnit) * GetPerUnitPsiBonusForUnit(SourceUnit);
+}
+
 simulated private function RecalculateCasterConnectedPsiBonus(const out EffectAppliedData ApplyEffectParameters, XComGameState NewGameState)
 {
 	local XComGameStateHistory History;
 	local XComGameState_Unit SourceUnit;
-	local StateObjectReference CasterRef;
-	local array<StateObjectReference> NetworkedEnemyRefs;
 	local UnitValue ExistingBonusValue;
 	local int NumNetworkedUnits;
 	local int PerUnitBonus;
@@ -37,19 +68,9 @@ simulated private function RecalculateCasterConnectedPsiBonus(const out EffectAp
 		return;
 	}
 
-	CasterRef = ApplyEffectParameters.SourceStateObjectRef;
-	class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedEnemyRefs);
-	NumNetworkedUnits = NetworkedEnemyRefs.Length;
+	NumNetworkedUnits = GetNetworkedUnitCountForRef(ApplyEffectParameters.SourceStateObjectRef);
 	NetworkedIndex = NumNetworkedUnits;
-
-	if (SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier3'))
-	{
-		PerUnitBonus = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_T3;
-	}
-	else
-	{
-		PerUnitBonus = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff;
-	}
+	PerUnitBonus = GetPerUnitPsiBonusForUnit(SourceUnit);
 
 	DesiredConnectedBonus = NumNetworkedUnits * PerUnitBonus;
 
@@ -73,8 +94,38 @@ simulated private function RecalculateCasterConnectedPsiBonus(const out EffectAp
 		PsiPP_ProfTier1_PsiOffenseBuff = DesiredConnectedBonus;
 		PsiPP_ProfTier3_PsiOffenseBuff = 0;
 	}
+}
 
-	`XEVENTMGR.TriggerEvent(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_TriggerEventName, SourceUnit, SourceUnit, NewGameState);
+function RegisterForEvents(XComGameState_Effect EffectGameState)
+{
+	local Object ListenerObj;
+	local X2EventManager EventMgr;
+
+	ListenerObj = EffectGameState;
+	EventMgr = `XEVENTMGR;
+
+	EventMgr.RegisterForEvent(ListenerObj, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_TriggerEventName, RefreshNeuralNetworkPsiBonus, ELD_OnStateSubmitted,,,, EffectGameState);
+}
+
+static function EventListenerReturn RefreshNeuralNetworkPsiBonus(Object EventData, Object EventSource, XComGameState NewGameState, Name EventID, Object CallbackData)
+{
+	local XComGameState_Effect EffectState;
+	local X2Effect_PsiPP_NeuralNetwork_Buff BuffEffect;
+
+	EffectState = XComGameState_Effect(CallbackData);
+	if (EffectState == none || EffectState.bRemoved)
+	{
+		return ELR_NoInterrupt;
+	}
+
+	BuffEffect = X2Effect_PsiPP_NeuralNetwork_Buff(EffectState.GetX2Effect());
+	if (BuffEffect == none)
+	{
+		return ELR_NoInterrupt;
+	}
+
+	BuffEffect.RecalculateCasterConnectedPsiBonus(EffectState.ApplyEffectParameters, NewGameState);
+	return ELR_NoInterrupt;
 }
 
 simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffectParameters, XComGameState_BaseObject kNewTargetState, XComGameState NewGameState, XComGameState_Effect NewEffectState)

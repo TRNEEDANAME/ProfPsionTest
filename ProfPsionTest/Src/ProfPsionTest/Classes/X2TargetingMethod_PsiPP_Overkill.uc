@@ -69,7 +69,7 @@ simulated private function RefreshOverkillPreviewAtActor(Actor TargetActor)
 	for (TileIndex = 0; TileIndex < Tiles.Length; ++TileIndex)
 	{
 		CandidateTile = Tiles[TileIndex];
-		if (class'Help'.static.GetTileDistanceBetweenTiles(FloorTile, CandidateTile) <= RadiusTilesInt)
+		if (CandidateTile.Z == FloorTile.Z && class'Help'.static.GetTileDistanceBetweenTiles(FloorTile, CandidateTile) <= RadiusTilesInt)
 		{
 			FilteredTiles.AddItem(CandidateTile);
 		}

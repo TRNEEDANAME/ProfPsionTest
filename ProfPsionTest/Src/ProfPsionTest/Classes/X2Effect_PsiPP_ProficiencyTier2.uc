@@ -4,6 +4,31 @@ var int DamageMod;
 var name PsionicDamageTypeName;
 var int PsiPP_ProfTier2_BonusDamage;
 
+static function bool PsiPP_IsEligibleDamageAbility(XComGameState_Ability AbilityState)
+{
+    local X2AbilityTemplate AbilityTemplate;
+    local string AbilityTemplateName;
+
+    if (AbilityState == none)
+    {
+        return false;
+    }
+
+    AbilityTemplate = AbilityState.GetMyTemplate();
+    if (AbilityTemplate == none)
+    {
+        return false;
+    }
+
+    if (AbilityTemplate.AbilitySourceName == 'eAbilitySource_Psionic')
+    {
+        return true;
+    }
+
+    AbilityTemplateName = string(AbilityTemplate.DataName);
+    return Left(AbilityTemplateName, 6) == "PsiPP_";
+}
+
 static function int GetNetworkDamageBonus(XComGameState_Unit Attacker, int PerTwoUnitsBonus)
 {
     local StateObjectReference CasterRef;
@@ -93,12 +118,7 @@ function int GetDamageModifier(XComGameState_Effect EffectState, XComGameState_U
 {
     local int BonusDamageMod;
 
-    if (WeaponDamageEffect == none)
-    {
-        return 0;
-    }
-
-    if ((WeaponDamageEffect.EffectDamageValue.DamageType != PsionicDamageTypeName) && (WeaponDamageEffect.DamageTypes.Find(PsionicDamageTypeName) == INDEX_NONE))
+    if (!PsiPP_IsEligibleDamageAbility(AbilityState))
     {
         return 0;
     }
@@ -111,16 +131,9 @@ function int GetDamageModifier(XComGameState_Effect EffectState, XComGameState_U
 
 function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGameState_Unit Attacker, Damageable TargetDamageable, XComGameState_Ability AbilityState, const out EffectAppliedData AppliedData, const int CurrentDamage, optional XComGameState NewGameState)
 {
-    local X2AbilityTemplate AbilityTemplate;
     local int BonusDamageMod;
 
-    if (AbilityState == none)
-    {
-        return 0;
-    }
-
-    AbilityTemplate = AbilityState.GetMyTemplate();
-    if (AbilityTemplate == none || AbilityTemplate.AbilitySourceName != 'eAbilitySource_Psionic')
+    if (!PsiPP_IsEligibleDamageAbility(AbilityState))
     {
         return 0;
     }
@@ -129,6 +142,25 @@ function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGa
     PsiPP_ProfTier2_BonusDamage = BonusDamageMod;
 
     return BonusDamageMod;
+}
+
+function float GetPostDefaultAttackingDamageModifier_CH(
+    XComGameState_Effect EffectState,
+    XComGameState_Unit SourceUnit,
+    Damageable Target,
+    XComGameState_Ability AbilityState,
+    const out EffectAppliedData ApplyEffectParameters,
+    float CurrentDamage,
+    X2Effect_ApplyWeaponDamage WeaponDamageEffect,
+    XComGameState NewGameState)
+{
+    if (!PsiPP_IsEligibleDamageAbility(AbilityState))
+    {
+        return 0.0;
+    }
+
+    PsiPP_ProfTier2_BonusDamage = GetNetworkDamageBonus(SourceUnit, DamageMod);
+    return float(PsiPP_ProfTier2_BonusDamage);
 }
 
     defaultproperties

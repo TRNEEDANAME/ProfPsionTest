@@ -2,47 +2,19 @@ class X2Effect_PsiPP_ProficiencyTier3 extends X2Effect_Persistent config(PsiPPSk
 
 var config int PsiPP_ProfTier3_CooldownReduction;
 
-function RegisterForEvents(XComGameState_Effect EffectGameState)
-{
-	local X2EventManager EventMgr;
-	local XComGameState_Unit SourceUnit;
-	local Object ListenerObj;
-
-	EventMgr = `XEVENTMGR;
-	SourceUnit = XComGameState_Unit(`XCOMHISTORY.GetGameStateForObjectID(EffectGameState.ApplyEffectParameters.SourceStateObjectRef.ObjectID));
-	ListenerObj = EffectGameState;
-
-	if (SourceUnit != none)
-	{
-		EventMgr.RegisterForEvent(ListenerObj, 'PlayerTurnBegun', OnPlayerTurnBegun, ELD_OnStateSubmitted,,,, SourceUnit);
-	}
-}
-
-static function EventListenerReturn OnPlayerTurnBegun(Object EventData, Object EventSource, XComGameState NewGameState, Name EventID, Object CallbackData)
+simulated function bool OnEffectTicked(const out EffectAppliedData ApplyEffectParameters, XComGameState_Effect kNewEffectState, XComGameState NewGameState, bool FirstApplication, XComGameState_Player Player)
 {
 	local XComGameState_Unit SourceUnit;
-	local XComGameState_Player CurrentPlayer;
 
-	SourceUnit = XComGameState_Unit(CallbackData);
+	SourceUnit = XComGameState_Unit(`XCOMHISTORY.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
 	if (SourceUnit == none)
 	{
-		return ELR_NoInterrupt;
-	}
-
-	CurrentPlayer = XComGameState_Player(EventData);
-	if (CurrentPlayer == none)
-	{
-		CurrentPlayer = XComGameState_Player(EventSource);
-	}
-
-	if (CurrentPlayer != none && CurrentPlayer.ObjectID != SourceUnit.ControllingPlayer.ObjectID)
-	{
-		return ELR_NoInterrupt;
+		return super.OnEffectTicked(ApplyEffectParameters, kNewEffectState, NewGameState, FirstApplication, Player);
 	}
 
 	ApplyCooldownReduction(SourceUnit.ObjectID, NewGameState);
 
-	return ELR_NoInterrupt;
+	return super.OnEffectTicked(ApplyEffectParameters, kNewEffectState, NewGameState, FirstApplication, Player);
 }
 
 static function ApplyCooldownReduction(int SourceUnitObjectID, XComGameState NewGameState)

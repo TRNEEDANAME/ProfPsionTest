@@ -14,6 +14,7 @@ var config int PsiPP_Fuse_AP_Cost, PsiPP_Fuse_Cooldown;
 var privatewrite name FuseEventName;
 var privatewrite name FusePostEventName;
 var privatewrite name SoulStealEventName;
+var privatewrite name RefocusTriggerEventName;
 
 var config int PsiPP_Pillar_AP_Cost;
 var config int PsiPP_Pillar_Cooldown;
@@ -68,12 +69,12 @@ static function array<X2DataTemplate> CreateTemplates()
     Templates.AddItem(TR_PsiPP_Blink());
     Templates.AddItem(TR_PsiPP_KineticWave());
 	Templates.AddItem(TR_PsiPP_Pillar());
-	//Templates.AddItem(TR_PsiPP_Refocus());
+	Templates.AddItem(TR_PsiPP_Refocus());
 	Templates.AddItem(TR_PsiPP_Phoenix());
 	Templates.AddItem(TR_PsiPP_WitchHunter());
 	Templates.AddItem(TR_PsiPP_MindBurst());
 	Templates.AddItem(TR_PsiPP_HuntersMark());
-	Templates.AddItem(PurePassive('PsiPP_WitchHunter_Passive', "img:///UILibrary_PerkIcons.UIPerk_gatekeeper_animaconsume", false, 'eAbilitySource_Psionic', true));
+	Templates.AddItem(PurePassive('PsiPP_WitchHunter_Passive', "img:///UILibrary_MZChimeraIcons.Ammo_Dragon", false, 'eAbilitySource_Psionic', true));
 	Templates.AddItem(TR_PsiPP_Recall());
 	Templates.AddItem(TR_PsiPP_Fuse());
 	Templates.AddItem(TR_PsiPP_FusePostActivationConcealmentBreaker());
@@ -106,7 +107,9 @@ static function X2DataTemplate TR_PsiPP_KineticWave()
 	local X2AbilityToHitCalc_PercentChance          ApplyChance;
 	local array<name>                               SkipExclusions;
     local X2AbilityToHitCalc_StatCheck_UnitVsUnit	StatContest;
-
+	local X2Effect_PersistentStatChange      		DisorientedEffect;
+	local X2Effect_PsiPP_Immobilise				ImmobiliseEffect;
+	local X2Condition_AbilityProperty			ImmobiliseCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_KineticWave');
 	Template.IconImage = "img:///UILibrary_XPACK_Common.PerkIcons.UIPerk_harborwave";
@@ -137,7 +140,7 @@ static function X2DataTemplate TR_PsiPP_KineticWave()
 	Template.AddShooterEffectExclusions(SkipExclusions);
 
 	ApplyChance = new class'X2AbilityToHitCalc_PercentChance';
-	ApplyChance.PercentToHit = default.HARBORWAVE_APPLY_CHANCE;
+	ApplyChance.PercentToHit = 50;
 	Template.AbilityToHitCalc = ApplyChance;
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
 
@@ -145,12 +148,12 @@ static function X2DataTemplate TR_PsiPP_KineticWave()
 
 	CursorTarget = new class'X2AbilityTarget_Cursor';
 	CursorTarget.bRestrictToWeaponRange = false;
-	CursorTarget.FixedAbilityRange = default.PsiPP_KineticWave_Range * class'XComWorldData'.const.WORLD_StepSize;
+	CursorTarget.FixedAbilityRange = 20 * class'XComWorldData'.const.WORLD_StepSize;
 	Template.AbilityTargetStyle = CursorTarget;
 
 	ConeMultiTarget = new class'X2AbilityMultiTarget_Cone';
-	ConeMultiTarget.ConeEndDiameter = default.PsiPP_KineticWave_Width * class'XComWorldData'.const.WORLD_StepSize;
-	ConeMultiTarget.ConeLength = default.PsiPP_KineticWave_Range * class'XComWorldData'.const.WORLD_StepSize;
+	ConeMultiTarget.ConeEndDiameter = 3 * class'XComWorldData'.const.WORLD_StepSize;
+	ConeMultiTarget.ConeLength = 10 * class'XComWorldData'.const.WORLD_StepSize;
 	ConeMultiTarget.fTargetRadius = Sqrt(Square(ConeMultiTarget.ConeEndDiameter / 2) + Square(ConeMultiTarget.ConeLength)) * class'XComWorldData'.const.WORLD_UNITS_TO_METERS_MULTIPLIER;
 	ConeMultiTarget.bExcludeSelfAsTargetIfWithinRadius = true;
 	ConeMultiTarget.bLockShooterZ = true;
@@ -183,6 +186,17 @@ static function X2DataTemplate TR_PsiPP_KineticWave()
 	DisorientedEffect.iNumTurns = default.PsiPP_KineticWave_DesorientNumTurn;
 	DisorientedEffect.DamageTypes.AddItem('Psi');
 	Template.AddMultiTargetEffect(DisorientedEffect);
+
+	// If the caster has Immobilise, also apply its mobility nerf (no networking)
+	ImmobiliseCondition = new class'X2Condition_AbilityProperty';
+	ImmobiliseCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_Immobilise');
+
+	ImmobiliseEffect = new class'X2Effect_PsiPP_Immobilise';
+	ImmobiliseEffect.ConventionalAmount = -class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_MobilityNerf_Conv;
+	ImmobiliseEffect.MagneticAmount = -class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_MobilityNerf_Mag;
+	ImmobiliseEffect.BeamAmount = -class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_MobilityNerf_Beam;
+	ImmobiliseEffect.TargetConditions.AddItem(ImmobiliseCondition);
+	Template.AddMultiTargetEffect(ImmobiliseEffect);
 
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
@@ -293,18 +307,29 @@ static function X2AbilityTemplate TR_PsiPP_Pillar()
 // CHARGES : NONE
 // DAMAGE : NONE (Buff)
 // VAR : PsiPP_Refocus_AimBuff, PsiPP_Refocus_WillBuff, PsiPP_Refocus_PsiBuff
-// NOTE : A copy of Lick Your Wounds by Favid
-/*static function X2AbilityTemplate TR_PsiPP_Refocus()
+// NOTE : NONE
+static function X2AbilityTemplate TR_PsiPP_Refocus()
 {
 	local X2AbilityTemplate Template;
-	local X2Condition_PsiPP_ValidAbilityName NameCondition;
+	local X2AbilityTrigger_EventListener EventListener;
 	local X2Effect_PersistentStatChange StatChangeEffect;
 
-	Template = SelfTargetTrigger('PsiPP_Refocus', "img:///UILibrary_PerkIcons.UIPerk_neuraldamping", false, none, 'AbilityActivated');
+	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Refocus');
 
-	NameCondition = new class'X2Condition_PsiPP_ValidAbilityName';
-	NameCondition.IncludeAbilityNames.AddItem('HunkerDown');
-	AddTriggerTargetCondition(Template, NameCondition);
+	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_neuraldamping";
+	Template.AbilitySourceName = 'eAbilitySource_Psionic';
+	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_NeverShow;
+	Template.bDisplayInUITooltip = false;
+	Template.Hostility = eHostility_Neutral;
+	Template.AbilityTargetStyle = default.SelfTarget;
+	Template.AbilityToHitCalc = default.DeadEye;
+
+	EventListener = new class'X2AbilityTrigger_EventListener';
+	EventListener.ListenerData.Deferral = ELD_OnStateSubmitted;
+	EventListener.ListenerData.EventFn = class'XComGameState_Ability'.static.AbilityTriggerEventListener_Self;
+	EventListener.ListenerData.EventID = default.RefocusTriggerEventName;
+	EventListener.ListenerData.Filter = eFilter_Unit;
+	Template.AbilityTriggers.AddItem(EventListener);
 
 	StatChangeEffect = new class'X2Effect_PersistentStatChange';
 	StatChangeEffect.EffectName = 'PsiPP_Refocus';
@@ -315,10 +340,13 @@ static function X2AbilityTemplate TR_PsiPP_Pillar()
 	StatChangeEffect.SetDisplayInfo(ePerkBuff_Bonus, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage, true,, Template.AbilitySourceName);
 	Template.AddTargetEffect(StatChangeEffect);
 
-	AddIconPassive(Template);
+	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
+	Template.bSkipFireAction = true;
+
+	//AddIconPassive(Template);
 
 	return Template;
-}*/
+}
 
 // ABILITY NAME : PsiPP_Blink
 // ABILITY DESC : Teleport a short distance for free
@@ -481,37 +509,45 @@ static simulated function XComGameState PsiPP_Blink_BuildGameState(XComGameState
 // CHARGES : NONE (PASSIVE)
 // DAMAGE : NONE (PASSIVE)
 // VAR : PsiPP_WitchHunter_BoltCasterPierce
-// NOTE : Pierce 3 Armor if using Boltcaster
-static function X2AbilityTemplate TR_PsiPP_WitchHunter()
+// NOTE : Pierce 3 Armor if using Boltcaster. Copied from "WitchHunt" from Iridar's perk pack (Event listener & vis)
+static private function X2AbilityTemplate TR_PsiPP_WitchHunter()
 {
 	local X2AbilityTemplate					Template;
-	local X2Condition_UnitProperty			TargetUnitProperty;
+	local X2AbilityTrigger_EventListener	Trigger;
+	local X2Condition_UnitProperty			UnitProperty;
 	local X2Effect_PsiPP_WitchHunter		PierceEffect;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_WitchHunter');
 
-	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_gatekeeper_animaconsume";
-	Template.AbilitySourceName = 'eAbilitySource_Psionic';
+	// Icon Setup
+	Template.IconImage = "img:///UILibrary_MZChimeraIcons.Ammo_Dragon";
+	Template.AbilitySourceName = 'eAbilitySource_Perk';	
 	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_NeverShow;
-	Template.Hostility = eHostility_Neutral;
-
-	Template.AbilityToHitCalc = default.DeadEye;
+	// Targeting and Triggering
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;
-	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
+	Template.AbilityToHitCalc = default.DeadEye;
 
+	Trigger = new class'X2AbilityTrigger_EventListener';	
+	Trigger.ListenerData.EventID = 'AbilityActivated';
+	Trigger.ListenerData.Deferral = ELD_OnStateSubmitted;
+	Trigger.ListenerData.Filter = eFilter_Unit;
+	Trigger.ListenerData.Priority = 40;
+	Trigger.ListenerData.EventFn = class'Help'.static.WitchHunt_EventListenerTrigger_Shot;
+	Template.AbilityTriggers.AddItem(Trigger);
+
+	// Shooter Conditions
 	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
-	Template.AddShooterEffectExclusions();
 
-	TargetUnitProperty = new class'X2Condition_UnitProperty';
-	TargetUnitProperty.ExcludeAlive = false;
-	TargetUnitProperty.ExcludeDead = true;
-	TargetUnitProperty.ExcludeFriendlyToSource = true;
-	TargetUnitProperty.ExcludeHostileToSource = false;
-	TargetUnitProperty.TreatMindControlledSquadmateAsHostile = true;
-	TargetUnitProperty.ExcludeNonPsionic = true;
-	Template.AbilityTargetConditions.AddItem(TargetUnitProperty);
-	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
+	UnitProperty = new class'X2Condition_UnitProperty';
+	UnitProperty.ExcludeAlive = false;
+	UnitProperty.ExcludeDead = true;
+	UnitProperty.ExcludeFriendlyToSource = true;
+	UnitProperty.ExcludeHostileToSource = false;
+	UnitProperty.TreatMindControlledSquadmateAsHostile = true;
+	UnitProperty.ExcludeNonPsionic = true;
+	Template.AbilityTargetConditions.AddItem(UnitProperty);
 
+	// Ability Effects
 	Template.bAllowAmmoEffects = false;
 	Template.bAllowBonusWeaponEffects = false;
 	Template.bAllowFreeFireWeaponUpgrade = false;
@@ -522,19 +558,25 @@ static function X2AbilityTemplate TR_PsiPP_WitchHunter()
 	PierceEffect.Pierce = default.PsiPP_WitchHunter_BoltCasterPierce;
 	Template.AddShooterEffect(PierceEffect);
 
-	Template.FrameAbilityCameraType = eCameraFraming_Never;
+	// State and Vis
+	Template.FrameAbilityCameraType = eCameraFraming_Never; 
 	Template.bSkipExitCoverWhenFiring = true;
 	Template.bSkipFireAction = true;
-	Template.bShowActivation = false;
+	Template.bShowActivation = true;
 	Template.bUsesFiringCamera = false;
+	Template.Hostility = eHostility_Neutral;
 
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
+	Template.BuildVisualizationFn = class'Help'.static.WitchHunt_BuildVisualization;
+	Template.MergeVisualizationFn = class'Help'.static.WitchHunt_MergeVisualization;
 	Template.BuildInterruptGameStateFn = none;
 
-	Template.AdditionalAbilities.AddItem('PsiPP_WitchHunter_Passive');
+	Template.AdditionalAbilities.AddItem('PsiPP_WitchHunt_Passive');
 
 	return Template;
 }
+
+
 
 // ABILITY NAME : PsiPP_Recall
 // ABILITY DESC : Pull an Ally to be adjacent to you
@@ -676,6 +718,8 @@ static function X2AbilityTemplate TR_PsiPP_Fuse()
 	local X2AbilityTemplate             Template;
 	local X2AbilityCost_ActionPoints    ActionPointCost;
 	local X2AbilityCooldown                 Cooldown;
+	local X2Effect_Blind                BlindEffect;
+	local X2Condition_AbilityProperty   SmotheringFogCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Fuse');
 
@@ -701,6 +745,14 @@ static function X2AbilityTemplate TR_PsiPP_Fuse()
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
 	Template.AbilityTargetConditions.AddItem(new class'X2Condition_FuseTarget');
 	Template.AddShooterEffectExclusions();
+
+	// If the caster has Smothering Fog, Fuse also blinds the target.
+	SmotheringFogCondition = new class'X2Condition_AbilityProperty';
+	SmotheringFogCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_SmotheringFog');
+	BlindEffect = class'X2Effect_Blind'.static.CreateBlindEffect(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_NumTurns, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_SightRadiusReduction);
+	BlindEffect.bRemoveWhenSourceDies = false;
+	BlindEffect.TargetConditions.AddItem(SmotheringFogCondition);
+	Template.AddTargetEffect(BlindEffect);
 
 	Template.PostActivationEvents.AddItem(default.FuseEventName);
 	Template.PostActivationEvents.AddItem(default.FusePostEventName);
@@ -773,6 +825,7 @@ function bool PsiPP_Fuse_DamagePreview(XComGameState_Ability AbilityState, State
 			{
 				//  pass an empty ref because we assume the ability will use multi target effects.
 				FuseTargetAbility.GetDamagePreview(EmptyRef, MinDamagePreview, MaxDamagePreview, AllowsShield);
+				class'X2Ability_PsiPPAbilitySet'.static.ApplyProficiencyTier2PreviewBonus(AbilityState, MinDamagePreview, MaxDamagePreview);
 				return true;
 			}
 		}
@@ -795,16 +848,18 @@ static function X2AbilityTemplate TR_PsiPP_ControlledOutburst()
 	local X2AbilityCost_ActionPoints                 ActionPointCost;
 	local X2Condition_UnitProperty                   TargetProperty;
 	local X2AbilityCooldown                          Cooldown;
+	local X2Effect_PsiPP_NeuralNetwork               NetworkEffect;
+	local X2Condition_UnitEffects                    UnitEffectsCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_ControlledOutburst');
 
 	ActionPointCost = new class'X2AbilityCost_ActionPoints';
-	ActionPointCost.iNumPoints = default.PsiPP_ControlledOutburst_AP_Cost;
-	ActionPointCost.bConsumeAllPoints = default.PsiPP_ControlledOutburst_ConsumeAllPoints;
+	ActionPointCost.iNumPoints = 1;
+	ActionPointCost.bConsumeAllPoints = false;
 	Template.AbilityCosts.AddItem(ActionPointCost);
 
 	Cooldown = new class'X2AbilityCooldown';
-	Cooldown.iNumTurns = default.PsiPP_ControlledOutburst_Cooldown;
+	Cooldown.iNumTurns = 3;
 	Template.AbilityCooldown = Cooldown;
 
 	Template.AbilityToHitCalc = default.DeadEye;
@@ -820,6 +875,18 @@ static function X2AbilityTemplate TR_PsiPP_ControlledOutburst()
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
 
 	Template.AddTargetEffect(TR_PsiPP_ControlledOutburst_Effect());
+
+	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
+	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_Name, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_Description, Template.IconImage, true,, Template.AbilitySourceName);
+	NetworkEffect.BuildPersistentEffect(1, true, true, false);
+	NetworkEffect.AddPersistentStatChange(eStat_Will, -class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_WillReduction);
+	NetworkEffect.DuplicateResponse = eDupe_Ignore;
+	NetworkEffect.bApplyOnHit = true;
+	NetworkEffect.bApplyOnMiss = true;
+	UnitEffectsCondition = new class'X2Condition_UnitEffects';
+	UnitEffectsCondition.AddExcludeEffect(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName, 'AA_DuplicateEffectIgnored');
+	NetworkEffect.TargetConditions.AddItem(UnitEffectsCondition);
+	Template.AddTargetEffect(NetworkEffect);
 
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
@@ -838,11 +905,6 @@ static function X2AbilityTemplate TR_PsiPP_ControlledOutburst()
 	Template.CinescriptCameraType = "Psionic_FireAtUnit";
 	Template.PostActivationEvents.AddItem(default.SoulStealEventName);
 
-	Template.AssociatedPassives.AddItem('SoulSteal');
-
-	Template.SuperConcealmentLoss = class'X2AbilityTemplateManager'.default.SuperConcealmentStandardShotLoss;
-	Template.ChosenActivationIncreasePerUse = class'X2AbilityTemplateManager'.default.StandardShotChosenActivationIncreasePerUse;
-	Template.LostSpawnIncreasePerUse = class'X2AbilityTemplateManager'.default.StandardShotLostSpawnIncreasePerUse;
 //BEGIN AUTOGENERATED CODE: Template Overrides 'Soulfire'
 	Template.bFrameEvenWhenUnitIsHidden = true;
 	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";
@@ -857,7 +919,7 @@ static function X2Effect_Panicked TR_PsiPP_ControlledOutburst_Effect()
 
 	PanickedEffect = new class'X2Effect_Berserk';
 	PanickedEffect.EffectName = class'X2AbilityTemplateManager'.default.BerserkName;
-	PanickedEffect.BuildPersistentEffect(default.PsiPP_ControlledOutburst_Turn, , , , eGameRule_PlayerTurnBegin);  // Because the effect is removed at Begin turn, we add 1 to duration.
+	PanickedEffect.BuildPersistentEffect(2, , , , eGameRule_PlayerTurnBegin);  // 2 turns; no aim penalty applied
 	PanickedEffect.EffectHierarchyValue = class'X2StatusEffects'.default.PANICKED_HIERARCHY_VALUE;
 	PanickedEffect.EffectAppliedEventName = 'PanickedEffectApplied';
 
@@ -894,16 +956,16 @@ static function X2AbilityTemplate TR_PsiPP_Phoenix()
 	Cooldown.iNumTurns = default.PsiPP_Phoenix_Cooldown;
 	Template.AbilityCooldown = Cooldown;
 
-	Template.AbilityTargetConditions.AddItem(new class'X2Condition_PsiPP_Phoenix');
-
 	Template.AbilityToHitCalc = default.DeadEye;
 
 	SingleTarget = new class'X2AbilityTarget_Single';
 	SingleTarget.OnlyIncludeTargetsInsideWeaponRange = false;
+	SingleTarget.bIncludeSelf = false;
+	Template.bLimitTargetIcons = false;
 	Template.AbilityTargetStyle = SingleTarget;
 
 	UnitPropertyCondition = new class'X2Condition_PsiPP_Phoenix';
-	Template.AbilityShooterConditions.AddItem(UnitPropertyCondition);
+	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 
 	Template.AddShooterEffectExclusions();
 
@@ -911,7 +973,7 @@ static function X2AbilityTemplate TR_PsiPP_Phoenix()
 	PhoenixHeal.BuildPersistentEffect(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_NumTurnOfRegen, false, true, false, eGameRule_PlayerTurnBegin);
 	Template.AddTargetEffect(PhoenixHeal);
 
-	RemoveEffects = new class'X2Effect_RemoveEffects';
+	RemoveEffects = class'X2Ability_SpecialistAbilitySet'.static.RemoveAdditionalEffectsForRevivalProtocolAndRestorativeMist();
 	RemoveEffects.EffectNamesToRemove.AddItem(class'X2StatusEffects'.default.UnconsciousName);
 	RemoveEffects.EffectNamesToRemove.AddItem(class'X2StatusEffects'.default.BleedingOutName);
 	Template.AddTargetEffect(RemoveEffects);
@@ -934,7 +996,6 @@ static function X2AbilityTemplate TR_PsiPP_Phoenix()
 	local X2AbilityTemplate                 Template;
 	local X2AbilityCost_ActionPoints        ActionPointCost;
 	local X2Condition_UnitProperty          TargetProperty;
-	local X2Effect_ApplyWeaponDamage        WeaponDamageEffect;
 	local X2AbilityCooldown                 Cooldown;
 	local X2Effect_PsiPP_MindBurst          MindBurst;
 	local X2Effect_PsiPP_MindBurstDamage			PsiPP_MindBurstDamage;
@@ -966,14 +1027,12 @@ static function X2AbilityTemplate TR_PsiPP_Phoenix()
 	Template.AbilityTargetConditions.AddItem(TargetProperty);
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
 
-	WeaponDamageEffect = new class'X2Effect_ApplyWeaponDamage';
-	WeaponDamageEffect.bIgnoreBaseDamage = true;
-	WeaponDamageEffect.DamageTag = 'PsiPP_MindBurst';
-	WeaponDamageEffect.bBypassShields = true;
-	WeaponDamageEffect.bIgnoreArmor = true;
-
 	PsiPP_MindBurstDamage = new class'X2Effect_PsiPP_MindBurstDamage';
-	Template.AddMultiTargetEffect(PsiPP_MindBurstDamage);
+	PsiPP_MindBurstDamage.DamageTag = 'PsiPP_MindBurst';
+	PsiPP_MindBurstDamage.bIgnoreBaseDamage = true;
+	PsiPP_MindBurstDamage.bBypassShields = true;
+	PsiPP_MindBurstDamage.bIgnoreArmor = true;
+	Template.AddTargetEffect(PsiPP_MindBurstDamage);
 
 	MindBurst = new class'X2Effect_PsiPP_MindBurst';
 	MindBurst.BuildPersistentEffect(1, true, true, true);
@@ -1008,6 +1067,7 @@ function bool PsiPP_MindBurstDamagePreview(XComGameState_Ability AbilityState, S
 {
 	MinDamagePreview = default.PsiPP_MindBurstDamage_Damage;
 	MaxDamagePreview = MinDamagePreview;
+	class'X2Ability_PsiPPAbilitySet'.static.ApplyProficiencyTier2PreviewBonus(AbilityState, MinDamagePreview, MaxDamagePreview);
 	return true;
 }
 
@@ -1142,4 +1202,5 @@ DefaultProperties
 	FuseEventName="FuseTriggered"
 	FusePostEventName="FusePostTriggered"
 	SoulStealEventName="SoulStealTriggered"
+	RefocusTriggerEventName="PsiPP_RefocusTriggered"
 }

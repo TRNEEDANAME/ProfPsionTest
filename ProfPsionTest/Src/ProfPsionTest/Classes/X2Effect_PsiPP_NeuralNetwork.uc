@@ -2,14 +2,60 @@ class X2Effect_PsiPP_NeuralNetwork extends X2Effect_PersistentStatChange;
 
 var localized string NeuralNetworkEffectAcquiredString;
 
+simulated private function bool ShouldReportDeadUnitsForVisualization(XComGameState VisualizeGameState, XComGameState_Effect EffectState)
+{
+	local XComGameState_Unit SourceUnit;
+	local XComGameStateHistory History;
+
+	if (EffectState == none)
+	{
+		return false;
+	}
+
+	SourceUnit = XComGameState_Unit(VisualizeGameState.GetGameStateForObjectID(EffectState.ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+	if (SourceUnit == none)
+	{
+		History = `XCOMHISTORY;
+		SourceUnit = XComGameState_Unit(History.GetGameStateForObjectID(EffectState.ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+	}
+
+	return SourceUnit != none && SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2');
+}
+
 simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffectParameters, XComGameState_BaseObject kNewTargetState, XComGameState NewGameState, XComGameState_Effect NewEffectState)
 {
+	local XComGameState_Unit SourceUnit;
+
 	super.OnEffectAdded(ApplyEffectParameters, kNewTargetState, NewGameState, NewEffectState);
+
+	SourceUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+	if (SourceUnit == none)
+	{
+		SourceUnit = XComGameState_Unit(NewGameState.ModifyStateObject(class'XComGameState_Unit', ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+	}
+
+	if (SourceUnit != none)
+	{
+		`XEVENTMGR.TriggerEvent(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_TriggerEventName, SourceUnit, SourceUnit, NewGameState);
+	}
 }
 
 simulated function OnEffectRemoved(const out EffectAppliedData ApplyEffectParameters, XComGameState NewGameState, bool bCleansed, XComGameState_Effect RemovedEffectState)
 {
+	local XComGameState_Unit SourceUnit;
+
 	super.OnEffectRemoved(ApplyEffectParameters, NewGameState, bCleansed, RemovedEffectState);
+
+	SourceUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+	if (SourceUnit == none)
+	{
+		SourceUnit = XComGameState_Unit(NewGameState.ModifyStateObject(class'XComGameState_Unit', ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+	}
+
+	if (SourceUnit != none)
+	{
+		`XEVENTMGR.TriggerEvent(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_TriggerEventName, SourceUnit, SourceUnit, NewGameState);
+	}
 }
 simulated function AddX2ActionsForVisualization(XComGameState VisualizeGameState, out VisualizationActionMetadata BuildTrack, name EffectApplyResult)
 {
@@ -28,28 +74,30 @@ simulated function AddX2ActionsForVisualization(XComGameState VisualizeGameState
 		return;
 	}
 
-	//MindControlAction = X2Action_MindControlled(class'X2Action_MindControlled'.static.AddToVisualizationTree(BuildTrack, VisualizeGameState.GetContext(), false, BuildTrack.LastActionAdded));
+	class'X2Action_MindControlled'.static.AddToVisualizationTree(BuildTrack, VisualizeGameState.GetContext(), false, BuildTrack.LastActionAdded);
 	
 	// pan to the networked unit
 	class'X2StatusEffects'.static.AddEffectCameraPanToAffectedUnitToTrack(BuildTrack, VisualizeGameState.GetContext());
 	class'X2StatusEffects'.static.AddEffectSoundAndFlyOverToTrack(BuildTrack, VisualizeGameState.GetContext(), FriendlyName, '', eColor_Bad,,8.0f);
-	class'X2StatusEffects'.static.AddEffectMessageToTrack(
+	/*class'X2StatusEffects'.static.AddEffectMessageToTrack(
 		BuildTrack,
 		default.NeuralNetworkEffectAcquiredString,
 		VisualizeGameState.GetContext(),
 		FriendlyName,
 		"img:///UILibrary_MZChimeraIcons.Ability_PsiDomain",
-		eUIState_Good);
+		eUIState_Good);*/
 }
 
 simulated function AddX2ActionsForVisualization_Tick(XComGameState VisualizeGameState, out VisualizationActionMetadata BuildTrack, const int TickIndex, XComGameState_Effect EffectState)
 {
 	local XComGameState_Unit UnitState;
+	local bool bReportDeadUnits;
 
 	super.AddX2ActionsForVisualization_Tick(VisualizeGameState, BuildTrack, TickIndex, EffectState);
+	bReportDeadUnits = ShouldReportDeadUnitsForVisualization(VisualizeGameState, EffectState);
 
 	UnitState = XComGameState_Unit(BuildTrack.StateObject_NewState);
-	if (UnitState == None || !UnitState.IsAlive())
+	if (UnitState == None || (!bReportDeadUnits && !UnitState.IsAlive()))
 	{
 		return; // dead units should not be reported
 	}
@@ -60,11 +108,13 @@ simulated function AddX2ActionsForVisualization_Tick(XComGameState VisualizeGame
 simulated function AddX2ActionsForVisualization_Removed(XComGameState VisualizeGameState, out VisualizationActionMetadata BuildTrack, const name EffectApplyResult, XComGameState_Effect RemovedEffect)
 {
 	local XComGameState_Unit UnitState;
+	local bool bReportDeadUnits;
 
 	super.AddX2ActionsForVisualization_Removed(VisualizeGameState, BuildTrack, EffectApplyResult, RemovedEffect);
+	bReportDeadUnits = ShouldReportDeadUnitsForVisualization(VisualizeGameState, RemovedEffect);
 
 	UnitState = XComGameState_Unit(BuildTrack.StateObject_NewState);
-	if (UnitState == None || !UnitState.IsAlive() || UnitState.IsUnconscious() || UnitState.bRemovedFromPlay)
+	if (UnitState == None || UnitState.IsUnconscious() || UnitState.bRemovedFromPlay || (!bReportDeadUnits && !UnitState.IsAlive()))
 	{
 		return; // dead units should not be reported
 	}

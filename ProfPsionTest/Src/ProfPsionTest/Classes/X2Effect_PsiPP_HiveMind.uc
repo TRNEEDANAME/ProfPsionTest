@@ -1,9 +1,17 @@
 class X2Effect_PsiPP_HiveMind extends X2Effect_PersistentStatChange;
 
 var() int PsiPP_HiveMind_DamageIncrease_Effect;
+var localized string HiveMindAimBonusReason;
+var localized string HiveMindCritBonusReason;
+var localized string HiveMindDamageBonusReason;
 var name HiveMindAimBonusValueName;
 var name HiveMindCritBonusValueName;
 var name HiveMindDamageBonusValueName;
+
+event string GetSpecialDamageMessageName()
+{
+	return default.HiveMindDamageBonusReason;
+}
 
 simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffectParameters, XComGameState_BaseObject kNewTargetState, XComGameState NewGameState, XComGameState_Effect NewEffectState)
 {
@@ -97,7 +105,7 @@ function GetToHitModifiers(XComGameState_Effect EffectState, XComGameState_Unit 
 	{
 		AimModifier.ModType = eHit_Success;
 		AimModifier.Value = AimBonus;
-		AimModifier.Reason = FriendlyName;
+		AimModifier.Reason = default.HiveMindAimBonusReason;
 		ShotModifiers.AddItem(AimModifier);
 	}
 
@@ -105,7 +113,7 @@ function GetToHitModifiers(XComGameState_Effect EffectState, XComGameState_Unit 
 	{
 		CritModifier.ModType = eHit_Crit;
 		CritModifier.Value = CritBonus;
-		CritModifier.Reason = FriendlyName;
+		CritModifier.Reason = default.HiveMindCritBonusReason;
 		ShotModifiers.AddItem(CritModifier);
 	}
 }
@@ -153,6 +161,49 @@ function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGa
 
 	PsiPP_HiveMind_DamageIncrease_Effect = int(DamageBonusValue.fValue);
 	return PsiPP_HiveMind_DamageIncrease_Effect;
+}
+
+function float GetPostDefaultAttackingDamageModifier_CH(
+	XComGameState_Effect EffectState,
+	XComGameState_Unit SourceUnit,
+	Damageable Target,
+	XComGameState_Ability AbilityState,
+	const out EffectAppliedData ApplyEffectParameters,
+	float CurrentDamage,
+	X2Effect_ApplyWeaponDamage WeaponDamageEffect,
+	XComGameState NewGameState)
+{
+	local StateObjectReference CasterRef;
+	local array<StateObjectReference> NetworkedRefs;
+	local int NetworkSize;
+	local UnitValue DamageBonusValue;
+
+	if (SourceUnit == none)
+	{
+		return 0.0;
+	}
+
+	if (EffectState != none)
+	{
+		CasterRef = EffectState.ApplyEffectParameters.SourceStateObjectRef;
+		class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedRefs);
+		NetworkSize = NetworkedRefs.Length + 1;
+		PsiPP_HiveMind_DamageIncrease_Effect = (NetworkSize / 2) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease;
+
+		if (PsiPP_HiveMind_DamageIncrease_Effect > 0)
+		{
+			return float(PsiPP_HiveMind_DamageIncrease_Effect);
+		}
+	}
+
+	SourceUnit.GetUnitValue(default.HiveMindDamageBonusValueName, DamageBonusValue);
+	if (DamageBonusValue.fValue <= 0)
+	{
+		return 0.0;
+	}
+
+	PsiPP_HiveMind_DamageIncrease_Effect = int(DamageBonusValue.fValue);
+	return float(PsiPP_HiveMind_DamageIncrease_Effect);
 }
 
 defaultproperties

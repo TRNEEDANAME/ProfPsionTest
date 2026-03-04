@@ -9,7 +9,6 @@ function int GetDamageModifier(XComGameState_Effect EffectState, XComGameState_U
 	local XComGameState_Unit TargetUnit;
 	local bool Panick, Stun, MindControlled;
 	local int DamageBuff;
-	local WeaponDamageValue MindBustDamage;
 
 	TargetUnit = XComGameState_Unit(TargetDamageable);
 	if (TargetUnit == none)
@@ -21,28 +20,25 @@ function int GetDamageModifier(XComGameState_Effect EffectState, XComGameState_U
 	Panick = TargetUnit.IsPanicked();
 	MindControlled = TargetUnit.IsMindControlled();
 
-    MindBustDamage = class'X2Ability_PsiPP_AWC'.default.PsiPP_MindBurstDamage_Damage;
-
 	if (Panick)
 	{
-		DamageBuff += MindBustDamage.Damage;
+		DamageBuff += DamageMod;
 	}
 
 	if (Stun)
 	{
-		DamageBuff += MindBustDamage.Damage;
+		DamageBuff += DamageMod;
 	}
 
 	if (MindControlled)
 	{
-		DamageBuff += MindBustDamage.Damage;
+		DamageBuff += DamageMod;
 	}
 
     // The damage effect's DamageTypes must be psionic in order to adjust the damage
     if( (WeaponDamageEffect.DamageTag == 'PsiPP_MindBurst'))
     {
-        // Add the bonus DamageMod to the base DamageMod and return the result
-        return DamageMod + DamageBuff;
+		return DamageBuff;
 	}
     return 0;
 }
