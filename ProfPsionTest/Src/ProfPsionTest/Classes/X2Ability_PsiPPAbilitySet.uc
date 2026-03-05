@@ -200,6 +200,7 @@ static function array<X2DataTemplate> CreateTemplates()
 	Templates.AddItem(TR_PsiPP_ProficiencyTier2());
 	Templates.AddItem(TR_PsiPP_ProficiencyTier3());
 	Templates.AddItem(TR_PsiPP_NeuralNetwork());
+	Templates.AddItem(TR_PsiPP_ShieldedMind());
 
 	// Squaddie : Soul Burn, Void Call, MindMerge
 	Templates.AddItem(TR_PsiPP_Soulburn());
@@ -292,12 +293,11 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	RankCondition3.iMaxRank = -1;	// No max rank for level 3 bonuses
 	RankCondition3.GiveProject = 'TR_PsiProficiencyClassUnlock2'; //Change to ___Unlocks2
 
-// Setup effect to add subset abilities (The cool part, add abilities and changes to your proficiency perk, change the perk above the Tier _ ability markers)
-// If you need to make one of you abilities apply to a specific slot, add "AbilityEffect#.ApplyToWeaponSlot = eInvSlot_TYPEHERE;" change the hashtag and TYPEHERE to the number and weapon slot required.
 
 	AbilityEffect1 = new class'X2Effect_WOTC_APA_AddAbilitiesToTarget';
 	AbilityEffect1.AddAbilities.AddItem('PsiPP_Soulburn');
 	AbilityEffect1.AddAbilities.AddItem('PsiPP_NeuralNetwork');
+	AbilityEffect1.AddAbilities.AddItem('PsiPP_ShieldedMind');
 	AbilityEffect1.ApplyToWeaponSlot = eInvSlot_SecondaryWeapon; //This is an example of how above works.
 	AbilityEffect1.TargetConditions.AddItem(RankCondition1); //Tier 1 ability
 	Template.AddTargetEffect(AbilityEffect1);
@@ -389,6 +389,25 @@ static function X2AbilityTemplate TR_PsiPP_NeuralNetwork()
 	return Template;
 }
 
+static function X2AbilityTemplate TR_PsiPP_ShieldedMind()
+{
+	local X2AbilityTemplate                         Template;
+	local X2Effect_PsiPP_ShieldedMind_Buff			ShieldedMindEffect;
+
+	Template = PurePassive('PsiPP_ShieldedMind', "img:///UILibrary_MZChimeraIcons.Ability_PsionicSuplex");
+	ShieldedMindEffect = new class'X2Effect_PsiPP_ShieldedMind_Buff';
+	//ShieldedMindEffect.BuildPersistentEffect(1, true, false, false);
+	//ShieldedMindEffect.SetDisplayInfo(ePerkBuff_Passive, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage, true,, Template.AbilitySourceName);
+	Template.AddShooterEffect(ShieldedMindEffect);
+	Template.AbilityTriggers.AddItem(default.UnitPostBeginPlayTrigger);
+
+	Template.CustomSelfFireAnim = 'HL_GainingFocus';
+	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
+	//Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
+
+	return Template;
+}
+
 //? ----------------------------------------------------
 //? --------------- SQUADDIE ABILITIES -----------------
 //? ----------------------------------------------------
@@ -413,6 +432,7 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn()
 	local X2Effect_Burning					BurningEffect;
 	local X2Condition_UnitEffects           ExcludeEffectsCondition;
 	local X2Condition_AbilityProperty       OverHeatCondition;
+	local X2Condition_UnitType 		   		UnitTypeCondition;
 	local X2Effect_DisableWeapon            DisableWeapon;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Soulburn');
@@ -436,7 +456,7 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn()
 	Template.AddShooterEffectExclusions();
 
 	TargetProperty = new class'X2Condition_UnitProperty';
-	TargetProperty.ExcludeRobotic = false;
+	TargetProperty.ExcludeRobotic = true;
 	TargetProperty.FailOnNonUnits = true;
 	TargetProperty.TreatMindControlledSquadmateAsHostile = true;
 	Template.AbilityTargetConditions.AddItem(TargetProperty);
@@ -486,6 +506,11 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn()
 	OverHeatCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_OverHeat');
 	DisableWeapon.TargetConditions.AddItem(OverHeatCondition);
 
+	UnitTypeCondition = new class'X2Condition_UnitType';
+	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
+	Template.AbilityTargetConditions.AddItem(UnitTypeCondition);
+	Template.AbilityMultiTargetConditions.AddItem(UnitTypeCondition);
+
 	Template.bShowActivation = false;
 	Template.CustomFireAnim = 'HL_Psi_MindControl';
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
@@ -523,6 +548,7 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 	local X2Effect_PsiPP_NeuralInhibition	 NeuralInhibitionEffect;
 	local X2Effect_PsiPP_NeuralNetwork       NetworkEffect;
 	local X2Condition_UnitEffects     	     ExcludeEffectsCondition;
+	local X2Condition_UnitType 		   		 UnitTypeCondition;
 	
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_VoidCall');
 
@@ -551,6 +577,11 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 	UnitPropertyCondition.ExcludeFriendlyToSource = true;
 	UnitPropertyCondition.ExcludeRobotic = false;
 	UnitPropertyCondition.FailOnNonUnits = true;
+
+	UnitTypeCondition = new class'X2Condition_UnitType';
+	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
+	Template.AbilityTargetConditions.AddItem(UnitTypeCondition);
+	Template.AbilityMultiTargetConditions.AddItem(UnitTypeCondition);
 
 	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
@@ -761,6 +792,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
 
 	UnitTypeCondition = new class'X2Condition_UnitType';
+	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
 	Template.AbilityTargetConditions.AddItem(UnitTypeCondition);
 
 	UnitPropertyCondition = new class'X2Condition_UnitProperty';
@@ -1194,6 +1226,7 @@ static function X2DataTemplate TR_PsiPP_Immobilise()
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
 
 	UnitTypeCondition = new class'X2Condition_UnitType';
+	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
 	UnitTypeCondition.ExcludeTypes = default.PsiPP_Immobilise_ExcludeType;
 	Template.AbilityShooterConditions.AddItem(UnitTypeCondition);
 
@@ -1300,15 +1333,16 @@ static function X2DataTemplate TR_PsiPP_Immobilise()
 // NOTE : NONE
 static function X2AbilityTemplate TR_PsiPP_SmotheringFog()
 {
-	local X2AbilityTemplate                 Template;
-	local X2AbilityCost_ActionPoints        ActionPointCost;
-	local X2Condition_UnitProperty          TargetProperty;
-	local X2AbilityCooldown                 Cooldown;
-	local X2Effect_Blind					BlindEffect;
-	local X2Effect_PsiPP_NeuralNetwork		NetworkEffect;
-	local X2AbilityToHitCalc_StatCheck_UnitVsUnit StatContest;
-	local X2Effect_PsiPP_DodgeLoss	        DodgeLoss;
-	local X2Effect_Stunned                  StunnedEffect;
+	local X2AbilityTemplate                 		Template;
+	local X2AbilityCost_ActionPoints        		ActionPointCost;
+	local X2Condition_UnitProperty          		TargetProperty;
+	local X2AbilityCooldown                 		Cooldown;
+	local X2Effect_Blind							BlindEffect;
+	local X2Effect_PsiPP_NeuralNetwork				NetworkEffect;
+	local X2AbilityToHitCalc_StatCheck_UnitVsUnit 	StatContest;
+	local X2Effect_PsiPP_DodgeLoss	        		DodgeLoss;
+	local X2Effect_Stunned                  		StunnedEffect;
+	local X2Condition_UnitType              		UnitTypeCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_SmotheringFog');
 
@@ -1336,12 +1370,17 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog()
 	Template.AddShooterEffectExclusions();
 
 	TargetProperty = new class'X2Condition_UnitProperty';
-	TargetProperty.ExcludeRobotic = false;
+	TargetProperty.ExcludeRobotic = true;
 	TargetProperty.FailOnNonUnits = true;
 	TargetProperty.ExcludeCivilian = true;
 	TargetProperty.TreatMindControlledSquadmateAsHostile = true;
 	Template.AbilityTargetConditions.AddItem(TargetProperty);
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
+
+	UnitTypeCondition = new class'X2Condition_UnitType';
+	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
+	Template.AbilityTargetConditions.AddItem(UnitTypeCondition);
+	Template.AbilityMultiTargetConditions.AddItem(UnitTypeCondition);
 
 	BlindEffect = class'X2Effect_Blind'.static.CreateBlindEffect(default.PsiPP_SmotheringFog_NumTurns, default.PsiPP_SmotheringFog_SightRadiusReduction);
 	BlindEffect.bRemoveWhenSourceDies = false;
@@ -2151,7 +2190,7 @@ static function X2AbilityTemplate TR_PsiPP_DrawPower()
 	//not dead, robotic, not unit, any team
 	TargetProperty = new class'X2Condition_UnitProperty';
 	TargetProperty.ExcludeDead = true;
-	TargetProperty.ExcludeRobotic = false;
+	TargetProperty.ExcludeRobotic = true;
 	TargetProperty.FailOnNonUnits = true;
 	TargetProperty.ExcludeLargeUnits = true;
 	TargetProperty.ExcludeFriendlyToSource = false;
@@ -2419,7 +2458,7 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
 	// DO NOT CHANGE THE ORDER OF THE DAMAGE AND THIS EFFECT
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
-	Template.BuildVisualizationFn = LostZombie_BuildVisualization;
+	Template.BuildVisualizationFn = TurnUndead_BuildVisualization;
 
 	Template.CustomFireAnim = 'HL_Psi_ProjectileMedium';
 	Template.CinescriptCameraType = "Psionic_FireAtUnit";
@@ -2531,7 +2570,7 @@ simulated function TurnUndead_MergeVisualization(X2Action BuildTree, out X2Actio
 	}
 }
 
-simulated function LostZombie_BuildVisualization(XComGameState VisualizeGameState)
+simulated function TurnUndead_BuildVisualization(XComGameState VisualizeGameState)
 {
 	local XComGameStateHistory History;
 	local XComGameStateContext_Ability Context;
@@ -2678,6 +2717,7 @@ static function X2AbilityTemplate TR_PsiPP_TurnUndead_Corpse()
 
 	// Units of these types may not be turned into a zombie
 	UnitTypeCondition = new class'X2Condition_UnitType';
+	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
 	UnitTypeCondition.ExcludeTypes = default.PsiPP_TurnUndead_ExcludeType;
 	Template.AbilityTargetConditions.AddItem(UnitTypeCondition);
 
@@ -2825,7 +2865,7 @@ static function X2AbilityTemplate TR_PsiPP_MindControl()
 	local X2AbilityCooldown                    Cooldown;
 	local X2Condition_UnitImmunities	       UnitImmunityCondition;
 	local X2Effect_PsiPP_NeuralNetwork         NetworkEffect;
-	// local XComGameStateContext_Ability	       Context;
+	local X2Condition_UnitType				   UnitTypeCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_MindControl');
 
@@ -2856,6 +2896,11 @@ static function X2AbilityTemplate TR_PsiPP_MindControl()
 	UnitPropertyCondition.FailOnNonUnits = true;
 	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
+
+	UnitTypeCondition = new class'X2Condition_UnitType';
+	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
+	Template.AbilityTargetConditions.AddItem(UnitTypeCondition);
+	Template.AbilityMultiTargetConditions.AddItem(UnitTypeCondition);
 
 	// Chance is ((Psion's Psi + Psion's Will) *2) / (Enemy's Will/10)) - (Enemy's Psi/5).
 	// If successful, the Mind Controlled unit immediately gets a Move-Only action
@@ -3020,10 +3065,11 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn_SoulScorch()
 	local X2AbilityMultiTarget_Radius        RadiusMultiTarget;
 	local X2Effect_PsiPP_NeuralNetwork       NetworkEffect;
 	local X2Condition_UnitEffects            ExcludeEffectsCondition;
-	local X2Effect_Burning					BurningEffect;
+	local X2Effect_Burning					 BurningEffect;
 	local WeaponDamageValue                  SoulScorchDamageCV;
 	local WeaponDamageValue                  SoulScorchDamageMG;
 	local WeaponDamageValue                  SoulScorchDamageBM;
+	local X2Condition_UnitType				 UnitTypeCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Soulburn_SoulScorch');
 
@@ -3080,6 +3126,11 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn_SoulScorch()
 	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 	Template.AbilityMultiTargetConditions.AddItem(UnitPropertyCondition);
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
+
+	UnitTypeCondition = new class'X2Condition_UnitType';
+	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
+	Template.AbilityTargetConditions.AddItem(UnitTypeCondition);
+	Template.AbilityMultiTargetConditions.AddItem(UnitTypeCondition);
 
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
@@ -3212,6 +3263,7 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall_MassHysteria()
 	local X2Effect_PsiPP_NeuralInhibition    NeuralInhibitionEffect;
 	local X2Effect_PsiPP_NeuralNetwork       NetworkEffect;
 	local X2Condition_UnitEffects            ExcludeEffectsCondition;
+	local X2Condition_UnitType				 UnitTypeCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_VoidCall_MassHysteria');
 
@@ -3246,6 +3298,11 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall_MassHysteria()
 	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 	Template.AbilityMultiTargetConditions.AddItem(UnitPropertyCondition);
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
+
+	UnitTypeCondition = new class'X2Condition_UnitType';
+	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
+	Template.AbilityTargetConditions.AddItem(UnitTypeCondition);
+	Template.AbilityMultiTargetConditions.AddItem(UnitTypeCondition);
 
 	UnitImmunityCondition = new class'X2Condition_UnitImmunities';
 	UnitImmunityCondition.AddExcludeDamageType('Mental');
@@ -3380,7 +3437,7 @@ static function X2AbilityTemplate TR_PsiPP_PowerOfMany()
 	TargetProperty = new class'X2Condition_UnitProperty';
 	TargetProperty.ExcludeDead = true;
 	TargetProperty.ExcludeFriendlyToSource = true;
-	TargetProperty.ExcludeRobotic = false;
+	TargetProperty.ExcludeRobotic = true;
 	TargetProperty.FailOnNonUnits = true;
 	Template.AbilityTargetConditions.AddItem(TargetProperty);
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);

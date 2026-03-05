@@ -112,5 +112,6 @@
     <Content Include="PublishedFileId.ID" />
     <Content Include="Src\ProfPsionTest\Classes\X2AbilityMultiTarget_PowerOfMany.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_HuntersMarkCrit.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_ShieldedMind_Buff.uc" />
   </ItemGroup>
 </Project>
