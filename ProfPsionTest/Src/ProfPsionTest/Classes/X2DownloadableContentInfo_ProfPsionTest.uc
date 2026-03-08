@@ -29,27 +29,7 @@ var localized string bUnitHasAbility_HiveMind_False;
 var localized string bPreventTargetToTeleport_True;
 var localized string bPreventTargetToTeleport_False;
 
-var config(Game) string ExpandedFontColour;
-
-var config array<name> IncludeTemplateNames, AbilityNames;
-
-static function UpdateAnimations(out array<AnimSet> CustomAnimSets, XComGameState_Unit UnitState, XComUnitPawn Pawn)
-{
-	local name	AbilityName;
-
-	if( default.IncludeTemplateNames.Find(UnitState.GetMyTemplateName()) == INDEX_NONE )
-	{
-		return;
-	}
-
-	foreach default.AbilityNames(AbilityName)
-	{
-		if ( UnitState.HasSoldierAbility(AbilityName, true) )
-		{
-			CustomAnimSets.AddItem(AnimSet(`CONTENT.RequestGameArchetype("Templar_GainingFocus_ANIM.Anims.AS_GainingFocus")));
-		}
-	}
-}
+var config(PsiPPSkills) string ExpandedFontColour;
 
 /// <summary>
 /// This method is run if the player loads a saved game that was created prior to this DLC / Mod being installed, and allows the
@@ -106,8 +86,7 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 	switch (TagText)
 	{
 		//! PROFICIENCY ABILITIES
-		case 'PsiPP_ProfTier1_PsiOffenseBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff); return true;
-		case 'PsiPP_NeuralNetworkTier1_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff); return true;
+		case 'PsiPP_NeuralNetworkTier1_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier1_PsiBuff); return true;
 		case 'PsiPP_NeuralNetworkTier2_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff); return true;
 		case 'PsiPP_NeuralNetworkTier3_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_PsiBuff); return true;
 		case 'PsiPP_NeuralNetwork_DamageBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_DamageBuff); return true;
@@ -115,11 +94,11 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_NeuralNetwork_TotalPsiBuff_ABH':
 			if (bUnitHasAbility_ProfT3)
 			{
-				OutString = string(GetNeuralNetworkUnitCount(SourceUnit) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_T3);
+				OutString = string(GetNeuralNetworkUnitCount(SourceUnit) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_PsiBuff);
 			}
 			else
 			{
-				OutString = string(GetNeuralNetworkUnitCount(SourceUnit) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff);
+				OutString = string(GetNeuralNetworkUnitCount(SourceUnit) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier1_PsiBuff);
 			}
 			return true;
 
@@ -142,7 +121,7 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 			OutString = bUnitHasAbility_ProfT3 ? default.bUnitHasAbility_ProfT3_True : default.bUnitHasAbility_ProfT3_False;
 			return true;
 
-		case 'PsiPP_ProfTier3_CooldownReduction_ABH': OutString = string(class'X2Effect_PsiPP_ProficiencyTier3'.default.PsiPP_ProfTier3_CooldownReduction); return true;
+		case 'PsiPP_NeuralNetworkTier3_CooldownReduction_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_CooldownReduction); return true;
 		case 'PsiPP_ProfTier3_PsiOffenseBuff_ABH': OutString = string(class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetConnectedPsiBonusForUnit(SourceUnit)); return true;
 
 		case 'PsiPP_ShieldedMind_PsiAsWill_ABH':
@@ -209,6 +188,9 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_Immobilise_MobilityNerf_Conv_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_MobilityNerf_Conv); return true;
 		case 'PsiPP_Immobilise_MobilityNerf_Mag_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_MobilityNerf_Mag); return true;
 		case 'PsiPP_Immobilise_MobilityNerf_Beam_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_MobilityNerf_Beam); return true;
+		case 'PsiPP_Immobilise_BypassSustain_ABH': 
+			OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_BypassSustain ? default.bBypassSustain_True : default.bBypassSustain_False;
+			return true;
 		case 'PsiPP_Immobilise_ConsumeAllPoints_ABH':
 			OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False;
 			return true;
@@ -320,23 +302,6 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_HiveMind_OffenseBoost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AimBuff); return true;
 		case 'PsiPP_HiveMind_CritBoost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_CritChanceBuff); return true;
 		case 'PsiPP_HiveMind_DamageIncrease_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease); return true;
-		case 'PsiPP_HiveMind_HasAbility_ABH':
-			if (bUnitHasAbility_HiveMind)
-			{
-				ColoredAim = "<font color='" $ default.ExpandedFontColour $ "'>" $ string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AimBuff) $ "</font>";
-				ColoredCrit = "<font color='" $ default.ExpandedFontColour $ "'>" $ string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_CritChanceBuff) $ "</font>";
-				ColoredDamage = "<font color='" $ default.ExpandedFontColour $ "'>" $ string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease) $ "</font>";
-
-				OutString = default.bUnitHasAbility_HiveMind_True;
-				OutString = Repl(OutString, "{AIM}", ColoredAim, false);
-				OutString = Repl(OutString, "{CRIT}", ColoredCrit, false);
-				OutString = Repl(OutString, "{DMG}", ColoredDamage, false);
-			}
-			else
-			{
-				OutString = default.bUnitHasAbility_HiveMind_False;
-			}
-			return true;
 
 		//! COLONEL ABILITIES
 		case 'PsiPP_PowerOfMany_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_PowerOfMany_AP_Cost); return true;

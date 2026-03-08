@@ -5,13 +5,23 @@ var config bool bLog;
 
 //! Squaddie : Soul Burn, Void Call, MindMerge
 
-//? Neural Network T1
+//? Neural Network
+var config int PsiPP_NeuralNetworkTier1_PsiBuff;
+var config int PsiPP_NeuralNetwork_WillReduction;
+var config int PsiPP_NeuralNetworkTier3_CooldownReduction;
+
 var localized string PsiPP_NeuralNetwork_Name;
 var localized string PsiPP_NeuralNetwork_Description;
-var config int PsiPP_NeuralNetwork_PsiBuff;
 var name PsiPP_NeuralNetwork_PsiBuffEffectName;
 var name PsiPP_NeuralNetwork_PsiBuff_TriggerEventName;
-var config int PsiPP_NeuralNetwork_WillReduction;
+
+var localized string PsiPP_ProficiencyTier1Name;
+var localized string PsiPP_ProficiencyTier1Description;
+var localized string PsiPP_ProficiencyTier2Name;
+var localized string PsiPP_ProficiencyTier2Description;
+var localized string PsiPP_ProficiencyTier3Name;
+var localized string PsiPP_ProficiencyTier3Description;
+
 
 //? Soul Burn
 var config bool PsiPP_SoulBurn_ConsumeAllPoints;
@@ -21,6 +31,7 @@ var config int PsiPP_SoulBurn_Cooldown;
 var config WeaponDamageValue PsiPP_SoulBurn_Damage_CV;
 var config WeaponDamageValue PsiPP_SoulBurn_Damage_MG;
 var config WeaponDamageValue PsiPP_SoulBurn_Damage_BM;
+var config bool PsiPP_SoulBurn_ExcludeRobotic;
 
 var config int PsiPP_SoulBurn_BurnDamage;
 var config int PsiPP_SoulBurn_BurnDamage_Spread;
@@ -30,6 +41,7 @@ var config bool PsiPP_SoulBurn_BypassSustain;
 //? Void Call
 var config int PsiPP_VoidCall_AP_Cost;
 var config bool PsiPP_VoidCall_ConsumeAllPoints;
+var config bool PsiPP_VoidCall_ExcludeRobotic;
 var config int PsiPP_VoidCall_Cooldown;
 var config int PsiPP_MassHysteria_AbilityRange;
 var config float PsiPP_MassHysteria_AbilityRadius;
@@ -95,6 +107,7 @@ var config int PsiPP_Restoration_RegenPerUse_Beam;
 //? Smothering Fog
 var config int PsiPP_SmotheringFog_AP_Cost;
 var config bool PsiPP_SmotheringFog_ConsumeAllPoints;
+var config bool PsiPP_SmotheringFog_ExcludeRobotic;
 var config int PsiPP_SmotheringFog_Cooldown;
 var config int PsiPP_SmotheringFog_NumTurns;
 var config int PsiPP_SmotheringFog_SightRadiusReduction;
@@ -105,6 +118,7 @@ var config int PsiPP_Immobilise_AP_Cost;
 var config bool PsiPP_Immobilise_PreventTargetToTeleport;
 var config bool PsiPP_Immobilise_ConsumeAllPoints;
 var config bool PsiPP_Immobilise_BypassSustain;
+var config bool PsiPP_Immobilise_ExcludeRobotic;
 var config WeaponDamageValue PsiPP_Immobilise_Damage_CV;
 var config WeaponDamageValue PsiPP_Immobilise_Damage_MG;
 var config WeaponDamageValue PsiPP_Immobilise_Damage_BM;
@@ -156,23 +170,31 @@ var name PsiPP_TurnUndead_UnitToSpawn_CV, PsiPP_TurnUndead_UnitToSpawn_MG, PsiPP
 var config int PsiPP_MindControl_AP_Cost;
 var config bool PsiPP_MindControl_ConsumeAllPoints;
 var config int PsiPP_MindControl_Cooldown;
+var config bool PsiPP_MindControl_ExcludeRobotic;
+
+//? Stasis
+var config int PsiPP_Stasis_AP_Cost;
+var config int PsiPP_Stasis_Cooldown;
 
 var config int PsiPP_NeuralNetworkTier2_PsiBuff;
 var config int PsiPP_NeuralNetworkTier3_PsiBuff;
-var config int PsiPP_ProfTier2_PsiBuffOnKill;
-var config int PsiPP_NeuralNetwork_PsiBuff_T3;
 var config int PsiPP_NeuralNetwork_DamageBuff;
+
+//? Hive Mind
 var config int PsiPP_HiveMind_AimBuff;
 var config int PsiPP_HiveMind_CritChanceBuff;
 var config int PsiPP_HiveMind_DamageIncrease;
 
+//? Power of Many
 var config int PsiPP_PowerOfMany_AP_Cost;
 var config bool PsiPP_PowerOfMany_ConsumeAllPoints;
+var config bool PsiPP_PowerOfMany_ExcludeRobotic;
 var config int PsiPP_PowerOfMany_Charge;
 var config int PsiPP_PowerOfMany_NumOfCharge;
 var config bool PsiPP_PowerOfMany_BypassSustain;
 var config WeaponDamageValue PsiPP_PowerOfMany_Damage;
 
+//? Embrace Void
 var config int PsiPP_EmbraceVoid_Cooldown;
 var config int PsiPP_EmbraceVoid_AP_Cost;
 var config bool PsiPP_EmbraceVoid_ConsumeAllPoints;
@@ -181,6 +203,7 @@ var config int PsiPP_EmbraceVoid_Charge;
 var config int PsiPP_EmbraceVoid_NumOfCharge;
 var config array<name> PsiPP_EmbraceVoid_IncludedAbilities;
 
+//? Greater Mind Merge
 var config int PsiPP_GreaterMindMerge_AP_Cost;
 var config bool PsiPP_GreaterMindMerge_ConsumeAllPoints;
 var config int PsiPP_GreaterMindMerge_Charge;
@@ -197,8 +220,6 @@ static function array<X2DataTemplate> CreateTemplates()
 
 	// Prof ability
 	Templates.AddItem(TR_PsiPP_ProfAbility()); //Perk included : Neural network, SoulBurn
-	Templates.AddItem(TR_PsiPP_ProficiencyTier2());
-	Templates.AddItem(TR_PsiPP_ProficiencyTier3());
 	Templates.AddItem(TR_PsiPP_NeuralNetwork());
 	Templates.AddItem(TR_PsiPP_ShieldedMind());
 
@@ -236,7 +257,7 @@ static function array<X2DataTemplate> CreateTemplates()
 
 	// Major : Soulscorch, Mass Hysteria, Hive Mind
 	Templates.AddItem(TR_PsiPP_SoulScorch());
-	Templates.AddItem(TR_PsiPP_Soulburn_SoulScorch());
+	Templates.AddItem(TR_PsiPP_SoulScorch());
 	Templates.AddItem(TR_PsiPP_MassHysteria());
 	Templates.AddItem(TR_PsiPP_VoidCall_MassHysteria());
 	Templates.AddItem(TR_PsiPP_HiveMind());
@@ -260,6 +281,9 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	local X2AbilityTemplate										Template;
 	local X2Condition_WOTC_APA_TargetRankRequirement			RankCondition1, RankCondition2, RankCondition2AndUp, RankCondition3;
 	local X2Effect_WOTC_APA_AddAbilitiesToTarget				AbilityEffect1, AbilityEffect2, AbilityEffect4;
+	local X2Effect_PsiPP_ProficiencyTier2                       DamageModifier;
+	local X2Effect_PsiPP_ProficiencyTier3                       AbilityCooldownDecrease;
+	local X2Effect_PsiPP_NeuralNetwork_Buff						NeuralNetworkEffect;
 
     `CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_ProfAbility'); //Start of your template, rename as above
 
@@ -302,71 +326,28 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	AbilityEffect1.TargetConditions.AddItem(RankCondition1); //Tier 1 ability
 	Template.AddTargetEffect(AbilityEffect1);
 
-	AbilityEffect2 = new class'X2Effect_WOTC_APA_AddAbilitiesToTarget';
-	AbilityEffect2.AddAbilities.AddItem('PsiPP_ProficiencyTier2');
-	AbilityEffect2.ApplyToWeaponSlot = eInvSlot_SecondaryWeapon;
-	AbilityEffect2.TargetConditions.AddItem(RankCondition2AndUp); //Tier 2 ability
-	Template.AddTargetEffect(AbilityEffect2);
+	NeuralNetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork_Buff';
+	NeuralNetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier1Name, default.PsiPP_ProficiencyTier1Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NeuralNetworkEffect.BuildPersistentEffect(1, true, false, false);
+	NeuralNetworkEffect.TargetConditions.AddItem(RankCondition1); //Tier 2 and up ability, since it provide a buff to the Neural Network effect
+	Template.AddShooterEffect(NeuralNetworkEffect);
 
-	AbilityEffect4 = new class'X2Effect_WOTC_APA_AddAbilitiesToTarget';
-	AbilityEffect4.AddAbilities.AddItem('PsiPP_ProficiencyTier3');
-	AbilityEffect4.ApplyToWeaponSlot = eInvSlot_SecondaryWeapon;
-	AbilityEffect4.TargetConditions.AddItem(RankCondition3); //Tier 3 ability
-	Template.AddTargetEffect(AbilityEffect4);
+	DamageModifier = new class'X2Effect_PsiPP_ProficiencyTier2';
+	DamageModifier.BuildPersistentEffect(1, true, false, false);
+	DamageModifier.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier2Name, default.PsiPP_ProficiencyTier2Description, Template.IconImage, true,, Template.AbilitySourceName);
+	DamageModifier.DamageMod = default.PsiPP_NeuralNetwork_DamageBuff;
+	DamageModifier.TargetConditions.AddItem(RankCondition2); //Tier 2 ability
+	Template.AddShooterEffect(DamageModifier);
+
+	AbilityCooldownDecrease = new class'X2Effect_PsiPP_ProficiencyTier3';
+	AbilityCooldownDecrease.BuildPersistentEffect(1, true, false, false, eGameRule_PlayerTurnBegin);
+	AbilityCooldownDecrease.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier3Name, default.PsiPP_ProficiencyTier3Description, Template.IconImage, true,, Template.AbilitySourceName);
+	AbilityCooldownDecrease.TargetConditions.AddItem(RankCondition3); //Tier 3 ability
+	Template.AddShooterEffect(AbilityCooldownDecrease);
 
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	return Template;
 }
-
-// ABILITY NAME :
-// ABILITY DESC :
-// AP COST :
-// END TURN :
-// COOLDOWN :
-// CHARGES :
-// DAMAGE :
-// VAR :
-// NOTE :
-static function X2AbilityTemplate TR_PsiPP_ProficiencyTier2()
-{
-	local X2AbilityTemplate				                        Template;
-	local X2Effect_PsiPP_ProficiencyTier2                       DamageModifier;
-
-	Template = PurePassive('PsiPP_ProficiencyTier2', "img:///UILibrary_XPACK_Common.PerkIcons.UIPerk_SoulHarvester");
-
-	DamageModifier = new class'X2Effect_PsiPP_ProficiencyTier2';
-	DamageModifier.BuildPersistentEffect(1, true, false, false);
-	DamageModifier.SetDisplayInfo(ePerkBuff_Passive, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage, true,, Template.AbilitySourceName);
-	DamageModifier.DamageMod = default.PsiPP_NeuralNetwork_DamageBuff;
-	Template.AddShooterEffect(DamageModifier);
-
-	return Template;
-}
-
-// ABILITY NAME :
-// ABILITY DESC :
-// AP COST :
-// END TURN :
-// COOLDOWN :
-// CHARGES :
-// DAMAGE :
-// VAR :
-// NOTE :
-static function X2AbilityTemplate TR_PsiPP_ProficiencyTier3()
-{
-	local X2AbilityTemplate				                        Template;
-	local X2Effect_PsiPP_ProficiencyTier3                       AbilityCooldownDecrease;
-
-	Template = PurePassive('PsiPP_ProficiencyTier3', "img:///UILibrary_XPACK_Common.PerkIcons.UIPerk_SoulHarvester");
-
-	AbilityCooldownDecrease = new class'X2Effect_PsiPP_ProficiencyTier3';
-	AbilityCooldownDecrease.BuildPersistentEffect(1, true, false, false, eGameRule_PlayerTurnBegin);
-	AbilityCooldownDecrease.SetDisplayInfo(ePerkBuff_Passive, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage, true,, Template.AbilitySourceName);
-	Template.AddShooterEffect(AbilityCooldownDecrease);
-
-	return Template;
-}
-
 
 // ABILITY NAME : PsiPP_NeuralNetwork
 // ABILITY DESC : NONE
@@ -393,15 +374,29 @@ static function X2AbilityTemplate TR_PsiPP_ShieldedMind()
 {
 	local X2AbilityTemplate                         Template;
 	local X2Effect_PsiPP_ShieldedMind_Buff			ShieldedMindEffect;
+	local X2Effect_AdditionalAnimSets							AnimSetEffect;
+
 
 	Template = PurePassive('PsiPP_ShieldedMind', "img:///UILibrary_MZChimeraIcons.Ability_PsionicSuplex");
 	ShieldedMindEffect = new class'X2Effect_PsiPP_ShieldedMind_Buff';
 	//ShieldedMindEffect.BuildPersistentEffect(1, true, false, false);
 	//ShieldedMindEffect.SetDisplayInfo(ePerkBuff_Passive, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage, true,, Template.AbilitySourceName);
 	Template.AddShooterEffect(ShieldedMindEffect);
+	
+	AnimSetEffect = new class'X2Effect_AdditionalAnimSets';
+	AnimSetEffect.AddAnimSetWithPath("Soldier_ANIM.AS_PsiAmp");
+	AnimSetEffect.AddAnimSetWithPath("TR_PsiPP.AS_PsiAmp");
+	AnimSetEffect.AddAnimSetWithPath("Templar_Pillar_ANIM.Anims.AS_Pillar");
+	AnimSetEffect.AddAnimSetWithPath("Templar_GainingFocus_ANIM.AS_GainingFocus");
+	//AnimSetEffect.AddAnimSetWithPath("Cyberus_ANIM.Anims.AS_Cyberus");
+	//AnimSetEffect.AddAnimSetWithPath("Assassin_HarborWave_ANIM.Anims.AS_HarborWave");
+	AnimSetEffect.BuildPersistentEffect(1, true, false, false);
+	AnimSetEffect.EffectName = 'PsiPP_AdditionalAnimSets';
+	Template.AddTargetEffect(AnimSetEffect);
+
 	Template.AbilityTriggers.AddItem(default.UnitPostBeginPlayTrigger);
 
-	Template.CustomSelfFireAnim = 'HL_GainingFocus';
+	Template.CustomSelfFireAnim = 'Untitled';
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
 	//Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 
@@ -443,6 +438,9 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn()
 
 	ActionPointCost = new class'X2AbilityCost_ActionPoints';
 	ActionPointCost.iNumPoints = default.PsiPP_SoulBurn_AP_Cost;
+	if (default.PsiPP_SoulBurn_AP_Cost <= 0) {
+		ActionPointCost.bFreeCost = true;
+	}
 	ActionPointCost.bConsumeAllPoints = default.PsiPP_SoulBurn_ConsumeAllPoints;
 	Template.AbilityCosts.AddItem(ActionPointCost);
 
@@ -456,7 +454,7 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn()
 	Template.AddShooterEffectExclusions();
 
 	TargetProperty = new class'X2Condition_UnitProperty';
-	TargetProperty.ExcludeRobotic = true;
+	TargetProperty.ExcludeRobotic = default.PsiPP_SoulBurn_ExcludeRobotic;
 	TargetProperty.FailOnNonUnits = true;
 	TargetProperty.TreatMindControlledSquadmateAsHostile = true;
 	Template.AbilityTargetConditions.AddItem(TargetProperty);
@@ -469,7 +467,7 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn()
 		default.PsiPP_SoulBurn_Damage_BM,
 		false,
 		true,
-		true,
+		false,
 		default.PsiPP_SoulBurn_BypassSustain);
 
 	BurningEffect = class'X2StatusEffects'.static.CreateBurningStatusEffect(default.PsiPP_SoulBurn_BurnDamage, default.PsiPP_SoulBurn_BurnDamage_Spread);
@@ -575,7 +573,7 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 	UnitPropertyCondition = new class'X2Condition_UnitProperty';
 	UnitPropertyCondition.ExcludeDead = true;
 	UnitPropertyCondition.ExcludeFriendlyToSource = true;
-	UnitPropertyCondition.ExcludeRobotic = false;
+	UnitPropertyCondition.ExcludeRobotic = default.PsiPP_VoidCall_ExcludeRobotic;
 	UnitPropertyCondition.FailOnNonUnits = true;
 
 	UnitTypeCondition = new class'X2Condition_UnitType';
@@ -860,6 +858,8 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 	// Add network
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
 	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.BuildPersistentEffect(1, true, false, true);
+	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
 	NetworkEffect.bApplyOnHit = true;
 	NetworkEffect.bApplyOnMiss = true;
@@ -957,7 +957,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_Death()
 
 	RemoveEffects = new class'X2Effect_RemoveEffects';
 	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
-	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork_Buff'.default.EffectName);
+	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
 	Template.AddMultiTargetEffect(RemoveEffects);
 
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
@@ -1031,7 +1031,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection_Passive()
 
 	RemoveEffects = new class'X2Effect_RemoveEffects';
 	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
-	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork_Buff'.default.EffectName);
+	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
 	Template.AddMultiTargetEffect(RemoveEffects);
 
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
@@ -1099,7 +1099,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 			default.PsiPP_MindMerge_SeverConnection_Damage_CV,
 			default.PsiPP_MindMerge_SeverConnection_Damage_MG,
 			default.PsiPP_MindMerge_SeverConnection_Damage_BM,
-			true,
+			false,
 			true,
 			true);
 	}
@@ -1107,7 +1107,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 
 	RemoveEffects = new class'X2Effect_RemoveEffects';
 	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
-	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork_Buff'.default.EffectName);
+	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
 	Template.AddMultiTargetEffect(RemoveEffects);
 
 	Template.bShowActivation = false;
@@ -1196,14 +1196,9 @@ static function X2DataTemplate TR_PsiPP_Immobilise()
 	local X2AbilityCost_ActionPoints        ActionPointCost;
 	local X2AbilityCooldown                 Cooldown;
 	local X2Condition_UnitProperty          UnitPropertyCondition;
-	local X2Effect_PersistentStatChange     ImmobiliseEffect_CV;
-	local X2Effect_PersistentStatChange     ImmobiliseEffect_MG;
-	local X2Effect_PersistentStatChange     ImmobiliseEffect_BM;
+	local X2Effect_PsiPP_Immobilise         ImmobiliseEffect;
 	local X2Condition_UnitType              UnitTypeCondition;
 	local X2Condition_UnitEffectsApplying 	ApplyingEffectsCondition;
-	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_CV;
-	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_MG;
-	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_BM;
 	local X2Effect_PsiPP_NeuralNetwork      NetworkEffect;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Immobilise');
@@ -1249,50 +1244,22 @@ static function X2DataTemplate TR_PsiPP_Immobilise()
 	UnitPropertyCondition.ExcludeDead = true;
 	UnitPropertyCondition.ExcludeHostileToSource = false;
 	UnitPropertyCondition.ExcludeFriendlyToSource = true;
-	UnitPropertyCondition.ExcludeRobotic = false;
+	UnitPropertyCondition.ExcludeRobotic = default.PsiPP_Immobilise_ExcludeRobotic;
 	UnitPropertyCondition.FailOnNonUnits = true;
 	UnitPropertyCondition.ExcludeCivilian = true;
 	UnitPropertyCondition.ExcludeStunned = true;
 	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 
-	WeaponTechCondition_CV = new class'X2Condition_PsiPP_WeaponTech';
-	WeaponTechCondition_CV.WeaponTech = 'conventional';
-
-	WeaponTechCondition_MG = new class'X2Condition_PsiPP_WeaponTech';
-	WeaponTechCondition_MG.WeaponTech = 'magnetic';
-
-	WeaponTechCondition_BM = new class'X2Condition_PsiPP_WeaponTech';
-	WeaponTechCondition_BM.WeaponTech = 'beam';
-
-	ImmobiliseEffect_CV = new class'X2Effect_PersistentStatChange';
-	ImmobiliseEffect_CV.EffectName = default.PsiPP_Immobilise_EffectName;
-	ImmobiliseEffect_CV.DuplicateResponse = eDupe_Ignore;
-	ImmobiliseEffect_CV.BuildPersistentEffect(1, true, false, true);
-	ImmobiliseEffect_CV.bRemoveWhenTargetDies = true;
-	ImmobiliseEffect_CV.SetDisplayInfo(ePerkBuff_Penalty, Template.LocFriendlyName, Template.GetMyLongDescription(), Template.IconImage);
-	ImmobiliseEffect_CV.AddPersistentStatChange(eStat_Mobility, -default.PsiPP_Immobilise_MobilityNerf_Conv);
-	ImmobiliseEffect_CV.TargetConditions.AddItem(WeaponTechCondition_CV);
-	Template.AddTargetEffect(ImmobiliseEffect_CV);
-
-	ImmobiliseEffect_MG = new class'X2Effect_PersistentStatChange';
-	ImmobiliseEffect_MG.EffectName = default.PsiPP_Immobilise_EffectName;
-	ImmobiliseEffect_MG.DuplicateResponse = eDupe_Ignore;
-	ImmobiliseEffect_MG.BuildPersistentEffect(1, true, false, true);
-	ImmobiliseEffect_MG.bRemoveWhenTargetDies = true;
-	ImmobiliseEffect_MG.SetDisplayInfo(ePerkBuff_Penalty, Template.LocFriendlyName, Template.GetMyLongDescription(), Template.IconImage);
-	ImmobiliseEffect_MG.AddPersistentStatChange(eStat_Mobility, -default.PsiPP_Immobilise_MobilityNerf_Mag);
-	ImmobiliseEffect_MG.TargetConditions.AddItem(WeaponTechCondition_MG);
-	Template.AddTargetEffect(ImmobiliseEffect_MG);
-
-	ImmobiliseEffect_BM = new class'X2Effect_PersistentStatChange';
-	ImmobiliseEffect_BM.EffectName = default.PsiPP_Immobilise_EffectName;
-	ImmobiliseEffect_BM.DuplicateResponse = eDupe_Ignore;
-	ImmobiliseEffect_BM.BuildPersistentEffect(1, true, false, true);
-	ImmobiliseEffect_BM.bRemoveWhenTargetDies = true;
-	ImmobiliseEffect_BM.SetDisplayInfo(ePerkBuff_Penalty, Template.LocFriendlyName, Template.GetMyLongDescription(), Template.IconImage);
-	ImmobiliseEffect_BM.AddPersistentStatChange(eStat_Mobility, -default.PsiPP_Immobilise_MobilityNerf_Beam);
-	ImmobiliseEffect_BM.TargetConditions.AddItem(WeaponTechCondition_BM);
-	Template.AddTargetEffect(ImmobiliseEffect_BM);
+	ImmobiliseEffect = new class'X2Effect_PsiPP_Immobilise';
+	ImmobiliseEffect.EffectName = default.PsiPP_Immobilise_EffectName;
+	ImmobiliseEffect.DuplicateResponse = eDupe_Ignore;
+	ImmobiliseEffect.BuildPersistentEffect(1, true, false, true);
+	ImmobiliseEffect.bRemoveWhenTargetDies = true;
+	ImmobiliseEffect.SetDisplayInfo(ePerkBuff_Penalty, Template.LocFriendlyName, Template.GetMyLongDescription(), Template.IconImage);
+	ImmobiliseEffect.ConventionalAmount = -default.PsiPP_Immobilise_MobilityNerf_Conv;
+	ImmobiliseEffect.MagneticAmount = -default.PsiPP_Immobilise_MobilityNerf_Mag;
+	ImmobiliseEffect.BeamAmount = -default.PsiPP_Immobilise_MobilityNerf_Beam;
+	Template.AddTargetEffect(ImmobiliseEffect);
 
 	AddPsiAmpTieredDamageEffects(
 		Template,
@@ -1308,6 +1275,8 @@ static function X2DataTemplate TR_PsiPP_Immobilise()
 	// Add network
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
 	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.BuildPersistentEffect(1, true, false, true);
+	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
 	NetworkEffect.bApplyOnHit = true;
 	NetworkEffect.bApplyOnMiss = true;
@@ -1370,7 +1339,7 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog()
 	Template.AddShooterEffectExclusions();
 
 	TargetProperty = new class'X2Condition_UnitProperty';
-	TargetProperty.ExcludeRobotic = true;
+	TargetProperty.ExcludeRobotic = default.PsiPP_SmotheringFog_ExcludeRobotic;
 	TargetProperty.FailOnNonUnits = true;
 	TargetProperty.ExcludeCivilian = true;
 	TargetProperty.TreatMindControlledSquadmateAsHostile = true;
@@ -1407,6 +1376,8 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog()
 	// Add Network effect
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
 	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.BuildPersistentEffect(1, true, false, true);
+	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
 	NetworkEffect.bApplyOnHit = true;
 	NetworkEffect.bApplyOnMiss = true;
@@ -1501,6 +1472,8 @@ static function X2AbilityTemplate TR_PsiPP_Restoration()
 	// Add Network effect
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
 	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.BuildPersistentEffect(1, true, false, true);
+	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
 	NetworkEffect.bApplyOnHit = true;
 	NetworkEffect.bApplyOnMiss = true;
@@ -1656,7 +1629,6 @@ static function X2AbilityTemplate TR_PsiPP_Disconnect()
 
 	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_psibomb";
 	Template.AbilitySourceName = 'eAbilitySource_Psionic';
-	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_MAJOR_PRIORITY;
 	Template.Hostility = eHostility_Offensive;
 	Template.bLimitTargetIcons = true;
 
@@ -2214,7 +2186,7 @@ static function X2AbilityTemplate TR_PsiPP_DrawPower()
 	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";
 	Template.ActivationSpeech = 'Mindblast';
 	Template.bShowActivation = true;
-	Template.CustomFireAnim = 'HL_Psi_SyphonWill';
+	Template.CustomFireAnim = 'HL_Psi_ProjectileMedium';
 	Template.bCrossClassEligible = false;
 	Template.bFrameEvenWhenUnitIsHidden = true;
 
@@ -2280,7 +2252,7 @@ static function X2AbilityTemplate TR_PsiPP_ComeBackToMe()
 	Template.AbilityTriggers.AddItem(StunAfterEnd);
 
 	EffectCondition = new class'X2Condition_UnitEffectsWithAbilitySource';
-	EffectCondition.AddExcludeEffect(class'X2Effect_PsiPP_NeuralNetwork_Buff'.default.EffectName, 'AA_DuplicateEffectIgnored');
+	EffectCondition.AddExcludeEffect(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName, 'AA_DuplicateEffectIgnored');
 	Template.AbilityTargetConditions.AddItem(EffectCondition);
 
 	SolaceCondition = new class'X2Condition_PsiPP_ComeBackToMe';
@@ -2764,6 +2736,8 @@ static function X2AbilityTemplate TR_PsiPP_TurnUndead_Corpse()
 
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
 	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.BuildPersistentEffect(1, true, false, true);
+	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
 	NetworkEffect.bApplyOnHit = true;
 	NetworkEffect.bApplyOnMiss = true;
@@ -2892,7 +2866,7 @@ static function X2AbilityTemplate TR_PsiPP_MindControl()
 	UnitPropertyCondition = new class'X2Condition_UnitProperty';
 	UnitPropertyCondition.ExcludeDead = true;
 	UnitPropertyCondition.ExcludeFriendlyToSource = true;
-	UnitPropertyCondition.ExcludeRobotic = false;
+	UnitPropertyCondition.ExcludeRobotic = default.PsiPP_MindControl_ExcludeRobotic;
 	UnitPropertyCondition.FailOnNonUnits = true;
 	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
@@ -2959,6 +2933,8 @@ static function X2AbilityTemplate TR_PsiPP_MindControl()
 
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
 	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.BuildPersistentEffect(1, true, false, true);
+	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
 	NetworkEffect.bApplyOnHit = true;
 	NetworkEffect.bApplyOnMiss = true;
@@ -3025,14 +3001,65 @@ function name TR_PsiPP_MindControl_MindControlChance(const out EffectAppliedData
 
 static function X2AbilityTemplate TR_PsiPP_Stasis()
 {
-	local X2AbilityTemplate Template;
+	local X2AbilityTemplate 				Template;
+	local X2AbilityCost_ActionPoints        ActionPointCost;
+	local X2Effect_Stasis                   StasisEffect;
+	local X2AbilityCooldown                 Cooldown;
+	local X2Effect_RemoveEffects            RemoveEffects;
 
-	Template = PurePassive('PsiPP_Stasis', "img:///UILibrary_PerkIcons.UIPerk_stasis");
-	Template.AdditionalAbilities.AddItem('Stasis');
+	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Stasis');
+
+	Template.Hostility = eHostility_Offensive;
+	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_stasis";
+	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
+	Template.AbilitySourceName = 'eAbilitySource_Psionic';
+
+	ActionPointCost = new class'X2AbilityCost_ActionPoints';
+	ActionPointCost.iNumPoints = default.PsiPP_Stasis_AP_Cost;
+	Template.AbilityCosts.AddItem(ActionPointCost);
+
+	Cooldown = new class'X2AbilityCooldown';
+	Cooldown.iNumTurns = default.PsiPP_Stasis_Cooldown;
+	Template.AbilityCooldown = Cooldown;
+
+	Template.AbilityToHitCalc = default.DeadEye;
+
+	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
+	Template.AddShooterEffectExclusions();
+
+	Template.AbilityTargetConditions.AddItem(new class'X2Condition_StasisTarget');
+	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
+
+	RemoveEffects = new class'X2Effect_RemoveEffects';
+	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Ability_Viper'.default.BindSustainedEffectName);
+	Template.AddTargetEffect(RemoveEffects);
+
+	StasisEffect = new class'X2Effect_Stasis';
+	StasisEffect.BuildPersistentEffect(1, false, false, false, eGameRule_PlayerTurnBegin);
+	StasisEffect.bUseSourcePlayerState = true;
+	StasisEffect.bRemoveWhenTargetDies = true;          //  probably shouldn't be possible for them to die while in stasis, but just in case
+	StasisEffect.SetDisplayInfo(ePerkBuff_Penalty, Template.LocFriendlyName, Template.GetMyHelpText(), Template.IconImage);
+	Template.AddTargetEffect(StasisEffect);
+
+	Template.AbilityTargetStyle = default.SingleTargetWithSelf;
+	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
+		
+	Template.bShowActivation = true;
+	Template.CustomFireAnim = 'HL_Psi_SelfCast';
+	Template.ActivationSpeech = 'NullShield';
+
+	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
+	Template.BuildVisualizationFn = class'X2Ability_PsiOperativeAbilitySet'.static.Stasis_BuildVisualization;
+	Template.CinescriptCameraType = "Psionic_FireAtUnit";
+
+//BEGIN AUTOGENERATED CODE: Template Overrides 'Stasis'
+	Template.bFrameEvenWhenUnitIsHidden = true;
+	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";
+//END AUTOGENERATED CODE: Template Overrides 'Stasis'
 
 	return Template;
 }
-
+	
 //? ----------------------------------------------------
 //? ---------------- MAJOR ABILITIES -------------------
 //? ----------------------------------------------------
@@ -3048,16 +3075,6 @@ static function X2AbilityTemplate TR_PsiPP_Stasis()
 // NOTE : NONE (PASSIVE)
 static function X2AbilityTemplate TR_PsiPP_SoulScorch()
 {
-	local X2AbilityTemplate				Template;
-
-	Template = PurePassive('PsiPP_SoulScorch', "img:///UILibrary_MZChimeraIcons.Ability_CrowdControl");
-	Template.AdditionalAbilities.AddItem('PsiPP_Soulburn_SoulScorch');
-
-	return Template;
-}
-
-static function X2AbilityTemplate TR_PsiPP_Soulburn_SoulScorch()
-{
 	local X2AbilityTemplate                  Template;
 	local X2AbilityCost_ActionPoints         ActionPointCost;
 	local X2AbilityCooldown                  Cooldown;
@@ -3071,7 +3088,7 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn_SoulScorch()
 	local WeaponDamageValue                  SoulScorchDamageBM;
 	local X2Condition_UnitType				 UnitTypeCondition;
 
-	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Soulburn_SoulScorch');
+	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_SoulScorch');
 
 	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_sectoid_mindspin";
 	Template.AbilitySourceName = 'eAbilitySource_Psionic';
@@ -3121,7 +3138,7 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn_SoulScorch()
 	UnitPropertyCondition = new class'X2Condition_UnitProperty';
 	UnitPropertyCondition.ExcludeDead = true;
 	UnitPropertyCondition.ExcludeFriendlyToSource = true;
-	UnitPropertyCondition.ExcludeRobotic = false;
+	UnitPropertyCondition.ExcludeRobotic = default.PsiPP_SoulBurn_ExcludeRobotic;
 	UnitPropertyCondition.FailOnNonUnits = true;
 	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 	Template.AbilityMultiTargetConditions.AddItem(UnitPropertyCondition);
@@ -3293,7 +3310,7 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall_MassHysteria()
 	UnitPropertyCondition = new class'X2Condition_UnitProperty';
 	UnitPropertyCondition.ExcludeDead = true;
 	UnitPropertyCondition.ExcludeFriendlyToSource = true;
-	UnitPropertyCondition.ExcludeRobotic = false;
+	UnitPropertyCondition.ExcludeRobotic = default.PsiPP_VoidCall_ExcludeRobotic;
 	UnitPropertyCondition.FailOnNonUnits = true;
 	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 	Template.AbilityMultiTargetConditions.AddItem(UnitPropertyCondition);
@@ -3416,6 +3433,9 @@ static function X2AbilityTemplate TR_PsiPP_PowerOfMany()
 
 	ActionPointCost = new class'X2AbilityCost_ActionPoints';
 	ActionPointCost.iNumPoints = default.PsiPP_PowerOfMany_AP_Cost;
+	if (default.PsiPP_PowerOfMany_AP_Cost <= 0) {
+		ActionPointCost.bFreeCost = true;
+	}
 	ActionPointCost.bConsumeAllPoints = default.PsiPP_PowerOfMany_ConsumeAllPoints;
 	Template.AbilityCosts.AddItem(ActionPointCost);
 
@@ -3437,7 +3457,7 @@ static function X2AbilityTemplate TR_PsiPP_PowerOfMany()
 	TargetProperty = new class'X2Condition_UnitProperty';
 	TargetProperty.ExcludeDead = true;
 	TargetProperty.ExcludeFriendlyToSource = true;
-	TargetProperty.ExcludeRobotic = true;
+	TargetProperty.ExcludeRobotic = default.PsiPP_PowerOfMany_ExcludeRobotic;
 	TargetProperty.FailOnNonUnits = true;
 	Template.AbilityTargetConditions.AddItem(TargetProperty);
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
@@ -3501,6 +3521,9 @@ static function X2AbilityTemplate TR_PsiPP_EmbraceVoid()
 
 	ActionPointCost = new class'X2AbilityCost_ActionPoints';
 	ActionPointCost.iNumPoints = default.PsiPP_EmbraceVoid_AP_Cost;
+	if (default.PsiPP_EmbraceVoid_AP_Cost <= 0) {
+		ActionPointCost.bFreeCost = true;
+	}
 	ActionPointCost.bConsumeAllPoints = default.PsiPP_EmbraceVoid_ConsumeAllPoints;
 	Template.AbilityCosts.AddItem(ActionPointCost);
 

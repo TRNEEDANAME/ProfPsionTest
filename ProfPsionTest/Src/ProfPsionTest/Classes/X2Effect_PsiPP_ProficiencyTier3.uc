@@ -1,6 +1,4 @@
-class X2Effect_PsiPP_ProficiencyTier3 extends X2Effect_Persistent config(PsiPPSkills);
-
-var config int PsiPP_ProfTier3_CooldownReduction;
+class X2Effect_PsiPP_ProficiencyTier3 extends X2Effect_Persistent;
 
 simulated function bool OnEffectTicked(const out EffectAppliedData ApplyEffectParameters, XComGameState_Effect kNewEffectState, XComGameState NewGameState, bool FirstApplication, XComGameState_Player Player)
 {
@@ -52,7 +50,7 @@ static function ApplyCooldownReduction(int SourceUnitObjectID, XComGameState New
 		return;
 	}
 
-	CooldownReduction = (NetworkedIndex / 3) * Max(1, class'X2Effect_PsiPP_ProficiencyTier3'.default.PsiPP_ProfTier3_CooldownReduction);
+	CooldownReduction = (NetworkedIndex / 3) * Max(1, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_CooldownReduction);
 
 	if (CooldownReduction <= 0)
 	{

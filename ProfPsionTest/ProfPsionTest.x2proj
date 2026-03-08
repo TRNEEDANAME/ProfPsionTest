@@ -113,5 +113,8 @@
     <Content Include="Src\ProfPsionTest\Classes\X2AbilityMultiTarget_PowerOfMany.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_HuntersMarkCrit.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_ShieldedMind_Buff.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_Pillar.uc" />
+    <Content Include="Content\TR_PsiPP.upk" />
+    <Content Include="Content\TR_PsiPP_PerkContent.upk" />
   </ItemGroup>
 </Project>

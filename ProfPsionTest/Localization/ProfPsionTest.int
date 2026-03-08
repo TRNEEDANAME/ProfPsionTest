@@ -3,12 +3,9 @@
 bConsumeAllPoints_True = "is not turn ending."
 bConsumeAllPoints_False = "ends the turn."
 
-bUnitHasAbility_ProfT3_True = "The cooldown of all abilities is reduced by <font color='#932EAA'><Ability:PsiPP_ProfTier3_CooldownReduction_ABH/></font> for every 3 Networked units and the Networked units now give +<font color='#932EAA'><Ability:PsiPP_ProfTier3_PsiOffenseBuff_ABH/></font> Psi Offense."
+bUnitHasAbility_ProfT3_True = "The cooldown of all abilities is reduced by <font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier3_CooldownReduction_ABH/></font> for every 3 Networked units and the Networked units now give +<font color='#932EAA'><Ability:PsiPP_ProfTier3_PsiOffenseBuff_ABH/></font> Psi Offense."
 
-bUnitHasAbility_ProfT3_False = "Networked units give +<font color='#932EAA'><Ability:PsiPP_ProfTier1_PsiOffenseBuff_ABH/></font> Psi Offense."
-
-bUnitHasAbility_HiveMind_True = "For each Networked unit, your Mind Merged ally gains +{AIM} Aim and +{CRIT} Crit. For every 2 Networked units, they also gain {DMG} bonus damage."
-bUnitHasAbility_HiveMind_False = ""
+bUnitHasAbility_ProfT3_False = "Networked units give +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi Offense."
 
 bUnitHasAbility_ProfT2_True = "You have a damage boost of {BONUS} for every 2 Networked units."
 bUnitHasAbility_ProfT2_False = ""
@@ -24,7 +21,19 @@ bPreventTargetToTeleport_False = "."
 [X2Ability_PsiPPAbilitySet]
 PsiPP_MindMerge_Name = "Mind Merged"
 PsiPP_MindMerge_Desc = "Unit is mind merged and gain boosted stats"
+PsiPP_NeuralNetwork_Name = "Networked"
 PsiPP_NeuralNetwork_Description = "This unit becomes part of the neural network"
+
+PsiPP_ProficiencyTier2Name = "The Gift - Level I"
+PsiPP_ProficiencyTier1Description = "<font color='#CA7200'>LEVEL I</font> grants +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi Offense for every unit in the network.<br>All damaging Psi abilities ignore Armour and Shields, and all Psi Abilities cannot target mechnical units or the Lost."
+
+PsiPP_ProficiencyTier2Name = "The Gift - Level II"
+PsiPP_ProficiencyTier2Description = "<font color='#CA7200'>LEVEL II</font> grants +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi Offense for every unit in the network, in addition, dead units in the network provide +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier2_PsiBuff/></font Psi Offense.<br/>For every <font color='#06c90d'>2</font> units in the network, psionic abilities's damage is increased by <font color='#06c90d'><Ability:PsiPP_NeuralNetwork_DamageBuff_ABH/></font>."
+
+PsiPP_ProficiencyTier3Name = "The Gift - Level III"
+PsiPP_ProficiencyTier3Description = "<font color='#CA7200'>LEVEL III</font> grants +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier3_PsiBuff_ABH/></font> Psi Offense for every unit in the network, in addition, dead units in the network provide +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier2_PsiBuff/></font Psi Offense.<br/>For every <font color='#06c90d'>2</font> units in the network, psionic abilities's damage is increased by <font color='#06c90d'><Ability:PsiPP_NeuralNetwork_DamageBuff_ABH/></font><br/>The cooldown of all psionic abilities is reduced by <font color='#06c90d'><Ability:PsiPP_NeuralNetworkTier3_CooldownReduction_ABH/></font> turns for every <font color='#06c90d'>3</font> units in the network."
+
+
 
 [X2Effect_PsiPP_NeuralNetwork]
 NeuralNetworkEffectAcquiredString = "<XGParam:StrValue0/!UnitName/> is now part of the neural network."

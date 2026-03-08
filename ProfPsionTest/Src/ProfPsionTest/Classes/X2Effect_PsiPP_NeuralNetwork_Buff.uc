@@ -1,8 +1,7 @@
 class X2Effect_PsiPP_NeuralNetwork_Buff extends X2Effect_Persistent config(PsiPPTemplateSkills);
 
 var() int NetworkedIndex;
-var() int PsiPP_ProfTier1_PsiOffenseBuff;
-var() int PsiPP_ProfTier3_PsiOffenseBuff;
+var() int PsiPP_NeuralNetworkTier1_PsiBuff;
 var name ConnectedPsiBonusUnitValueName;
 
 static function int GetNetworkedUnitCountForRef(StateObjectReference CasterRef)
@@ -27,10 +26,10 @@ static function int GetPerUnitPsiBonusForUnit(XComGameState_Unit SourceUnit)
 {
 	if (SourceUnit != none && SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier3'))
 	{
-		return class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_T3;
+		return class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_PsiBuff;
 	}
 
-	return class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff;
+	return class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier1_PsiBuff;
 }
 
 static function int GetConnectedPsiBonusForUnit(XComGameState_Unit SourceUnit)
@@ -84,16 +83,7 @@ simulated private function RecalculateCasterConnectedPsiBonus(const out EffectAp
 
 	SourceUnit.SetUnitFloatValue(default.ConnectedPsiBonusUnitValueName, DesiredConnectedBonus, eCleanup_BeginTactical);
 
-	if (SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier3'))
-	{
-		PsiPP_ProfTier3_PsiOffenseBuff = DesiredConnectedBonus;
-		PsiPP_ProfTier1_PsiOffenseBuff = 0;
-	}
-	else
-	{
-		PsiPP_ProfTier1_PsiOffenseBuff = DesiredConnectedBonus;
-		PsiPP_ProfTier3_PsiOffenseBuff = 0;
-	}
+		PsiPP_NeuralNetworkTier1_PsiBuff = DesiredConnectedBonus;
 }
 
 function RegisterForEvents(XComGameState_Effect EffectGameState)
