@@ -627,7 +627,6 @@ static function X2AbilityTemplate TR_PsiPP_Recall()
 	local X2Condition_UnitProperty          UnitPropertyCondition;
 	local X2Condition_UnblockedNeighborTile UnblockedNeighborTileCondition;
 	local X2Effect_PsiPP_Recall		        GetOverHereEffect;
-	local X2Effect_ApplyWeaponDamage		EnvironmentDamageForProjectile;
 	local X2Effect_RemoveEffects			RemoveEffects;
 	local X2AbilityCost_ActionPoints        ActionPointCost;
 	local X2AbilityCooldown                 Cooldown;
@@ -682,14 +681,9 @@ static function X2AbilityTemplate TR_PsiPP_Recall()
 
 	//	Effects
 	GetOverHereEffect = new class'X2Effect_PsiPP_Recall';
- 	GetOverHereEffect.OverrideStartAnimName = 'NO_KeeperGetPulled';
- 	GetOverHereEffect.OverrideStopAnimName = 'NO_GrappleStop';
+ 	//GetOverHereEffect.OverrideStartAnimName = 'NO_KeeperGetPulled';
+ 	//GetOverHereEffect.OverrideStopAnimName = 'NO_GrappleStop';
 	Template.AddTargetEffect(GetOverHereEffect);
-
-	EnvironmentDamageForProjectile = new class'X2Effect_ApplyWeaponDamage';
-	EnvironmentDamageForProjectile.bIgnoreBaseDamage = true;
-	EnvironmentDamageForProjectile.EnvironmentalDamageAmount = 30;
-	Template.AddTargetEffect(EnvironmentDamageForProjectile);
 
 	RemoveEffects = new class'X2Effect_RemoveEffects';
 	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_Suppression'.default.EffectName);
@@ -730,7 +724,7 @@ simulated function PsiPP_Recall_BuildVisualization(XComGameState VisualizeGameSt
 	if (ExitCoverAction != none && GetOverHereAction != none && TargetGetPulledAction != none && Context != none)
 	{
 		GetOverHereAction.StartAnimName = 'HL_Psi_MindControl';
-		GetOverHereAction.StopAnimName = 'NO_GrappleStop';
+		GetOverHereAction.StopAnimName = 'HL_ExchangeStart';
 
 		// Replace the Exit Cover Action with a custom one that doesn't make the target duck.
 		NewExitCoverAction = X2Action_PsiPP_Recall(class'X2Action'.static.CreateVisualizationActionClass(class'X2Action_PsiPP_Recall', Context));

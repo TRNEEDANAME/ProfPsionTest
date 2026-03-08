@@ -2998,7 +2998,6 @@ function name TR_PsiPP_MindControl_MindControlChance(const out EffectAppliedData
 	return 'AA_EffectChanceFailed';
 }
 
-
 static function X2AbilityTemplate TR_PsiPP_Stasis()
 {
 	local X2AbilityTemplate 				Template;
