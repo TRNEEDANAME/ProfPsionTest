@@ -12,7 +12,6 @@ event OnInit(UIScreen Screen)
 	}
 }
 
-
 static function AddSoldierUnlockTemplate(name FacilityName, name UnlockGTSName)
 {
 	local X2FacilityTemplate FacilityTemplate;

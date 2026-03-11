@@ -116,5 +116,6 @@
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_Pillar.uc" />
     <Content Include="Content\TR_PsiPP.upk" />
     <Content Include="Content\TR_PsiPP_PerkContent.upk" />
+    <Content Include="Content\TR_PsiPP_Content_Soulburn.upk" />
   </ItemGroup>
 </Project>

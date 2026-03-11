@@ -288,7 +288,7 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
     `CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_ProfAbility'); //Start of your template, rename as above
 
 	Template.AbilitySourceName = 'eAbilitySource_Perk';
-	Template.IconImage = "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork"; //Image of your ability
+	Template.IconImage = "img:///UILibrary_MZChimeraIcons.Ability_FieldTeam"; //Image of your ability
 	Template.eAbilityIconBehaviorHUD = EAbilityIconBehavior_NeverShow; //When to show the icon on the HUD, change as needed
 	Template.Hostility = eHostility_Neutral;
 	Template.AbilityTargetStyle = default.SelfTarget;
@@ -317,10 +317,9 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	RankCondition3.iMaxRank = -1;	// No max rank for level 3 bonuses
 	RankCondition3.GiveProject = 'TR_PsiProficiencyClassUnlock2'; //Change to ___Unlocks2
 
-
 	AbilityEffect1 = new class'X2Effect_WOTC_APA_AddAbilitiesToTarget';
 	AbilityEffect1.AddAbilities.AddItem('PsiPP_Soulburn');
-	AbilityEffect1.AddAbilities.AddItem('PsiPP_NeuralNetwork');
+	//AbilityEffect1.AddAbilities.AddItem('PsiPP_NeuralNetwork');
 	AbilityEffect1.AddAbilities.AddItem('PsiPP_ShieldedMind');
 	AbilityEffect1.ApplyToWeaponSlot = eInvSlot_SecondaryWeapon; //This is an example of how above works.
 	AbilityEffect1.TargetConditions.AddItem(RankCondition1); //Tier 1 ability

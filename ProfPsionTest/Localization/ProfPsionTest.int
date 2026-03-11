@@ -24,7 +24,7 @@ PsiPP_MindMerge_Desc = "Unit is mind merged and gain boosted stats"
 PsiPP_NeuralNetwork_Name = "Networked"
 PsiPP_NeuralNetwork_Description = "This unit becomes part of the neural network"
 
-PsiPP_ProficiencyTier2Name = "The Gift - Level I"
+PsiPP_ProficiencyTier1Name = "The Gift - Level I"
 PsiPP_ProficiencyTier1Description = "<font color='#CA7200'>LEVEL I</font> grants +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi Offense for every unit in the network.<br>All damaging Psi abilities ignore Armour and Shields, and all Psi Abilities cannot target mechnical units or the Lost."
 
 PsiPP_ProficiencyTier2Name = "The Gift - Level II"
