@@ -280,7 +280,7 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 
 	local X2AbilityTemplate										Template;
 	local X2Condition_WOTC_APA_TargetRankRequirement			RankCondition1, RankCondition2, RankCondition2AndUp, RankCondition3;
-	local X2Effect_WOTC_APA_AddAbilitiesToTarget				AbilityEffect1, AbilityEffect2, AbilityEffect4;
+	local X2Effect_WOTC_APA_AddAbilitiesToTarget				AbilityEffect1, AbilityEffect2;
 	local X2Effect_PsiPP_ProficiencyTier2                       DamageModifier;
 	local X2Effect_PsiPP_ProficiencyTier3                       AbilityCooldownDecrease;
 	local X2Effect_PsiPP_NeuralNetwork_Buff						NeuralNetworkEffect;

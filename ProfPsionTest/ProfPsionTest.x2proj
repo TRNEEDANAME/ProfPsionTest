@@ -117,5 +117,10 @@
     <Content Include="Content\TR_PsiPP.upk" />
     <Content Include="Content\TR_PsiPP_PerkContent.upk" />
     <Content Include="Content\TR_PsiPP_Content_Soulburn.upk" />
+    <Content Include="Content\TR_PsiPP_Content_Fuse.upk" />
+    <Content Include="Content\TR_PsiPP_Content_Immobilise.upk" />
+    <Content Include="Content\TR_PsiPP_Content_PowerOfMany.upk" />
+    <Content Include="Content\TR_PsiPP_Content_Stasis.upk" />
+    <Content Include="Content\TR_PsiPP_Content_VoidCall.upk" />
   </ItemGroup>
 </Project>
