@@ -1,4 +1,4 @@
-class X2EventListener_PsiPP_StunAfterTurnEnd extends X2AbilityTrigger_EventListener;
+class X2EventListener_PsiPP_Events extends X2AbilityTrigger_EventListener;
 
 static function array<X2DataTemplate> CreateTemplates()
 {
@@ -89,6 +89,38 @@ static protected function EventListenerReturn PsiPP_PowerOfManyEL(Object EventDa
 	ApplyPendingStunMarkerToCurrentPlayer(EventData, EventSource, 'PsiPP_PowerOfMany_StunPendingEndTurn', 2);
 	return ELR_NoInterrupt;
 }
+
+function EventListenerReturn PsiPP_PowerOfManyListener(Object EventData, Object EventSource, XComGameState GameState, Name EventID, Object CallbackData)
+{
+	local XComGameStateHistory History;
+	local XComGameStateContext_Ability AbilityContext;
+	local XComGameState_Unit SourceUnit, TargetUnit;
+	local bool bAbilityContinues;
+	local XComGameState_Ability SourceAbility;
+
+	AbilityContext = XComGameStateContext_Ability(GameState.GetContext());
+	if (AbilityContext != none && AbilityContext.InterruptionStatus != eInterruptionStatus_Interrupt)
+	{
+		SourceUnit = XComGameState_Unit(GameState.GetGameStateForObjectID(AbilityContext.InputContext.SourceObject.ObjectID));
+		TargetUnit = XComGameState_Unit(GameState.GetGameStateForObjectID(AbilityContext.InputContext.PrimaryTarget.ObjectID));
+
+		if (TargetUnit.IsAlive())
+		{
+			SourceAbility = XComGameState_Ability(`XCOMHISTORY.GetGameStateForObjectID(AbilityContext.InputContext.AbilityRef.ObjectID));
+			if (SourceAbility != none)
+			{
+				bAbilityContinues = class'XComGameState_Ability'.static.AbilityTriggerAgainstSingleTarget_Static(SourceAbility.ObjectID, SourceAbility.OwnerStateObject, AbilityContext.InputContext.PrimaryTarget, false);
+			}
+		}
+
+		if (!bAbilityContinues)
+		{
+			SourceUnit.BreakConcealment();
+		}
+	}
+	return ELR_NoInterrupt;
+}
+
 
 static private function ApplyPendingStunMarkerToCurrentPlayer(Object EventData, Object EventSource, name PendingMarkerName, float StunValue)
 {

@@ -46,6 +46,7 @@ simulated private function RecalculateCasterConnectedPsiBonus(const out EffectAp
 	local int PerUnitBonus;
 	local int DesiredConnectedBonus;
 	local int DeltaBonus;
+	local array<StateObjectReference> NetworkedEnemyRefs;
 
 	History = `XCOMHISTORY;
 	SourceUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
@@ -67,7 +68,9 @@ simulated private function RecalculateCasterConnectedPsiBonus(const out EffectAp
 		return;
 	}
 
-	NumNetworkedUnits = GetNetworkedUnitCountForRef(ApplyEffectParameters.SourceStateObjectRef);
+	NumNetworkedUnits = 0;
+	class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(ApplyEffectParameters.SourceStateObjectRef, NetworkedEnemyRefs, -1, NewGameState);
+	NumNetworkedUnits = NetworkedEnemyRefs.Length;
 	NetworkedIndex = NumNetworkedUnits;
 	PerUnitBonus = GetPerUnitPsiBonusForUnit(SourceUnit);
 

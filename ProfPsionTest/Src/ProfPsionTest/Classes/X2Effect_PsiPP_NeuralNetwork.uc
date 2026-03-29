@@ -122,7 +122,7 @@ simulated function AddX2ActionsForVisualization_Removed(XComGameState VisualizeG
 	class'X2StatusEffects'.static.UpdateUnitFlag(BuildTrack, VisualizeGameState.GetContext());
 }
 
-static function GatherEnemiesInNeuralNetwork(StateObjectReference CasterUnitRef, out array<StateObjectReference> NetworkedEnemyRefs, optional int HistoryIndex = -1)
+static function GatherEnemiesInNeuralNetwork(StateObjectReference CasterUnitRef, out array<StateObjectReference> NetworkedEnemyRefs, optional int HistoryIndex = -1, optional XComGameState PendingGameState = none)
 {
 	local XComGameStateHistory History;
 	local StateObjectReference EffectRef, TargetObjectRef;
@@ -132,7 +132,15 @@ static function GatherEnemiesInNeuralNetwork(StateObjectReference CasterUnitRef,
 	History = `XCOMHISTORY;
 	NetworkedEnemyRefs.Length = 0;
 
-	CasterUnitState = XComGameState_Unit(History.GetGameStateForObjectID(CasterUnitRef.ObjectID, eReturnType_Reference, HistoryIndex));
+	if (PendingGameState != none)
+	{
+		CasterUnitState = XComGameState_Unit(PendingGameState.GetGameStateForObjectID(CasterUnitRef.ObjectID));
+	}
+
+	if (CasterUnitState == none)
+	{
+		CasterUnitState = XComGameState_Unit(History.GetGameStateForObjectID(CasterUnitRef.ObjectID, eReturnType_Reference, HistoryIndex));
+	}
 	if (CasterUnitState == None)
 	{
 		return;
@@ -141,12 +149,28 @@ static function GatherEnemiesInNeuralNetwork(StateObjectReference CasterUnitRef,
 	// Find all applied Neural Networks by this caster
 	foreach CasterUnitState.AppliedEffects(EffectRef)
 	{
-		EffectState = XComGameState_Effect(History.GetGameStateForObjectID(EffectRef.ObjectID, eReturnType_Reference, HistoryIndex));
+		if (PendingGameState != none)
+		{
+			EffectState = XComGameState_Effect(PendingGameState.GetGameStateForObjectID(EffectRef.ObjectID));
+		}
+
+		if (EffectState == none)
+		{
+			EffectState = XComGameState_Effect(History.GetGameStateForObjectID(EffectRef.ObjectID, eReturnType_Reference, HistoryIndex));
+		}
 		if (EffectState != None && EffectState.GetX2Effect().EffectName == default.EffectName)
 		{
 			TargetObjectRef = EffectState.ApplyEffectParameters.TargetStateObjectRef;
 
-			TargetUnitState = XComGameState_Unit(History.GetGameStateForObjectID(TargetObjectRef.ObjectID, eReturnType_Reference, HistoryIndex));
+			if (PendingGameState != none)
+			{
+				TargetUnitState = XComGameState_Unit(PendingGameState.GetGameStateForObjectID(TargetObjectRef.ObjectID));
+			}
+
+			if (TargetUnitState == none)
+			{
+				TargetUnitState = XComGameState_Unit(History.GetGameStateForObjectID(TargetObjectRef.ObjectID, eReturnType_Reference, HistoryIndex));
+			}
 			if (TargetUnitState != None && !TargetUnitState.IsDead())
 			{
 				if (NetworkedEnemyRefs.Find('ObjectID', TargetObjectRef.ObjectID) == INDEX_NONE)

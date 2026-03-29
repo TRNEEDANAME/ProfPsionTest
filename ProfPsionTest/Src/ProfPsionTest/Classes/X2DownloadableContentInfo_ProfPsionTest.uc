@@ -23,9 +23,6 @@ var localized string bUnitHasAbility_ProfT3_False;
 var localized string bUnitHasAbility_ProfT2_True;
 var localized string bUnitHasAbility_ProfT2_False;
 
-var localized string bUnitHasAbility_HiveMind_True;
-var localized string bUnitHasAbility_HiveMind_False;
-
 var localized string bPreventTargetToTeleport_True;
 var localized string bPreventTargetToTeleport_False;
 
@@ -73,7 +70,6 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 	local XComGameState_Unit SourceUnit;
 	local bool bUnitHasAbility_ProfT3;
 	local bool bUnitHasAbility_ProfT2;
-	local bool bUnitHasAbility_HiveMind;
 	local string ColoredBonus;
 
 	SourceUnit = ResolveAbilitySourceUnit(ParseObj, StrategyParseOb);
@@ -81,7 +77,6 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 	{
 		bUnitHasAbility_ProfT3 = SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier3');
 		bUnitHasAbility_ProfT2 = SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2');
-		bUnitHasAbility_HiveMind = SourceUnit.HasSoldierAbility('PsiPP_HiveMind');
 	}
 
 	TagText = name(InString);
