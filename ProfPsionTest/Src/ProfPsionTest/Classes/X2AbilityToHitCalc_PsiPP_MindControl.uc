@@ -27,14 +27,17 @@ protected function int GetHitChance(XComGameState_Ability kAbility, AvailableTar
 		return 0;
 	}
 
-	AttackVal_Psi = SourceUnit.GetCurrentStat(eStat_PsiOffense);
+	AttackVal_Psi = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetEffectivePsiOffenseForUnit(SourceUnit);
 	AttackVal_Will = SourceUnit.GetCurrentStat(eStat_Will);
 	FinalAttackVal = (AttackVal_Psi + AttackVal_Will) * 2;
+	`log("MindControl ToHit: Source=" $ SourceUnit.ObjectID $
+		" Psi=" $ AttackVal_Psi $
+		" Will=" $ AttackVal_Will, class'X2Ability_PsiPPAbilitySet'.default.bLog);
 
 	DefendVal_Will = TargetUnit.GetCurrentStat(eStat_Will) / 10;
 	FinalDefendVal = Max(1, DefendVal_Will);
 
-	DefendVal_Psi = TargetUnit.GetCurrentStat(eStat_PsiOffense) / 5;
+	DefendVal_Psi = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetEffectivePsiOffenseForUnit(TargetUnit) / 5;
 
 	TargetRoll = (FinalAttackVal / FinalDefendVal) - DefendVal_Psi;
 	TargetRoll = Clamp(TargetRoll, 0, 100);

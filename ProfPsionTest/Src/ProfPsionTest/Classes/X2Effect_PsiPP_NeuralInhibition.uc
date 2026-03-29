@@ -78,8 +78,8 @@ function name NeuralInhibition_ApplyChance(const out EffectAppliedData ApplyEffe
 		return 'AA_EffectChanceFailed';
 	}
 
-	SourcePsi = SourceUnit.GetCurrentStat(eStat_PsiOffense);
-	TargetPsi = TargetUnit.GetCurrentStat(eStat_PsiOffense);
+	SourcePsi = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetEffectivePsiOffenseForUnit(SourceUnit);
+	TargetPsi = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetEffectivePsiOffenseForUnit(TargetUnit);
 
 	TargetRoll = ((SourcePsi * 3) / 2) - TargetPsi;
 	TargetRoll = Clamp(TargetRoll, 0, 100);

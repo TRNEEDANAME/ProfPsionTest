@@ -38,6 +38,11 @@ PsiPP_ProficiencyTier3Description = "<font color='#CA7200'>LEVEL III</font> gran
 [X2Effect_PsiPP_NeuralNetwork]
 NeuralNetworkEffectAcquiredString = "<XGParam:StrValue0/!UnitName/> is now part of the neural network."
 
+[X2Effect_PsiPP_NeuralNetwork_Buff]
+NeuralNetworkBuffDynamicDescription = "Number of Networked units: <font color='#932EAA'>{COUNT}</font>. Each Networked unit grants <font color='#932EAA'>{PER_UNIT}</font> Psi Offense for a total bonus of <font color='#08861d'>{TOTAL}</font>."
+NeuralNetworkBuffTier2Description = "Tier II: dead Networked units provide +<font color='#932EAA'>{TIER2}</font> Psi Offense."
+NeuralNetworkBuffTier3Description = "Tier III: each Networked unit provides +<font color='#932EAA'>{TIER3}</font> Psi Offense."
+
 [X2Effect_PsiPP_HiveMind]
 FriendlyName = "Hive Mind"
 HiveMindAimBonusReason = "Hive Mind Aim"

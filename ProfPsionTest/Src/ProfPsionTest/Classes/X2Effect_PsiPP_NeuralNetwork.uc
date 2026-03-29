@@ -126,29 +126,54 @@ static function GatherEnemiesInNeuralNetwork(StateObjectReference CasterUnitRef,
 {
 	local XComGameStateHistory History;
 	local StateObjectReference EffectRef, TargetObjectRef;
-	local XComGameState_Unit CasterUnitState, TargetUnitState;
+	local XComGameState_Unit HistoryCasterUnitState, PendingCasterUnitState, TargetUnitState;
 	local XComGameState_Effect EffectState;
+	local array<StateObjectReference> AppliedEffectRefs;
+	local int i;
 
 	History = `XCOMHISTORY;
 	NetworkedEnemyRefs.Length = 0;
 
+	HistoryCasterUnitState = XComGameState_Unit(History.GetGameStateForObjectID(CasterUnitRef.ObjectID, eReturnType_Reference, HistoryIndex));
 	if (PendingGameState != none)
 	{
-		CasterUnitState = XComGameState_Unit(PendingGameState.GetGameStateForObjectID(CasterUnitRef.ObjectID));
+		PendingCasterUnitState = XComGameState_Unit(PendingGameState.GetGameStateForObjectID(CasterUnitRef.ObjectID));
 	}
 
-	if (CasterUnitState == none)
-	{
-		CasterUnitState = XComGameState_Unit(History.GetGameStateForObjectID(CasterUnitRef.ObjectID, eReturnType_Reference, HistoryIndex));
-	}
-	if (CasterUnitState == None)
+	if (HistoryCasterUnitState == none && PendingCasterUnitState == none)
 	{
 		return;
 	}
 
-	// Find all applied Neural Networks by this caster
-	foreach CasterUnitState.AppliedEffects(EffectRef)
+	if (HistoryCasterUnitState != none)
 	{
+		foreach HistoryCasterUnitState.AppliedEffects(EffectRef)
+		{
+			if (AppliedEffectRefs.Find('ObjectID', EffectRef.ObjectID) == INDEX_NONE)
+			{
+				AppliedEffectRefs.AddItem(EffectRef);
+			}
+		}
+	}
+
+	if (PendingCasterUnitState != none)
+	{
+		foreach PendingCasterUnitState.AppliedEffects(EffectRef)
+		{
+			if (AppliedEffectRefs.Find('ObjectID', EffectRef.ObjectID) == INDEX_NONE)
+			{
+				AppliedEffectRefs.AddItem(EffectRef);
+			}
+		}
+	}
+
+	// Find all applied Neural Networks by this caster
+	for (i = 0; i < AppliedEffectRefs.Length; ++i)
+	{
+		EffectRef = AppliedEffectRefs[i];
+		EffectState = none;
+		TargetUnitState = none;
+
 		if (PendingGameState != none)
 		{
 			EffectState = XComGameState_Effect(PendingGameState.GetGameStateForObjectID(EffectRef.ObjectID));

@@ -363,6 +363,7 @@ static function X2AbilityTemplate TR_PsiPP_NeuralNetwork()
 
 	Template = PurePassive('PsiPP_NeuralNetwork', "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork");
 	NeuralNetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork_Buff';
+	NeuralNetworkEffect.BuildPersistentEffect(1, true, false, false);
 	Template.AddShooterEffect(NeuralNetworkEffect);
 
 	return Template;
