@@ -3040,9 +3040,9 @@ static function X2AbilityTemplate TR_PsiPP_Stasis()
 	StasisEffect.SetDisplayInfo(ePerkBuff_Penalty, Template.LocFriendlyName, Template.GetMyHelpText(), Template.IconImage);
 	Template.AddTargetEffect(StasisEffect);
 
-	Template.AbilityTargetStyle = default.SingleTargetWithSelf;
-	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
-		
+    Template.AbilityTargetStyle = default.SingleTargetWithSelf;
+    Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
+
 	Template.bShowActivation = true;
 	Template.CustomFireAnim = 'HL_Psi_SelfCast';
 	Template.ActivationSpeech = 'NullShield';
