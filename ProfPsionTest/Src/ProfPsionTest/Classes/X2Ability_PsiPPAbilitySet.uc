@@ -279,7 +279,11 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 
 	local X2AbilityTemplate										Template;
 	local X2Condition_WOTC_APA_TargetRankRequirement			RankCondition1, RankCondition2, RankCondition2AndUp, RankCondition3;
+<<<<<<< HEAD
 	local X2Effect_WOTC_APA_AddAbilitiesToTarget				AbilityEffect1, AbilityEffect2, AbilityEffect3;
+=======
+	local X2Effect_WOTC_APA_AddAbilitiesToTarget				AbilityEffect1;
+>>>>>>> 169a90e299da05690534e886e8c175d7390b4f54
 	local X2Effect_PsiPP_ProficiencyTier2                       DamageModifier;
 	local X2Effect_PsiPP_ProficiencyTier3                       AbilityCooldownDecrease;
 	local X2Effect_PsiPP_NeuralNetwork_Buff						NeuralNetworkEffect;
@@ -374,6 +378,7 @@ static function X2AbilityTemplate TR_PsiPP_NeuralNetwork()
 	Template = PurePassive('PsiPP_NeuralNetwork', "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork");
 	NeuralNetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork_Buff';
 	NeuralNetworkEffect.BuildPersistentEffect(1, true, false, false);
+<<<<<<< HEAD
 	Template.AddShooterEffect(NeuralNetworkEffect);
 
 	return Template;
@@ -398,6 +403,8 @@ static function X2AbilityTemplate TR_PsiPP_ProficiencyTier3()
 
 	NeuralNetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork_Buff';
 	NeuralNetworkEffect.BuildPersistentEffect(1, true, false, false);
+=======
+>>>>>>> 169a90e299da05690534e886e8c175d7390b4f54
 	Template.AddShooterEffect(NeuralNetworkEffect);
 
 	return Template;
@@ -429,7 +436,11 @@ static function X2AbilityTemplate TR_PsiPP_ShieldedMind()
 
 	//* Anim is broken, to fix
 	//Template.CustomSelfFireAnim = 'Untitled';
+<<<<<<< HEAD
 	//Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
+=======
+	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
+>>>>>>> 169a90e299da05690534e886e8c175d7390b4f54
 	//Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 
 	return Template;
