@@ -10,27 +10,24 @@ var localized string NeuralNetworkBuffTier3Description;
 simulated private function UpdateDynamicDisplayInfo(XComGameState_Unit SourceUnit, int NumNetworkedUnits, int PerUnitBonus, int TotalPsiBonus, int Tier2Bonus, int Tier3Bonus)
 {
 	local string DescriptionText;
-	local string TierText;
+	local string Tier2LineText;
+	local string Tier3LineText;
 
 	DescriptionText = default.NeuralNetworkBuffDynamicDescription;
-	DescriptionText = Repl(DescriptionText, "{COUNT}", string(NumNetworkedUnits), false);
-	DescriptionText = Repl(DescriptionText, "{PER_UNIT}", string(PerUnitBonus), false);
-	DescriptionText = Repl(DescriptionText, "{TOTAL}", string(TotalPsiBonus), false);
+	DescriptionText = Repl(DescriptionText, "{COUNT}", "<Ability:PsiPP_NeuralNetwork_NumOfUnits_ABH/>", false);
+	DescriptionText = Repl(DescriptionText, "{PER_UNIT}", "<Ability:PsiPP_NeuralNetwork_PerUnitPsiBuff_ABH/>", false);
+	DescriptionText = Repl(DescriptionText, "{TOTAL}", "<Ability:PsiPP_NeuralNetwork_TotalPsiBuff_ABH/>", false);
 
-	if (SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2'))
-	{
-		TierText = default.NeuralNetworkBuffTier2Description;
-		TierText = Repl(TierText, "{TIER2}", string(Tier2Bonus), false);
-		DescriptionText $= "<br/>" $ TierText;
-	}
+	Tier2LineText = default.NeuralNetworkBuffTier2Description;
+	Tier2LineText = Repl(Tier2LineText, "{TIER2}", "<Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/>", false);
+	Tier2LineText = Repl(Tier2LineText, "{TIER2_DAMAGE}", "<Ability:PsiPP_NeuralNetwork_DamageBuff_ABH/>", false);
 
+	Tier3LineText = default.NeuralNetworkBuffTier3Description;
+	Tier3LineText = Repl(Tier3LineText, "{TIER3}", "<Ability:PsiPP_NeuralNetworkTier3_PsiBuff_ABH/>", false);
+	Tier3LineText = Repl(Tier3LineText, "{TIER3_COOLDOWN}", "<Ability:PsiPP_NeuralNetworkTier3_CooldownReduction_ABH/>", false);
 
-	if (SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier3'))
-	{
-		TierText = default.NeuralNetworkBuffTier3Description;
-		TierText = Repl(TierText, "{TIER3}", string(Tier3Bonus), false);
-		DescriptionText $= "<br/>" $ TierText;
-	}
+	DescriptionText $= "<br/><Ability:PsiPP_NeuralNetworkTier2_Line_ABH/>";
+	DescriptionText $= "<br/><Ability:PsiPP_NeuralNetworkTier3_Line_ABH/>";
 
 	SetDisplayInfo(
 		ePerkBuff_Passive,
@@ -48,6 +45,94 @@ static function int GetNetworkedUnitCountForRef(StateObjectReference CasterRef)
 
 	class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedEnemyRefs);
 	return NetworkedEnemyRefs.Length;
+}
+
+static function int GetDeadNetworkedUnitCountForRef(StateObjectReference CasterRef, optional int HistoryIndex = -1, optional XComGameState PendingGameState = none)
+{
+	local XComGameStateHistory History;
+	local StateObjectReference EffectRef, TargetObjectRef;
+	local XComGameState_Unit HistoryCasterUnitState, PendingCasterUnitState, TargetUnitState;
+	local XComGameState_Effect EffectState;
+	local array<StateObjectReference> AppliedEffectRefs;
+	local array<StateObjectReference> DeadNetworkedRefs;
+	local int i;
+
+	History = `XCOMHISTORY;
+
+	HistoryCasterUnitState = XComGameState_Unit(History.GetGameStateForObjectID(CasterRef.ObjectID, eReturnType_Reference, HistoryIndex));
+	if (PendingGameState != none)
+	{
+		PendingCasterUnitState = XComGameState_Unit(PendingGameState.GetGameStateForObjectID(CasterRef.ObjectID));
+	}
+
+	if (HistoryCasterUnitState == none && PendingCasterUnitState == none)
+	{
+		return 0;
+	}
+
+	if (HistoryCasterUnitState != none)
+	{
+		foreach HistoryCasterUnitState.AppliedEffects(EffectRef)
+		{
+			if (AppliedEffectRefs.Find('ObjectID', EffectRef.ObjectID) == INDEX_NONE)
+			{
+				AppliedEffectRefs.AddItem(EffectRef);
+			}
+		}
+	}
+
+	if (PendingCasterUnitState != none)
+	{
+		foreach PendingCasterUnitState.AppliedEffects(EffectRef)
+		{
+			if (AppliedEffectRefs.Find('ObjectID', EffectRef.ObjectID) == INDEX_NONE)
+			{
+				AppliedEffectRefs.AddItem(EffectRef);
+			}
+		}
+	}
+
+	for (i = 0; i < AppliedEffectRefs.Length; ++i)
+	{
+		EffectRef = AppliedEffectRefs[i];
+		EffectState = none;
+		TargetUnitState = none;
+
+		if (PendingGameState != none)
+		{
+			EffectState = XComGameState_Effect(PendingGameState.GetGameStateForObjectID(EffectRef.ObjectID));
+		}
+
+		if (EffectState == none)
+		{
+			EffectState = XComGameState_Effect(History.GetGameStateForObjectID(EffectRef.ObjectID, eReturnType_Reference, HistoryIndex));
+		}
+
+		if (EffectState != none && EffectState.GetX2Effect().EffectName == class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName)
+		{
+			TargetObjectRef = EffectState.ApplyEffectParameters.TargetStateObjectRef;
+
+			if (PendingGameState != none)
+			{
+				TargetUnitState = XComGameState_Unit(PendingGameState.GetGameStateForObjectID(TargetObjectRef.ObjectID));
+			}
+
+			if (TargetUnitState == none)
+			{
+				TargetUnitState = XComGameState_Unit(History.GetGameStateForObjectID(TargetObjectRef.ObjectID, eReturnType_Reference, HistoryIndex));
+			}
+
+			if (TargetUnitState != none && TargetUnitState.IsDead())
+			{
+				if (DeadNetworkedRefs.Find('ObjectID', TargetObjectRef.ObjectID) == INDEX_NONE)
+				{
+					DeadNetworkedRefs.AddItem(TargetObjectRef);
+				}
+			}
+		}
+	}
+
+	return DeadNetworkedRefs.Length;
 }
 
 static function int GetNetworkedUnitCountForUnit(XComGameState_Unit SourceUnit)
@@ -72,7 +157,22 @@ static function int GetPerUnitPsiBonusForUnit(XComGameState_Unit SourceUnit)
 
 static function int GetConnectedPsiBonusForUnit(XComGameState_Unit SourceUnit)
 {
-	return GetNetworkedUnitCountForUnit(SourceUnit) * GetPerUnitPsiBonusForUnit(SourceUnit);
+	local int ConnectedBonus;
+	local int DeadNetworkBonus;
+
+	if (SourceUnit == none)
+	{
+		return 0;
+	}
+
+	ConnectedBonus = GetNetworkedUnitCountForUnit(SourceUnit) * GetPerUnitPsiBonusForUnit(SourceUnit);
+
+	if (SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2') || SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier3'))
+	{
+		DeadNetworkBonus = GetDeadNetworkedUnitCountForRef(SourceUnit.GetReference()) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff;
+	}
+
+	return ConnectedBonus + DeadNetworkBonus;
 }
 
 static function int GetEffectivePsiOffenseForUnit(XComGameState_Unit SourceUnit)
@@ -94,8 +194,10 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 	local XComGameState_Unit SourceUnit;
 	local UnitValue ExistingBonusValue;
 	local int NumNetworkedUnits;
+	local int NumDeadNetworkedUnits;
 	local int PerUnitBonus;
 	local int DesiredConnectedBonus;
+	local int DeadNetworkBonus;
 	local int DeltaBonus;
 	local int EffectivePsi;
 	local array<StateObjectReference> NetworkedEnemyRefs;
@@ -124,10 +226,17 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 	NumNetworkedUnits = 0;
 	class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(ApplyEffectParameters.SourceStateObjectRef, NetworkedEnemyRefs, -1, NewGameState);
 	NumNetworkedUnits = NetworkedEnemyRefs.Length;
+	NumDeadNetworkedUnits = GetDeadNetworkedUnitCountForRef(ApplyEffectParameters.SourceStateObjectRef, -1, NewGameState);
 	NetworkedIndex = NumNetworkedUnits;
 	PerUnitBonus = GetPerUnitPsiBonusForUnit(SourceUnit);
+	DeadNetworkBonus = 0;
 
-	DesiredConnectedBonus = NumNetworkedUnits * PerUnitBonus;
+	if (SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2') || SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier3'))
+	{
+		DeadNetworkBonus = NumDeadNetworkedUnits * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff;
+	}
+
+	DesiredConnectedBonus = (NumNetworkedUnits * PerUnitBonus) + DeadNetworkBonus;
 	UpdateDynamicDisplayInfo(
 		SourceUnit,
 		NumNetworkedUnits,
@@ -141,7 +250,9 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 
 	`log("NeuralNetworkBuff: Unit=" $ SourceUnit.ObjectID $
 		" NetworkCount=" $ NumNetworkedUnits $
+		" DeadNetworkCount=" $ NumDeadNetworkedUnits $
 		" PerUnit=" $ PerUnitBonus $
+		" DeadBonus=" $ DeadNetworkBonus $
 		" Existing=" $ int(ExistingBonusValue.fValue) $
 		" Desired=" $ DesiredConnectedBonus $
 		" Delta=" $ DeltaBonus, class'X2Ability_PsiPPAbilitySet'.default.bLog);

@@ -1,10 +1,36 @@
 class X2Effect_PsiPP_ProficiencyTier3 extends X2Effect_Persistent;
 
+static function bool PsiPP_IsEligibleCooldownAbility(XComGameState_Ability AbilityState)
+{
+	local X2AbilityTemplate AbilityTemplate;
+	local string AbilityTemplateName;
+
+	if (AbilityState == none)
+	{
+		return false;
+	}
+
+	AbilityTemplate = AbilityState.GetMyTemplate();
+	if (AbilityTemplate == none)
+	{
+		return false;
+	}
+
+	if (AbilityTemplate.AbilitySourceName == 'eAbilitySource_Psionic')
+	{
+		return true;
+	}
+}
+
 simulated function bool OnEffectTicked(const out EffectAppliedData ApplyEffectParameters, XComGameState_Effect kNewEffectState, XComGameState NewGameState, bool FirstApplication, XComGameState_Player Player)
 {
 	local XComGameState_Unit SourceUnit;
 
-	SourceUnit = XComGameState_Unit(`XCOMHISTORY.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+	SourceUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+	if (SourceUnit == none)
+	{
+		SourceUnit = XComGameState_Unit(`XCOMHISTORY.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+	}
 	if (SourceUnit == none)
 	{
 		return super.OnEffectTicked(ApplyEffectParameters, kNewEffectState, NewGameState, FirstApplication, Player);
@@ -61,7 +87,7 @@ static function ApplyCooldownReduction(int SourceUnitObjectID, XComGameState New
 	for (i = 0; i < UnitState.Abilities.Length; ++i)
 	{
 		AbilityState = XComGameState_Ability(History.GetGameStateForObjectID(UnitState.Abilities[i].ObjectID));
-		if (AbilityState != None && AbilityState.iCooldown > 0 && AbilityState.GetMyTemplate().AbilitySourceName == 'eAbilitySource_Psionic')
+		if (AbilityState != none && AbilityState.iCooldown > 0 && PsiPP_IsEligibleCooldownAbility(AbilityState))
 		{
 			// Reduce the cooldown by an additional turn for every three Networked units
 			AbilityState = XComGameState_Ability(NewGameState.ModifyStateObject(AbilityState.Class, AbilityState.ObjectID));

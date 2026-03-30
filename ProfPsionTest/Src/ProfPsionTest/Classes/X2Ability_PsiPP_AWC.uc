@@ -62,7 +62,6 @@ var config bool PsiPP_ControlledOutburst_ConsumeAllPoints;
 var config bool PsiPP_Phoenix_ConsumeAllPoints;
 var config bool PsiPP_MindBurst_ConsumeAllPoints;
 
-var WeaponDamageValue PsiPP_MindBurstDamage_Damage;
 var config int PsiPP_WitchHunter_BoltCasterPierce;
 var config int PsiPP_WitchHunter_BurningDamage;
 var config int PsiPP_WitchHunter_BurningDuration;

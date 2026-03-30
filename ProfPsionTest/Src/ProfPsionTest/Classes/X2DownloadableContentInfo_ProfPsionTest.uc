@@ -84,31 +84,43 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 	switch (TagText)
 	{
 		//! PROFICIENCY ABILITIES
+		case 'PsiPP_NetworkTier1_PsiBuff_ABH':
 		case 'PsiPP_NeuralNetworkTier1_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier1_PsiBuff); return true;
+		case 'PsiPP_NetworkTier2_PsiBuff_ABH':
+		case 'PsiPP_NeuralNetworkTier2_PsiBuff':
 		case 'PsiPP_NeuralNetworkTier2_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff); return true;
+		case 'PsiPP_NetworkTier3_PsiBuff_ABH':
+		case 'PsiPP_NeuralNetworkTier3_PsiBuff':
 		case 'PsiPP_NeuralNetworkTier3_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_PsiBuff); return true;
+		case 'PsiPP_Network_PerUnitPsiBuff_ABH':
+		case 'PsiPP_NeuralNetwork_PerUnitPsiBuff_ABH': OutString = string(class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetPerUnitPsiBonusForUnit(SourceUnit)); return true;
+		case 'PsiPP_Network_DamageBuff_ABH':
 		case 'PsiPP_NeuralNetwork_DamageBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_DamageBuff); return true;
+		case 'PsiPP_Network_NumOfUnits_ABH':
 		case 'PsiPP_NeuralNetwork_NumOfUnits_ABH': OutString = string(GetNeuralNetworkUnitCount(SourceUnit)); return true;
-		case 'PsiPP_NeuralNetwork_TotalPsiBuff_ABH':
-			if (bUnitHasAbility_ProfT3)
+		case 'PsiPP_Network_TotalPsiBuff_ABH':
+		case 'PsiPP_NeuralNetwork_TotalPsiBuff_ABH': OutString = string(class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetConnectedPsiBonusForUnit(SourceUnit)); return true;
+		case 'PsiPP_NetworkTier2_Line_ABH':
+		case 'PsiPP_NeuralNetworkTier2_Line_ABH':
+			if (bUnitHasAbility_ProfT2 || bUnitHasAbility_ProfT3)
 			{
-				OutString = string(GetNeuralNetworkUnitCount(SourceUnit) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_PsiBuff);
-			}
-			else
-			{
-				OutString = string(GetNeuralNetworkUnitCount(SourceUnit) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier1_PsiBuff);
-			}
-			return true;
-
-		case 'PsiPP_ProfT2_HasAbility_ABH':
-			if (bUnitHasAbility_ProfT2)
-			{
-				ColoredBonus = "<font color='" $ default.ExpandedFontColour $ "'>" $ GetProficiencyTier2BonusDamageString(SourceUnit) $ "</font>";
-				OutString = default.bUnitHasAbility_ProfT2_True;
-				OutString = Repl(OutString, "{BONUS}", ColoredBonus, false);
+				OutString = class'X2Effect_PsiPP_NeuralNetwork_Buff'.default.NeuralNetworkBuffTier2Description;
+				OutString = Repl(OutString, "{TIER2}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff), false);
+				OutString = Repl(OutString, "{TIER2_DAMAGE}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_DamageBuff), false);
 				return true;
 			}
-			OutString = default.bUnitHasAbility_ProfT2_False;
+			OutString = "";
+			return true;
+		case 'PsiPP_NetworkTier3_Line_ABH':
+		case 'PsiPP_NeuralNetworkTier3_Line_ABH':
+			if (bUnitHasAbility_ProfT3)
+			{
+				OutString = class'X2Effect_PsiPP_NeuralNetwork_Buff'.default.NeuralNetworkBuffTier3Description;
+				OutString = Repl(OutString, "{TIER3}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_PsiBuff), false);
+				OutString = Repl(OutString, "{TIER3_COOLDOWN}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_CooldownReduction), false);
+				return true;
+			}
+			OutString = "";
 			return true;
 
 		case 'PsiPP_ProfTier2_BonusDamage_ABH':
@@ -119,6 +131,7 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 			OutString = bUnitHasAbility_ProfT3 ? default.bUnitHasAbility_ProfT3_True : default.bUnitHasAbility_ProfT3_False;
 			return true;
 
+		case 'PsiPP_NetworkTier3_CooldownReduction_ABH':
 		case 'PsiPP_NeuralNetworkTier3_CooldownReduction_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_CooldownReduction); return true;
 		case 'PsiPP_ProfTier3_PsiOffenseBuff_ABH': OutString = string(class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetConnectedPsiBonusForUnit(SourceUnit)); return true;
 
@@ -448,6 +461,12 @@ static private function XComGameState_Unit ResolveAbilitySourceUnit(Object Parse
 		EffectState = XComGameState_Effect(ParseObj);
 		if (EffectState != none)
 		{
+			SourceUnit = XComGameState_Unit(History.GetGameStateForObjectID(EffectState.ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+			if (SourceUnit != none)
+			{
+				return SourceUnit;
+			}
+
 			AbilityState = XComGameState_Ability(History.GetGameStateForObjectID(EffectState.ApplyEffectParameters.AbilityStateObjectRef.ObjectID));
 		}
 	}

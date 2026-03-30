@@ -1,1 +1,0 @@
-class X2Effect_PsiPP_MindMerge extends X2Effect_Persistent;

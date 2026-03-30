@@ -222,6 +222,8 @@ static function array<X2DataTemplate> CreateTemplates()
 	// Prof ability
 	Templates.AddItem(TR_PsiPP_ProfAbility()); //Perk included : Neural network, SoulBurn
 	Templates.AddItem(TR_PsiPP_NeuralNetwork());
+	Templates.AddItem(TR_PsiPP_ProficiencyTier2());
+	Templates.AddItem(TR_PsiPP_ProficiencyTier3());
 	Templates.AddItem(TR_PsiPP_ShieldedMind());
 
 	// Squaddie : Soul Burn, Void Call, MindMerge
@@ -279,14 +281,11 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 
 	local X2AbilityTemplate										Template;
 	local X2Condition_WOTC_APA_TargetRankRequirement			RankCondition1, RankCondition2, RankCondition2AndUp, RankCondition3;
-<<<<<<< HEAD
 	local X2Effect_WOTC_APA_AddAbilitiesToTarget				AbilityEffect1, AbilityEffect2, AbilityEffect3;
-=======
-	local X2Effect_WOTC_APA_AddAbilitiesToTarget				AbilityEffect1;
->>>>>>> 169a90e299da05690534e886e8c175d7390b4f54
 	local X2Effect_PsiPP_ProficiencyTier2                       DamageModifier;
 	local X2Effect_PsiPP_ProficiencyTier3                       AbilityCooldownDecrease;
 	local X2Effect_PsiPP_NeuralNetwork_Buff						NeuralNetworkEffect;
+	local X2Effect_Persistent                                  TierDisplayEffect1, TierDisplayEffect2, TierDisplayEffect3;
 
     `CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_ProfAbility'); //Start of your template, rename as above
 
@@ -322,17 +321,22 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 
 	AbilityEffect1 = new class'X2Effect_WOTC_APA_AddAbilitiesToTarget';
 	AbilityEffect1.AddAbilities.AddItem('PsiPP_Soulburn');
-	AbilityEffect1.AddAbilities.AddItem('PsiPP_NeuralNetwork');
+	//AbilityEffect1.AddAbilities.AddItem('PsiPP_NeuralNetwork');
 	AbilityEffect1.AddAbilities.AddItem('PsiPP_ShieldedMind');
 	AbilityEffect1.ApplyToWeaponSlot = eInvSlot_SecondaryWeapon; //This is an example of how above works.
 	AbilityEffect1.TargetConditions.AddItem(RankCondition1); //Tier 1 ability
 	Template.AddTargetEffect(AbilityEffect1);
 
 	NeuralNetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork_Buff';
-	NeuralNetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier1Name, default.PsiPP_ProficiencyTier1Description, Template.IconImage, true, , Template.AbilitySourceName);
-	NeuralNetworkEffect.BuildPersistentEffect(1, true, false, false);
+	NeuralNetworkEffect.BuildPersistentEffect(1, true, false);
 	NeuralNetworkEffect.TargetConditions.AddItem(RankCondition1); //Tier 2 and up ability, since it provide a buff to the Neural Network effect
 	Template.AddShooterEffect(NeuralNetworkEffect);
+
+	TierDisplayEffect1 = new class'X2Effect_Persistent';
+	TierDisplayEffect1.BuildPersistentEffect(1, true, false);
+	TierDisplayEffect1.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier1Name, default.PsiPP_ProficiencyTier1Description, Template.IconImage, true, , Template.AbilitySourceName);
+	TierDisplayEffect1.TargetConditions.AddItem(RankCondition1); //Tier 1 display effect
+	Template.AddShooterEffect(TierDisplayEffect1);
 
 	AbilityEffect2 = new class'X2Effect_WOTC_APA_AddAbilitiesToTarget';
 	AbilityEffect2.AddAbilities.AddItem('PsiPP_ProficiencyTier2');
@@ -340,17 +344,27 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	Template.AddTargetEffect(AbilityEffect2);
 
 	DamageModifier = new class'X2Effect_PsiPP_ProficiencyTier2';
-	DamageModifier.BuildPersistentEffect(1, true, false, false);
-	DamageModifier.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier2Name, default.PsiPP_ProficiencyTier2Description, Template.IconImage, true,, Template.AbilitySourceName);
+	DamageModifier.BuildPersistentEffect(2, true, false);
 	DamageModifier.DamageMod = default.PsiPP_NeuralNetwork_DamageBuff;
-	DamageModifier.TargetConditions.AddItem(RankCondition2); //Tier 2 ability
+	DamageModifier.TargetConditions.AddItem(RankCondition2AndUp); //Tier 2+ ability
 	Template.AddShooterEffect(DamageModifier);
 
+	TierDisplayEffect2 = new class'X2Effect_Persistent';
+	TierDisplayEffect2.BuildPersistentEffect(1, true, false);
+	TierDisplayEffect2.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier2Name, default.PsiPP_ProficiencyTier2Description, Template.IconImage, true,, Template.AbilitySourceName);
+	TierDisplayEffect2.TargetConditions.AddItem(RankCondition2AndUp); //Tier 2 display effect
+	Template.AddShooterEffect(TierDisplayEffect2);
+
 	AbilityCooldownDecrease = new class'X2Effect_PsiPP_ProficiencyTier3';
-	AbilityCooldownDecrease.BuildPersistentEffect(1, true, false, false, eGameRule_PlayerTurnBegin);
-	AbilityCooldownDecrease.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier3Name, default.PsiPP_ProficiencyTier3Description, Template.IconImage, true,, Template.AbilitySourceName);
+	AbilityCooldownDecrease.BuildPersistentEffect(3, false, true, false, eGameRule_PlayerTurnBegin);
 	AbilityCooldownDecrease.TargetConditions.AddItem(RankCondition3); //Tier 3 ability
 	Template.AddShooterEffect(AbilityCooldownDecrease);
+
+	TierDisplayEffect3 = new class'X2Effect_Persistent';
+	TierDisplayEffect3.BuildPersistentEffect(1, true, false);
+	TierDisplayEffect3.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier3Name, default.PsiPP_ProficiencyTier3Description, Template.IconImage, true,, Template.AbilitySourceName);
+	TierDisplayEffect3.TargetConditions.AddItem(RankCondition3); //Tier 3 display effect
+	Template.AddShooterEffect(TierDisplayEffect3);
 
 	AbilityEffect3 = new class'X2Effect_WOTC_APA_AddAbilitiesToTarget';
 	AbilityEffect3.AddAbilities.AddItem('PsiPP_ProficiencyTier3');
@@ -375,10 +389,9 @@ static function X2AbilityTemplate TR_PsiPP_NeuralNetwork()
 	local X2AbilityTemplate                         Template;
 	local X2Effect_PsiPP_NeuralNetwork_Buff			NeuralNetworkEffect;
 
-	Template = PurePassive('PsiPP_NeuralNetwork', "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork");
+	Template = PurePassive('PsiPP_NeuralNetwork',"",,,false);
 	NeuralNetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork_Buff';
 	NeuralNetworkEffect.BuildPersistentEffect(1, true, false, false);
-<<<<<<< HEAD
 	Template.AddShooterEffect(NeuralNetworkEffect);
 
 	return Template;
@@ -388,6 +401,9 @@ static function X2AbilityTemplate TR_PsiPP_ProficiencyTier2()
 {
 	local X2AbilityTemplate                         Template;
 	local X2Effect_PsiPP_NeuralNetwork_Buff			NeuralNetworkEffect;
+
+	Template = PurePassive('PsiPP_ProficiencyTier2',"",,,false);
+	Template.eAbilityIconBehaviorHUD = EAbilityIconBehavior_NeverShow;
 
 	NeuralNetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork_Buff';
 	NeuralNetworkEffect.BuildPersistentEffect(1, true, false, false);
@@ -401,10 +417,11 @@ static function X2AbilityTemplate TR_PsiPP_ProficiencyTier3()
 	local X2AbilityTemplate                         Template;
 	local X2Effect_PsiPP_NeuralNetwork_Buff			NeuralNetworkEffect;
 
+	Template = PurePassive('PsiPP_ProficiencyTier3', "",,,false);
+	Template.eAbilityIconBehaviorHUD = EAbilityIconBehavior_NeverShow;
+
 	NeuralNetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork_Buff';
 	NeuralNetworkEffect.BuildPersistentEffect(1, true, false, false);
-=======
->>>>>>> 169a90e299da05690534e886e8c175d7390b4f54
 	Template.AddShooterEffect(NeuralNetworkEffect);
 
 	return Template;
@@ -417,7 +434,7 @@ static function X2AbilityTemplate TR_PsiPP_ShieldedMind()
 	local X2Effect_AdditionalAnimSets							AnimSetEffect;
 
 
-	Template = PurePassive('PsiPP_ShieldedMind', "img:///UILibrary_MZChimeraIcons.Ability_PsionicSuplex");
+	Template = PurePassive('PsiPP_ShieldedMind', "img:///UILibrary_MZChimeraIcons.Ability_PsionicSuplex",,'eAbilitySource_Psionic');
 	ShieldedMindEffect = new class'X2Effect_PsiPP_ShieldedMind_Buff';
 	//ShieldedMindEffect.BuildPersistentEffect(1, true, false, false);
 	//ShieldedMindEffect.SetDisplayInfo(ePerkBuff_Passive, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage, true,, Template.AbilitySourceName);
@@ -436,11 +453,7 @@ static function X2AbilityTemplate TR_PsiPP_ShieldedMind()
 
 	//* Anim is broken, to fix
 	//Template.CustomSelfFireAnim = 'Untitled';
-<<<<<<< HEAD
 	//Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-=======
-	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
->>>>>>> 169a90e299da05690534e886e8c175d7390b4f54
 	//Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 
 	return Template;
@@ -906,12 +919,10 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
 	NetworkEffect.bApplyOnHit = true;
 	NetworkEffect.bApplyOnMiss = true;
-	ExcludeEffectsCondition = new class'X2Condition_UnitEffects';
-	ExcludeEffectsCondition.AddExcludeEffect(default.PsiPP_MindMerge_EffectName, 'AA_DuplicateEffectIgnored');
-	NetworkEffect.TargetConditions.AddItem(ExcludeEffectsCondition);
 	Template.AddTargetEffect(NetworkEffect);
 
 	HiveMindEffect = new class'X2Effect_PsiPP_HiveMind';
+	HiveMindEffect.EffectName = 'PsiPP_HiveMindEffect';
 	HiveMindEffect.BuildPersistentEffect(1, true, false, true);
 	HiveMindEffect.DuplicateResponse = eDupe_Ignore;
 	HiveMindEffect.HiveMindAimBonusValueName = 'Hive Mind Aim Bonus';
@@ -1001,6 +1012,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_Death()
 	RemoveEffects = new class'X2Effect_RemoveEffects';
 	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
 	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
 	Template.AddMultiTargetEffect(RemoveEffects);
 
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
@@ -1075,6 +1087,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection_Passive()
 	RemoveEffects = new class'X2Effect_RemoveEffects';
 	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
 	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
 	Template.AddMultiTargetEffect(RemoveEffects);
 
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
@@ -1151,6 +1164,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 	RemoveEffects = new class'X2Effect_RemoveEffects';
 	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
 	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
 	Template.AddMultiTargetEffect(RemoveEffects);
 
 	Template.bShowActivation = false;
@@ -1245,7 +1259,7 @@ static function X2DataTemplate TR_PsiPP_Immobilise()
 	local X2Effect_PsiPP_NeuralNetwork      NetworkEffect;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Immobilise');
-	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_mindmerge";
+	Template.IconImage = "img:///UILibrary_MZChimeraIcons.Ability_BindRelease";
 	Template.Hostility = eHostility_Offensive;
 	Template.AbilitySourceName = 'eAbilitySource_Psionic';
 	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
@@ -3716,6 +3730,7 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	Template.AddMultiTargetEffect(MindMergeEffect_BM);
 
 	HiveMindEffect = new class'X2Effect_PsiPP_HiveMind';
+	HiveMindEffect.EffectName = 'PsiPP_HiveMindEffect';
 	HiveMindEffect.BuildPersistentEffect(1, true, false, true);
 	HiveMindEffect.DuplicateResponse = eDupe_Refresh;
 	HiveMindCondition = new class'X2Condition_AbilityProperty';
