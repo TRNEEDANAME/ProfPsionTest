@@ -17,22 +17,15 @@ simulated private function UpdateDynamicDisplayInfo(XComGameState_Unit SourceUni
 	DescriptionText = Repl(DescriptionText, "{PER_UNIT}", string(PerUnitBonus), false);
 	DescriptionText = Repl(DescriptionText, "{TOTAL}", string(TotalPsiBonus), false);
 
-<<<<<<< HEAD
 	if (SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2'))
-=======
-	if (UnitHasEffectClass(SourceUnit, class'X2Effect_PsiPP_ProficiencyTier2'))
->>>>>>> 169a90e299da05690534e886e8c175d7390b4f54
 	{
 		TierText = default.NeuralNetworkBuffTier2Description;
 		TierText = Repl(TierText, "{TIER2}", string(Tier2Bonus), false);
 		DescriptionText $= "<br/>" $ TierText;
 	}
 
-<<<<<<< HEAD
+
 	if (SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier3'))
-=======
-	if (UnitHasEffectClass(SourceUnit, class'X2Effect_PsiPP_ProficiencyTier3'))
->>>>>>> 169a90e299da05690534e886e8c175d7390b4f54
 	{
 		TierText = default.NeuralNetworkBuffTier3Description;
 		TierText = Repl(TierText, "{TIER3}", string(Tier3Bonus), false);
@@ -48,40 +41,6 @@ simulated private function UpdateDynamicDisplayInfo(XComGameState_Unit SourceUni
 		,
 		'eAbilitySource_Psionic');
 }
-<<<<<<< HEAD
-=======
-
-static function bool UnitHasEffectClass(XComGameState_Unit UnitState, class<X2Effect> EffectClass)
-{
-	local XComGameStateHistory History;
-	local StateObjectReference EffectRef;
-	local XComGameState_Effect EffectState;
-	local X2Effect ActiveEffect;
-
-	if (UnitState == none || EffectClass == none)
-	{
-		return false;
-	}
-
-	History = `XCOMHISTORY;
-	foreach UnitState.AffectedByEffects(EffectRef)
-	{
-		EffectState = XComGameState_Effect(History.GetGameStateForObjectID(EffectRef.ObjectID));
-		if (EffectState == none || EffectState.bRemoved)
-		{
-			continue;
-		}
-
-		ActiveEffect = EffectState.GetX2Effect();
-		if (ActiveEffect != none && ActiveEffect.IsA(EffectClass.Name))
-		{
-			return true;
-		}
-	}
-
-	return false;
-}
->>>>>>> 169a90e299da05690534e886e8c175d7390b4f54
 
 static function int GetNetworkedUnitCountForRef(StateObjectReference CasterRef)
 {
