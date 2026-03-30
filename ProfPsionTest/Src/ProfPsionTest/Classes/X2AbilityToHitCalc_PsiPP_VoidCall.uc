@@ -23,9 +23,12 @@ protected function int GetHitChance(XComGameState_Ability kAbility, AvailableTar
 		return 0;
 	}
 
-	AttackVal = SourceUnit.GetCurrentStat(eStat_PsiOffense);
+	AttackVal = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetEffectivePsiOffenseForUnit(SourceUnit);
 	DefendVal = TargetUnit.GetCurrentStat(eStat_Will) / 2;
 	TargetRoll = Clamp(AttackVal - DefendVal, 0, 100);
+	`log("VoidCall ToHit: Source=" $ SourceUnit.ObjectID $
+		" Psi=" $ AttackVal $
+		" TargetWillHalf=" $ DefendVal, class'X2Ability_PsiPPAbilitySet'.default.bLog);
 
 	AddModifier(AttackVal, class'X2TacticalGameRulesetDataStructures'.default.m_aCharStatLabels[eStat_PsiOffense], m_ShotBreakdown, eHit_Success, bDebugLog);
 	AddModifier(-DefendVal, class'X2TacticalGameRulesetDataStructures'.default.m_aCharStatLabels[eStat_Will], m_ShotBreakdown, eHit_Success, bDebugLog);

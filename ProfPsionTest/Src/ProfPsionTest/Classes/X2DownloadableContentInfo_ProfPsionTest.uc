@@ -23,13 +23,11 @@ var localized string bUnitHasAbility_ProfT3_False;
 var localized string bUnitHasAbility_ProfT2_True;
 var localized string bUnitHasAbility_ProfT2_False;
 
-var localized string bUnitHasAbility_HiveMind_True;
-var localized string bUnitHasAbility_HiveMind_False;
-
 var localized string bPreventTargetToTeleport_True;
 var localized string bPreventTargetToTeleport_False;
 
 var config(PsiPPSkills) string ExpandedFontColour;
+var config(PsiPPSkills) bool RemovePsiLab;
 
 /// <summary>
 /// This method is run if the player loads a saved game that was created prior to this DLC / Mod being installed, and allows the
@@ -51,6 +49,11 @@ static event OnPostTemplatesCreated()
 	local X2AbilityTemplate HunkerDownTemplate;
 	local name RefocusEventName;
 
+	if (default.RemovePsiLab)
+	{
+		TrashTheOldPsiLab();
+	}
+
 	RefocusEventName = 'PsiPP_RefocusTriggered';
 	AbilityTemplateManager = class'X2AbilityTemplateManager'.static.GetAbilityTemplateManager();
 	HunkerDownTemplate = AbilityTemplateManager.FindAbilityTemplate('HunkerDown');
@@ -67,10 +70,6 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 	local XComGameState_Unit SourceUnit;
 	local bool bUnitHasAbility_ProfT3;
 	local bool bUnitHasAbility_ProfT2;
-	local bool bUnitHasAbility_HiveMind;
-	local string ColoredAim;
-	local string ColoredCrit;
-	local string ColoredDamage;
 	local string ColoredBonus;
 
 	SourceUnit = ResolveAbilitySourceUnit(ParseObj, StrategyParseOb);
@@ -78,7 +77,6 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 	{
 		bUnitHasAbility_ProfT3 = SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier3');
 		bUnitHasAbility_ProfT2 = SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2');
-		bUnitHasAbility_HiveMind = SourceUnit.HasSoldierAbility('PsiPP_HiveMind');
 	}
 
 	TagText = name(InString);
@@ -353,6 +351,8 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_Blink_Range_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Blink_Range); return true;
 
 		case 'PsiPP_WitchHunter_BoltCasterPierce_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_WitchHunter_BoltCasterPierce); return true;
+		case 'PsiPP_WitchHunter_BurningDamage_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_WitchHunter_BurningDamage); return true;
+		case 'PsiPP_WitchHunter_BurningDuration_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_WitchHunter_BurningDuration); return true;
 
 		case 'PsiPP_Recall_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Recall_AP_Cost); return true;
 		case 'PsiPP_Recall_Cooldown_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Recall_Cooldown); return true;
@@ -388,9 +388,44 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_HuntersMark_CritBonus_MG_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_CritBonus_MG); return true;
 		case 'PsiPP_HuntersMark_CritBonus_BM_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_CritBonus_BM); return true;
 
+		case 'PsiPP_MeltArmour_Damage_CV_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_MeltArmour_Damage_CV.Shred); return true;
+		case 'PsiPP_MeltArmour_Damage_MG_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_MeltArmour_Damage_MG.Shred); return true;
+		case 'PsiPP_MeltArmour_Damage_BM_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_MeltArmour_Damage_BM.Shred); return true;
+		case 'PsiPP_MeltArmour_AcidDamage_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_MeltArmour_AcidDamage); return true;
+		case 'PsiPP_MeltArmour_AcidDuration_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_MeltArmour_AcidDuration); return true;
+
 		default:
 	}
 }
+
+////////////////////////////////////////////////////////////////////////
+//	FUNCTION TO TRASH THE ORIGINAL PSILAB, MAY ALSO BE DONE IN OTHER MODS
+//	NAMELY ADVENT AVENGERS PSIONICS FROM START
+////////////////////////////////////////////////////////////////////////
+
+static function TrashTheOldPsiLab()
+{
+    local X2StrategyElementTemplateManager  AllStratElements;
+
+    AllStratElements = class'X2StrategyElementTemplateManager'.static.GetStrategyElementTemplateManager();
+
+    AllStratElements.AddStrategyElementTemplate(CreateFakeTemplateNamed('PsiChamber'), true);
+    AllStratElements.AddStrategyElementTemplate(CreateFakeTemplateNamed('PsiChamber_Diff_0'), true);
+    AllStratElements.AddStrategyElementTemplate(CreateFakeTemplateNamed('PsiChamber_Diff_1'), true);
+    AllStratElements.AddStrategyElementTemplate(CreateFakeTemplateNamed('PsiChamber_Diff_2'), true);
+    AllStratElements.AddStrategyElementTemplate(CreateFakeTemplateNamed('PsiChamber_Diff_3'), true);
+}
+
+static function X2GameplayMutatorTemplate CreateFakeTemplateNamed(name FakeName)
+{
+    local X2GameplayMutatorTemplate FakeTemplate;
+
+    `CREATE_X2TEMPLATE(class'X2GameplayMutatorTemplate', FakeTemplate, FakeName);
+    FakeTemplate.Category = "None";
+    
+	return FakeTemplate;
+}
+
 
 static private function XComGameState_Unit ResolveAbilitySourceUnit(Object ParseObj, Object StrategyParseObj)
 {

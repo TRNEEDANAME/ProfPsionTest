@@ -1,8 +1,5 @@
 class X2Ability_PsiPP_AWC extends X2Ability config(PsiPPSkills);
 
-var config int StunStrikeHitChance, StunStrikeFocusMultiplierHitChance;
-var config int StunStrikeDisorientNumTurns, StunStrikeDisorientFocusMultiplier;
-var config int PsiPP_KineticWave_Cooldown;
 
 var config int PsiPP_Refocus_AimBuff, PsiPP_Refocus_WillBuff, PsiPP_Refocus_PsiBuff;
 var localized string PsiPP_RefocusBonusDesc;
@@ -45,6 +42,8 @@ var config WeaponDamageValue PsiPP_MindBurst_Damage_BM;
 
 var config int PsiPP_MeltArmour_AP_Cost;
 var config int PsiPP_MeltArmour_Cooldown;
+var config int PsiPP_MeltArmour_AcidDuration;
+var config int PsiPP_MeltArmour_AcidDamage;
 var config bool PsiPP_MeltArmour_ConsumeAllPoints;
 var config WeaponDamageValue PsiPP_MeltArmour_Damage_CV;
 var config WeaponDamageValue PsiPP_MeltArmour_Damage_MG;
@@ -65,13 +64,18 @@ var config bool PsiPP_MindBurst_ConsumeAllPoints;
 
 var WeaponDamageValue PsiPP_MindBurstDamage_Damage;
 var config int PsiPP_WitchHunter_BoltCasterPierce;
+var config int PsiPP_WitchHunter_BurningDamage;
+var config int PsiPP_WitchHunter_BurningDuration;
 
-var config int PsiPP_KineticWave_EndDiameter_Tiles;
-var config int PsiPP_KineticWave_Length_Tiles;
+
+var config int PsiPP_KineticWave_ConeEndDiameter;
+var config int PsiPP_KineticWave_ConeLength;
 var config int PsiPP_KineticWave_KnockbackDistance;
 var config int PsiPP_KineticWave_DesorientChance;
 var config int PsiPP_KineticWave_DesorientNumTurn;
 var config int PsiPP_KineticWave_AP_Cost;
+var config int PsiPP_KineticWave_Cooldown;
+
 
 static function array<X2DataTemplate> CreateTemplates()
 {
@@ -91,8 +95,6 @@ static function array<X2DataTemplate> CreateTemplates()
 	Templates.AddItem(TR_PsiPP_Fuse());
 	Templates.AddItem(TR_PsiPP_FusePostActivationConcealmentBreaker());
 	Templates.AddItem(TR_PsiPP_ControlledOutburst());
-
-
 
 	return Templates;
 }
@@ -116,12 +118,11 @@ static function X2DataTemplate TR_PsiPP_KineticWave()
 	local X2Effect_ApplyWeaponDamage                PhysicalDamageEffect;
 	local X2Condition_UnitType                      UnitTypeCondition;
 	local X2Effect_Knockback                        KnockbackEffect;
-	local X2AbilityToHitCalc_PercentChance          ApplyChance;
 	local array<name>                               SkipExclusions;
     local X2AbilityToHitCalc_StatCheck_UnitVsUnit	StatContest;
 	local X2Effect_PersistentStatChange      		DisorientedEffect;
-	local X2Effect_PsiPP_Immobilise				ImmobiliseEffect;
-	local X2Condition_AbilityProperty			ImmobiliseCondition;
+	local X2Effect_PsiPP_Immobilise					ImmobiliseEffect;
+	local X2Condition_AbilityProperty				ImmobiliseCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_KineticWave');
 	Template.IconImage = "img:///UILibrary_XPACK_Common.PerkIcons.UIPerk_harborwave";
@@ -151,10 +152,10 @@ static function X2DataTemplate TR_PsiPP_KineticWave()
 	SkipExclusions.AddItem(class'X2AbilityTemplateManager'.default.DisorientedName);
 	Template.AddShooterEffectExclusions(SkipExclusions);
 
-	ApplyChance = new class'X2AbilityToHitCalc_PercentChance';
-	ApplyChance.PercentToHit = 50;
-	Template.AbilityToHitCalc = ApplyChance;
-	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
+	// Chance to hit
+	StatContest = new class'X2AbilityToHitCalc_StatCheck_UnitVsUnit';
+	StatContest.DefenderStat = eStat_Defense;
+	Template.AbilityToHitCalc = StatContest;
 
 	Template.TargetingMethod = class'X2TargetingMethod_Cone';
 
@@ -164,8 +165,8 @@ static function X2DataTemplate TR_PsiPP_KineticWave()
 	Template.AbilityTargetStyle = CursorTarget;
 
 	ConeMultiTarget = new class'X2AbilityMultiTarget_Cone';
-	ConeMultiTarget.ConeEndDiameter = 3 * class'XComWorldData'.const.WORLD_StepSize;
-	ConeMultiTarget.ConeLength = 10 * class'XComWorldData'.const.WORLD_StepSize;
+	ConeMultiTarget.ConeEndDiameter = default.PsiPP_KineticWave_ConeEndDiameter * class'XComWorldData'.const.WORLD_StepSize;
+	ConeMultiTarget.ConeLength = default.PsiPP_KineticWave_ConeLength * class'XComWorldData'.const.WORLD_StepSize;
 	ConeMultiTarget.fTargetRadius = Sqrt(Square(ConeMultiTarget.ConeEndDiameter / 2) + Square(ConeMultiTarget.ConeLength)) * class'XComWorldData'.const.WORLD_UNITS_TO_METERS_MULTIPLIER;
 	ConeMultiTarget.bExcludeSelfAsTargetIfWithinRadius = true;
 	ConeMultiTarget.bLockShooterZ = true;
@@ -183,7 +184,7 @@ static function X2DataTemplate TR_PsiPP_KineticWave()
 	// Knockback 
 	KnockbackEffect = new class'X2Effect_Knockback';
 	KnockbackEffect.KnockbackDistance = default.PsiPP_KineticWave_KnockbackDistance;
-   	KnockbackEffect.ApplyChanceFn = PsiPP_KineticWave_ApplyChance;
+   	KnockbackEffect.ApplyChanceFn = PsiPP_KineticWave_KnockbackChance;
 	KnockbackEffect.OnlyOnDeath = false;
 	KnockbackEffect.TargetConditions.AddItem(UnitTypeCondition);
 	Template.AddMultiTargetEffect(KnockbackEffect);
@@ -210,7 +211,6 @@ static function X2DataTemplate TR_PsiPP_KineticWave()
 
 	Template.CustomFireAnim = 'HL_Psi_ProjectileHigh';
 	Template.bShowActivation = true;
-	Template.ActionFireClass = class'X2Action_Fire_Wave';
 
 	//Template.CinescriptCameraType = "ChosenAssassin_HarborWave";
 //BEGIN AUTOGENERATED CODE: Template Overrides 'HarborWave'
@@ -220,25 +220,36 @@ static function X2DataTemplate TR_PsiPP_KineticWave()
 	return Template;
 }
 
-
-function name PsiPP_KineticWave_ApplyChance(const out EffectAppliedData ApplyEffectParameters, XComGameState_BaseObject kNewTargetState, XComGameState NewGameState)
+function name PsiPP_KineticWave_KnockbackChance(const out EffectAppliedData ApplyEffectParameters, XComGameState_BaseObject kNewTargetState, XComGameState NewGameState)
 {
-	local XComGameStateHistory History;
-	local XComGameState_Unit UnitState;
-	local int ApplyChance;
+	//  this mimics the panic hit roll without actually BEING the panic hit roll
+	local XComGameState_Unit TargetUnit;
+	local name ImmuneName;
+	local int AttackVal, DefendVal, TargetRoll, RandRoll;
 
-	History = `XCOMHISTORY;
-
-	UnitState = XComGameState_Unit(History.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID, eReturnType_Reference, NewGameState.HistoryIndex));
-	ApplyChance = UnitState.GetTemplarFocusLevel() * default.StunStrikeDisorientFocusMultiplier;
-
-	if( `SYNC_RAND_STATIC(100 ) >= ApplyChance)
+	TargetUnit = XComGameState_Unit(kNewTargetState);
+	if( TargetUnit != none )
 	{
-		return 'AA_EffectChanceFailed';
+		foreach class'X2AbilityToHitCalc_PanicCheck'.default.PanicImmunityAbilities(ImmuneName)
+		{
+			if( TargetUnit.FindAbility(ImmuneName).ObjectID != 0 )
+			{
+				return 'AA_UnitIsImmune';
+			}
+		}
+
+		AttackVal = TargetUnit.GetCurrentStat(eStat_PsiOffense);
+		DefendVal = TargetUnit.GetCurrentStat(eStat_Defense);
+		TargetRoll = AttackVal - DefendVal;
+		TargetRoll = Clamp(TargetRoll, 0, 100);
+		RandRoll = `SYNC_RAND_STATIC(100);
+		if( RandRoll < TargetRoll )
+			return 'AA_Success';
 	}
 
-	return 'AA_Success';
+	return 'AA_EffectChanceFailed';
 }
+
 
 // ABILITY NAME : PsiPP_Pillar
 // ABILITY DESC : Summon a Pillar of Psi Energy
@@ -585,7 +596,7 @@ static private function X2AbilityTemplate TR_PsiPP_WitchHunter()
 	Template.bAllowAmmoEffects = false;
 	Template.bAllowBonusWeaponEffects = false;
 	Template.bAllowFreeFireWeaponUpgrade = false;
-	Template.AddTargetEffect(class'X2StatusEffects'.static.CreateBurningStatusEffect(2, 1));
+	Template.AddTargetEffect(class'X2StatusEffects'.static.CreateBurningStatusEffect(default.PsiPP_WitchHunter_BurningDamage, default.PsiPP_WitchHunter_BurningDuration));
 
 	PierceEffect = new class'X2Effect_PsiPP_WitchHunter';
 	PierceEffect.BuildPersistentEffect(1, true, false, false);
@@ -1337,8 +1348,6 @@ static function X2AbilityTemplate TR_PsiPP_MeltArmour()
 	local X2AbilityCooldown				Cooldown;
 	local X2Condition_UnitProperty		TargetProperty;
 	local X2AbilityTrigger_PlayerInput	InputTrigger;
-	local X2Effect_ApplyWeaponDamage	ShredEffect_CV, ShredEffect_MG, ShredEffect_BM;
-	local X2Condition_PsiPP_WeaponTech	WeaponTechCondition_CV, WeaponTechCondition_MG, WeaponTechCondition_BM;
 	local X2Effect_Persistent			AcidEffect;
 	local X2Effect_PsiPP_NeuralNetwork	NetworkEffect;
 	local X2Condition_UnitEffects		UnitEffectsCondition;
@@ -1376,36 +1385,12 @@ static function X2AbilityTemplate TR_PsiPP_MeltArmour()
 	Template.AbilityTriggers.AddItem(InputTrigger);
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;
 
-	WeaponTechCondition_CV = new class'X2Condition_PsiPP_WeaponTech';
-	WeaponTechCondition_CV.WeaponTech = 'conventional';
-	ShredEffect_CV = new class'X2Effect_ApplyWeaponDamage';
-	ShredEffect_CV.DamageTag = 'PsiPP_MeltArmour';
-	ShredEffect_CV.bIgnoreBaseDamage = true;
-	ShredEffect_CV.EffectDamageValue = default.PsiPP_MeltArmour_Damage_CV;
-	ShredEffect_CV.TargetConditions.AddItem(WeaponTechCondition_CV);
-	Template.AddTargetEffect(ShredEffect_CV);
-
-	WeaponTechCondition_MG = new class'X2Condition_PsiPP_WeaponTech';
-	WeaponTechCondition_MG.WeaponTech = 'magnetic';
-	ShredEffect_MG = new class'X2Effect_ApplyWeaponDamage';
-	ShredEffect_MG.DamageTag = 'PsiPP_MeltArmour';
-	ShredEffect_MG.bIgnoreBaseDamage = true;
-	ShredEffect_MG.EffectDamageValue = default.PsiPP_MeltArmour_Damage_MG;
-	ShredEffect_MG.TargetConditions.AddItem(WeaponTechCondition_MG);
-	Template.AddTargetEffect(ShredEffect_MG);
-
-	WeaponTechCondition_BM = new class'X2Condition_PsiPP_WeaponTech';
-	WeaponTechCondition_BM.WeaponTech = 'beam';
-	ShredEffect_BM = new class'X2Effect_ApplyWeaponDamage';
-	ShredEffect_BM.DamageTag = 'PsiPP_MeltArmour';
-	ShredEffect_BM.bIgnoreBaseDamage = true;
-	ShredEffect_BM.EffectDamageValue = default.PsiPP_MeltArmour_Damage_BM;
-	ShredEffect_BM.TargetConditions.AddItem(WeaponTechCondition_BM);
-	Template.AddTargetEffect(ShredEffect_BM);
-
-	AcidEffect = class'X2StatusEffects'.static.CreateAcidBurningStatusEffect(2, 2);
-	AcidEffect.bRemoveWhenSourceDies = false;
-	Template.AddTargetEffect(AcidEffect);
+	class'X2Ability_PsiPPAbilitySet'.static.AddPsiAmpTieredDamageEffects(
+		Template, 
+		default.PsiPP_MeltArmour_Damage_CV,
+		default.PsiPP_MeltArmour_Damage_MG, 
+		default.PsiPP_MeltArmour_Damage_BM, 
+		false, true, false, true);
 
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
 	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_Name, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_Description, Template.IconImage, true,, Template.AbilitySourceName);
@@ -1418,6 +1403,10 @@ static function X2AbilityTemplate TR_PsiPP_MeltArmour()
 	UnitEffectsCondition.AddExcludeEffect(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName, 'AA_DuplicateEffectIgnored');
 	NetworkEffect.TargetConditions.AddItem(UnitEffectsCondition);
 	Template.AddTargetEffect(NetworkEffect);
+
+	AcidEffect = class'X2StatusEffects'.static.CreateAcidBurningStatusEffect(default.PsiPP_MeltArmour_AcidDamage, default.PsiPP_MeltArmour_AcidDuration);
+	AcidEffect.bRemoveWhenSourceDies = false;
+	Template.AddTargetEffect(AcidEffect);
 
 	Template.CustomFireAnim = 'HL_Psi_ProjectileMedium';
 	Template.bShowActivation = false;

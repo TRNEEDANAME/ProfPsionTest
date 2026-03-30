@@ -24,7 +24,7 @@ PsiPP_MindMerge_Desc = "Unit is mind merged and gain boosted stats"
 PsiPP_NeuralNetwork_Name = "Networked"
 PsiPP_NeuralNetwork_Description = "This unit becomes part of the neural network"
 
-PsiPP_ProficiencyTier2Name = "The Gift - Level I"
+PsiPP_ProficiencyTier1Name = "The Gift - Level I"
 PsiPP_ProficiencyTier1Description = "<font color='#CA7200'>LEVEL I</font> grants +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi Offense for every unit in the network.<br>All damaging Psi abilities ignore Armour and Shields, and all Psi Abilities cannot target mechnical units or the Lost."
 
 PsiPP_ProficiencyTier2Name = "The Gift - Level II"
@@ -37,6 +37,11 @@ PsiPP_ProficiencyTier3Description = "<font color='#CA7200'>LEVEL III</font> gran
 
 [X2Effect_PsiPP_NeuralNetwork]
 NeuralNetworkEffectAcquiredString = "<XGParam:StrValue0/!UnitName/> is now part of the neural network."
+
+[X2Effect_PsiPP_NeuralNetwork_Buff]
+NeuralNetworkBuffDynamicDescription = "Number of Networked units: <font color='#932EAA'>{COUNT}</font>. Each Networked unit grants <font color='#932EAA'>{PER_UNIT}</font> Psi Offense for a total bonus of <font color='#08861d'>{TOTAL}</font>."
+NeuralNetworkBuffTier2Description = "Tier II: dead Networked units provide +<font color='#932EAA'>{TIER2}</font> Psi Offense."
+NeuralNetworkBuffTier3Description = "Tier III: each Networked unit provides +<font color='#932EAA'>{TIER3}</font> Psi Offense."
 
 [X2Effect_PsiPP_HiveMind]
 FriendlyName = "Hive Mind"

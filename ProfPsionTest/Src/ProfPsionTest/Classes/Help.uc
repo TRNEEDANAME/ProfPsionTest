@@ -653,7 +653,6 @@ final static function WitchHunt_BuildVisualization(XComGameState VisualizeGameSt
 	local array<X2Action>					FindActions;
 	local X2Action							FindAction;
 	local X2Action							ChildAction;
-	local VisualizationActionMetadata		ActionMetadata;
 	local X2Action_MarkerNamed				EmptyAction;
 	local X2Action_ApplyWeaponDamageToTerrain			DamageTerrainAction;
 
@@ -667,8 +666,6 @@ final static function WitchHunt_BuildVisualization(XComGameState VisualizeGameSt
 	foreach FindActions(FindAction)
 	{
 		DamageTerrainAction = X2Action_ApplyWeaponDamageToTerrain(FindAction);
-		ActionMetadata = DamageTerrainAction.Metadata;
-
 		foreach DamageTerrainAction.ChildActions(ChildAction)
 		{
 			VisMgr.ConnectAction(ChildAction, VisMgr.BuildVisTree, false, DamageTerrainAction);

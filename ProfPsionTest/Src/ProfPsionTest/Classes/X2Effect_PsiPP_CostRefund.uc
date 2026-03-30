@@ -60,7 +60,7 @@ function bool PostAbilityCostPaid(XComGameState_Effect EffectState, XComGameStat
 
     //check and bail if we reached our limit .. limit is hardcoded at 1, and the activation doesn't count, should never get this, safety net
 	SourceUnit.GetUnitValue('EmbraceVoid_Uses', CountUnitValue);
-	if (MaxRefundsPerTurn >= 0 && CountUnitValue.fValue >= MaxRefundsPerTurn)
+	if (MaxRefundsPerTurn > 0 && CountUnitValue.fValue >= MaxRefundsPerTurn)
 	{
    		`LOG("Embrace Void FAIL Max Refunds Breached :: " $kAbility.GetMyTemplateName() ,class'X2Ability_PsiPPAbilitySet'.default.bLog,'EmbraceVoid_ERROR');
         return false;
@@ -141,7 +141,7 @@ function bool PostAbilityCostPaid(XComGameState_Effect EffectState, XComGameStat
 }
 
 //---------------------------------------------------------------------------------------
-//match the EmbraceVoid array set up in items (any gem ability), check source and target conditions match effect state/ability
+//match the EmbraceVoid array set up, check source and target conditions match effect state/ability
 //CBAC will check for this effect active and change the colour to set config
 //---------------------------------------------------------------------------------------
 

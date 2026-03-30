@@ -17,7 +17,7 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 		return;
 	}
 
-	PsiOffense = TargetUnit.GetCurrentStat(eStat_PsiOffense);
+	PsiOffense = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetEffectivePsiOffenseForUnit(TargetUnit);
 	DesiredBonus = PsiOffense / 4;
 	if (DesiredBonus < 0)
 	{

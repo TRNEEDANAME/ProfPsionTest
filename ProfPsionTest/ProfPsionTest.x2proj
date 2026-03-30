@@ -77,7 +77,7 @@
     <Content Include="Src\ProfPsionTest\Classes\X2Condition_PsiPP_ValidAbilityName.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_CooldownReset.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_ActionPoint.uc" />
-    <Content Include="Src\ProfPsionTest\Classes\X2EventListener_PsiPP_StunAfterTurnEnd.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2EventListener_PsiPP_Events.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Condition_PsiPP_ComeBackToMe.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Condition_PsiPP_ExcludeCharacterTemplates.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2TargetingMethod_PsiPP_Overkill.uc" />
@@ -116,5 +116,15 @@
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_Pillar.uc" />
     <Content Include="Content\TR_PsiPP.upk" />
     <Content Include="Content\TR_PsiPP_PerkContent.upk" />
+    <Content Include="Content\TR_PsiPP_Content_Soulburn.upk" />
+    <Content Include="Content\TR_PsiPP_Content_Fuse.upk" />
+    <Content Include="Content\TR_PsiPP_Content_Immobilise.upk" />
+    <Content Include="Content\TR_PsiPP_Content_PowerOfMany.upk" />
+    <Content Include="Content\TR_PsiPP_Content_Stasis.upk" />
+    <Content Include="Content\TR_PsiPP_Content_VoidCall.upk" />
+    <Content Include="Config\XComPsionicsExMachina_Abilities.ini" />
+    <Content Include="Src\ProfPsionTest\Classes\X2EventListener_PsiPP_StunAfterTurnEnd.uc" />
+    <Content Include="Content\PsiPP_PsiSpecialist.upk" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_PowerOfManyBurst.uc" />
   </ItemGroup>
 </Project>
