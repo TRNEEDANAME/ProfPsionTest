@@ -290,7 +290,7 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
     `CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_ProfAbility'); //Start of your template, rename as above
 
 	Template.AbilitySourceName = 'eAbilitySource_Perk';
-	Template.IconImage = "img:///UILibrary_MZChimeraIcons.Ability_FieldTeam"; //Image of your ability
+	Template.IconImage = "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork"; //Image of your ability
 	Template.eAbilityIconBehaviorHUD = EAbilityIconBehavior_NeverShow; //When to show the icon on the HUD, change as needed
 	Template.Hostility = eHostility_Neutral;
 	Template.AbilityTargetStyle = default.SelfTarget;
@@ -540,7 +540,7 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn()
 
 	//Applies NeuralNetwork Effect and reduce Will of target
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
-	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork", true, , Template.AbilitySourceName);
 	NetworkEffect.BuildPersistentEffect(1, true, true, false);
 	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
@@ -697,7 +697,7 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 
 	// Extra effects
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
-	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork", true, , Template.AbilitySourceName);
 	NetworkEffect.BuildPersistentEffect(1, true, false, true);
 	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
@@ -913,7 +913,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 
 	// Add network
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
-	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork", true, , Template.AbilitySourceName);
 	NetworkEffect.BuildPersistentEffect(1, true, false, true);
 	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
@@ -1331,7 +1331,7 @@ static function X2DataTemplate TR_PsiPP_Immobilise()
 
 	// Add network
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
-	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork", true, , Template.AbilitySourceName);
 	NetworkEffect.BuildPersistentEffect(1, true, false, true);
 	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
@@ -1432,7 +1432,7 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog()
 
 	// Add Network effect
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
-	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork", true, , Template.AbilitySourceName);
 	NetworkEffect.BuildPersistentEffect(1, true, false, true);
 	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
@@ -1528,7 +1528,7 @@ static function X2AbilityTemplate TR_PsiPP_Restoration()
 
 	// Add Network effect
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
-	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork", true, , Template.AbilitySourceName);
 	NetworkEffect.BuildPersistentEffect(1, true, false, true);
 	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
@@ -2792,7 +2792,7 @@ static function X2AbilityTemplate TR_PsiPP_TurnUndead_Corpse()
 	Template.AddTargetEffect(SpawnZombieEffect);
 
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
-	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork", true, , Template.AbilitySourceName);
 	NetworkEffect.BuildPersistentEffect(1, true, false, true);
 	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
@@ -2989,7 +2989,7 @@ static function X2AbilityTemplate TR_PsiPP_MindControl()
 	Template.DisplayTargetHitChance = true;
 
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
-	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork", true, , Template.AbilitySourceName);
 	NetworkEffect.BuildPersistentEffect(1, true, false, true);
 	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
@@ -3214,7 +3214,7 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch()
 	Template.AddMultiTargetEffect(BurningEffect);
 
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
-	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork", true, , Template.AbilitySourceName);
 	NetworkEffect.BuildPersistentEffect(1, true, false, true);
 	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
@@ -3400,7 +3400,7 @@ static function X2AbilityTemplate TR_PsiPP_MassHysteria()
 	Template.AddMultiTargetEffect(NeuralInhibitionEffect);
 
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
-	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, Template.IconImage, true, , Template.AbilitySourceName);
+	NetworkEffect.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork", true, , Template.AbilitySourceName);
 	NetworkEffect.BuildPersistentEffect(1, true, false, true);
 	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;

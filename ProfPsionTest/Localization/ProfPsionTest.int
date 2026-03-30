@@ -3,18 +3,6 @@
 bConsumeAllPoints_True = "is not turn ending."
 bConsumeAllPoints_False = "ends the turn."
 
-bUnitHasAbility_ProfT3_True = "The cooldown of all abilities is reduced by <font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier3_CooldownReduction_ABH/></font> for every 3 Networked units and the Networked units now give +<font color='#932EAA'><Ability:PsiPP_ProfTier3_PsiOffenseBuff_ABH/></font> Psi Offense."
-
-bUnitHasAbility_ProfT3_False = "Networked units give +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi Offense."
-
-bUnitHasAbility_ProfT2_True = "You have a damage boost of {BONUS} for every 2 Networked units."
-bUnitHasAbility_ProfT2_False = ""
-bUnitHasAbility_ProfT2_Prefix = "You have a damage boost of"
-bUnitHasAbility_ProfT2_Suffix = " for every 2 Networked units."
-
-bUnitHasAbility_Restoration_ProfT2_Prefix = "You have a heal boost of"
-bUnitHasAbility_Restoration_ProfT2_Suffix = " for every 2 Networked units."
-
 bPreventTargetToTeleport_True = " Prevents units from teleporting upon taking damage."
 bPreventTargetToTeleport_False = "."
 
