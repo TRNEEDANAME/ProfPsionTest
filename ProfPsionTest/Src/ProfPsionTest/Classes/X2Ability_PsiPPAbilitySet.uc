@@ -278,7 +278,6 @@ static function array<X2DataTemplate> CreateTemplates()
 
 static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 {
-
 	local X2AbilityTemplate										Template;
 	local X2Condition_WOTC_APA_TargetRankRequirement			RankCondition1, RankCondition2, RankCondition2AndUp, RankCondition3;
 	local X2Effect_WOTC_APA_AddAbilitiesToTarget				AbilityEffect1, AbilityEffect2, AbilityEffect3;
@@ -289,7 +288,7 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 
     `CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_ProfAbility'); //Start of your template, rename as above
 
-	Template.AbilitySourceName = 'eAbilitySource_Perk';
+	Template.AbilitySourceName = 'eAbilitySource_Psionic';
 	Template.IconImage = "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork"; //Image of your ability
 	Template.eAbilityIconBehaviorHUD = EAbilityIconBehavior_NeverShow; //When to show the icon on the HUD, change as needed
 	Template.Hostility = eHostility_Neutral;

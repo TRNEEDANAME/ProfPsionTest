@@ -565,7 +565,7 @@ static private function X2AbilityTemplate TR_PsiPP_WitchHunter()
 
 	// Icon Setup
 	Template.IconImage = "img:///UILibrary_MZChimeraIcons.Ammo_Dragon";
-	Template.AbilitySourceName = 'eAbilitySource_Perk';	
+	Template.AbilitySourceName = 'eAbilitySource_Psionic';	
 	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_NeverShow;
 	// Targeting and Triggering
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;
