@@ -264,7 +264,8 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 			" EffectivePsi=" $ EffectivePsi, class'X2Ability_PsiPPAbilitySet'.default.bLog);
 	}
 
-	SourceUnit.SetUnitFloatValue(default.ConnectedPsiBonusUnitValueName, DesiredConnectedBonus, eCleanup_BeginTactical);
+    SourceUnit.ModifyCurrentStat(DesiredConnectedBonus, eStat_PsiOffense)
+	//SourceUnit.SetUnitFloatValue(default.ConnectedPsiBonusUnitValueName, DesiredConnectedBonus, eCleanup_BeginTactical);
 	return DeltaBonus != 0 || int(ExistingBonusValue.fValue) != DesiredConnectedBonus;
 }
 
