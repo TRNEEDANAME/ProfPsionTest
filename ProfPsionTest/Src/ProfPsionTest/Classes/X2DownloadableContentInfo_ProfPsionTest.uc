@@ -299,7 +299,8 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_MindControl_ConsumeAllPoints_ABH':
 			OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindControl_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False;
 			return true;
-
+		case 'PsiPP_MindControl_AmountMoveActionPointsGranted_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindControl_AmountMoveActionPointsGranted); return true;
+		
 		//! MAJOR ABILITIES
 		// Soul Scorch
 		case 'PsiPP_SoulScorch_DistanceBetweenTargets': OutString = GetSoulScorchDistanceTilesString(); return true;
