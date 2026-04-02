@@ -603,7 +603,6 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 	local X2AbilityToHitCalc_PsiPP_VoidCall StatContest;
 	local X2AbilityTarget_Single             SingleTarget;
 	local X2Condition_UnitProperty           UnitPropertyCondition;
-	local X2Condition_UnitImmunities	     UnitImmunityCondition;
 	local X2AbilityCooldown                  Cooldown;
 	local X2Effect_PersistentStatChange      DisorientedEffect;
 	local X2Effect_Panicked                  PanicEffect;
@@ -649,11 +648,6 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
 
-	// Immunity check
-	UnitImmunityCondition = new class'X2Condition_UnitImmunities';
-	UnitImmunityCondition.AddExcludeDamageType('Mental');
-	UnitImmunityCondition.bOnlyOnCharacterTemplate = false;
-
 	// Desorient effect
 	DisorientedEffect = class'X2StatusEffects'.static.CreateDisorientedStatusEffect();
 	DisorientedEffect.iNumTurns = default.PsiPP_VoidCall_Desorient_NumTurns;
@@ -661,7 +655,7 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 	Template.AddTargetEffect(DisorientedEffect);
 
 	//  Stunned effect
-	StunEffect = class'X2StatusEffects'.static.CreateStunnedStatusEffect(default.PsiPP_VoidCall_Stun_NumTurns, 100, false);
+	StunEffect = class'X2StatusEffects'.static.CreateStunnedStatusEffect(2, default.PsiPP_VoidCall_Stun_NumTurns);
 	StunEffect.bRemoveWhenSourceDies = false;
 	StunEffect.ApplyChanceFn = TR_PsiPP_VoidCall_StunChance;
 	Template.AddTargetEffect(StunEffect);
@@ -676,13 +670,6 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 	NeuralInhibitionEffect.NeuralInhibitionCooldownTurns = 2;
 	Template.AddTargetEffect(NeuralInhibitionEffect);
 
-	Template.AbilityTargetConditions.AddItem(UnitImmunityCondition);
-	SingleTarget = new class'X2AbilityTarget_Single';
-	SingleTarget.bShowAOE = false;
-	Template.AbilityTargetStyle = SingleTarget;
-	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
-	Template.DisplayTargetHitChance = true;
-
 	// Fire anim
 	Template.bShowActivation = false;
 	Template.CustomFireAnim = 'HL_Psi_MindControl';
@@ -696,13 +683,8 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 	Template.Hostility = eHostility_Offensive;
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
 
-	// concealment rules or smth...
-	Template.SuperConcealmentLoss = class'X2AbilityTemplateManager'.default.SuperConcealmentStandardShotLoss;
-	Template.ChosenActivationIncreasePerUse = class'X2AbilityTemplateManager'.default.StandardShotChosenActivationIncreasePerUse;
-	Template.LostSpawnIncreasePerUse = class'X2AbilityTemplateManager'.default.StandardShotLostSpawnIncreasePerUse;
 	Template.bFrameEvenWhenUnitIsHidden = true;
 	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";
-
 
 	// Extra effects
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
@@ -1376,7 +1358,6 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog()
 	local X2Effect_PsiPP_NeuralNetwork				NetworkEffect;
 	local X2AbilityToHitCalc_StatCheck_UnitVsUnit 	StatContest;
 	local X2Effect_PsiPP_DodgeLoss	        		DodgeLoss;
-	local X2Effect_Stunned                  		StunnedEffect;
 	local X2Condition_UnitType              		UnitTypeCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_SmotheringFog');
@@ -1448,10 +1429,6 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog()
 	NetworkEffect.bApplyOnHit = true;
 	NetworkEffect.bApplyOnMiss = true;
 	Template.AddTargetEffect(NetworkEffect);
-
-	StunnedEffect = class'X2StatusEffects'.static.CreateStunnedStatusEffect(2, 100, false);
-	StunnedEffect.bRemoveWhenSourceDies = false;
-	Template.AddTargetEffect(StunnedEffect);
 
 	Template.bFrameEvenWhenUnitIsHidden = true;
 	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";
@@ -3348,7 +3325,7 @@ static function X2AbilityTemplate TR_PsiPP_MassHysteria()
 	Template.AddTargetEffect(DisorientedEffect);
 	Template.AddMultiTargetEffect(DisorientedEffect);
 
-	StunEffect = class'X2StatusEffects'.static.CreateStunnedStatusEffect(default.PsiPP_VoidCall_Stun_NumTurns, 100, false);
+	StunEffect = class'X2StatusEffects'.static.CreateStunnedStatusEffect(2, default.PsiPP_VoidCall_Stun_NumTurns);
 	StunEffect.bRemoveWhenSourceDies = false;
 	StunEffect.ApplyChanceFn = TR_PsiPP_VoidCall_StunChance;
 	Template.AddTargetEffect(StunEffect);
