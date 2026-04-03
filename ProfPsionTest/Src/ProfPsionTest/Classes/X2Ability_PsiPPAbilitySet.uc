@@ -1516,7 +1516,7 @@ static function X2AbilityTemplate TR_PsiPP_Restoration()
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
 	NetworkEffect.SetDisplayInfo(ePerkBuff_Penalty, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork", true, , Template.AbilitySourceName);
 	NetworkEffect.BuildPersistentEffect(1, true, false, true);
-	NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
+	//NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
 	NetworkEffect.bApplyOnHit = true;
 	NetworkEffect.bApplyOnMiss = true;
@@ -3124,7 +3124,7 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch()
 		true,
 		default.PsiPP_SoulBurn_BypassSustain);
 
-	AddPsiAmpTieredSoulScorchFalloffDamageEffects(
+	AddPsiAmpTieredSoulScorchFalloffDamageEffect(
 		Template,
 		SoulScorchDamageCV,
 		SoulScorchDamageMG,
