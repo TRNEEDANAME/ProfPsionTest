@@ -96,7 +96,7 @@ function name NeuralInhibition_ApplyChance(const out EffectAppliedData ApplyEffe
 DefaultProperties
 {
 	bApplyOnHit = true
-	bApplyOnMiss = true
+	bApplyOnMiss = false
 	EffectName = "PsiPP_NeuralInhibition"
 	DuplicateResponse = eDupe_Ignore
 	bRemoveWhenTargetDies = true

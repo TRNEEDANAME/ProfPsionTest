@@ -1,4 +1,4 @@
-class X2Ability_PsiPP_AWC extends X2Ability config(PsiPPSkills);
+class X2Ability_PsiPP_AWC extends X2Ability config(PsiPPSkills_AWC);
 
 
 var config int PsiPP_Refocus_AimBuff, PsiPP_Refocus_WillBuff, PsiPP_Refocus_PsiBuff;

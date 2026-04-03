@@ -12,7 +12,7 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 	local int TargetUnit_Dodge;
 	local int TargetUnit_DodgeNull;
 
-	//ensure the ability exsists?
+	//ensure the ability exsists
 	Ability = XComGameState_Ability(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.AbilityStateObjectRef.ObjectID));
 	if (Ability == none)
 	{
