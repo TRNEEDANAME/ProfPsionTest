@@ -87,10 +87,11 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_NeuralNetworkTier3_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_PsiBuff); return true;
 		case 'PsiPP_NeuralNetwork_PerUnitPsiBuff_ABH': OutString = string(class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetPerUnitPsiBonusForUnit(SourceUnit)); return true;
 		case 'PsiPP_NeuralNetworkTier2_DamageBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuff); return true;
+		case 'PsiPP_NeuralNetworkTier2_TotalDamage_ABH': OutString = GetNeuralNetworkTier2TotalDamageString(SourceUnit); return true;
 		case 'PsiPP_NeuralNetwork_NumOfUnits_ABH': OutString = string(GetNeuralNetworkUnitCount(SourceUnit)); return true;
 		case 'PsiPP_NeuralNetwork_TotalPsiBuff_ABH': OutString = string(class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetConnectedPsiBonusForUnit(SourceUnit)); return true;
 		case 'PsiPP_NeuralNetworkTier2_Line_ABH':
-			if (bUnitHasAbility_ProfT2 || bUnitHasAbility_ProfT3)
+			if (bUnitHasAbility_ProfT2)
 			{
 				OutString = class'X2Effect_PsiPP_NeuralNetwork_Buff'.default.NeuralNetworkBuffTier2Description;
 				OutString = Repl(OutString, "{TIER2}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff), false);
@@ -579,6 +580,24 @@ static private function string GetProficiencyTier2BonusDamageString(XComGameStat
 
 	NetworkCount = GetNeuralNetworkUnitCount(SourceUnit);
 	return string((NetworkCount / 2) * PerTwoUnitsBonus);
+}
+
+static private function string GetNeuralNetworkTier2TotalDamageString(XComGameState_Unit SourceUnit)
+{
+	local int NetworkCount;
+	local int PerThresholdBonus;
+	local int ThresholdUnits;
+
+	PerThresholdBonus = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuff;
+	ThresholdUnits = Max(1, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits);
+
+	if (PerThresholdBonus <= 0 || SourceUnit == none)
+	{
+		return "0";
+	}
+
+	NetworkCount = GetNeuralNetworkUnitCount(SourceUnit);
+	return string((NetworkCount / ThresholdUnits) * PerThresholdBonus);
 }
 
 static private function string GetDamageRangeString(WeaponDamageValue DamageValue)

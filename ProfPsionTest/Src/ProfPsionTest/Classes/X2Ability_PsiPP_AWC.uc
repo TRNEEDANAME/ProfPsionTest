@@ -115,7 +115,6 @@ static function X2AbilityTemplate TR_PsiPP_KineticWave()
 	local X2AbilityMultiTarget_Cone         ConeMultiTarget;
 	local X2AbilityCooldown					Cooldown;
 	local X2Effect_Knockback                KnockbackEffect;
-	local array<name>                       SkipExclusions;
 	local X2Effect_PersistentStatChange     DisorientedEffect;
 	local X2Effect_PsiPP_Immobilise			ImmobiliseEffect;
 	local X2Condition_AbilityProperty		ImmobiliseCondition;
@@ -151,7 +150,6 @@ static function X2AbilityTemplate TR_PsiPP_KineticWave()
 	KnockbackEffect.KnockbackDistance = default.PsiPP_KineticWave_KnockbackDistance;
    	KnockbackEffect.ApplyChanceFn = PsiPP_KineticWave_KnockbackChance;
 	KnockbackEffect.OnlyOnDeath = false;
-	KnockbackEffect.TargetConditions.AddItem(UnitTypeCondition);
 	Template.AddMultiTargetEffect(KnockbackEffect);
 
 	// Desorient effect

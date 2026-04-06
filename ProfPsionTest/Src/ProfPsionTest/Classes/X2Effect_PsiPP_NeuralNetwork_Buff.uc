@@ -20,14 +20,15 @@ simulated private function UpdateDynamicDisplayInfo(XComGameState_Unit SourceUni
 
 	Tier2LineText = default.NeuralNetworkBuffTier2Description;
 	Tier2LineText = Repl(Tier2LineText, "{TIER2}", "<Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/>", false);
-	Tier2LineText = Repl(Tier2LineText, "{TIER2_DAMAGE}", "<Ability:PsiPP_NeuralNetworkTier2_DamageBuff_ABH/>", false);
+	Tier2LineText = Repl(Tier2LineText, "{TOTAL_TIER2_DAMAGE}", "<Ability:PsiPP_NeuralNetworkTier2_TotalDamage_ABH/>", false);
+	`LOG("NeuralNetworkBuff Tier2 Display: NumNetworkedUnits=" @ NumNetworkedUnits @ " DamageBuffAmountUnits=" @ class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits @ " DamageBuff=" @ class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuff @ " Using ABH total damage tag", class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
 
 	Tier3LineText = default.NeuralNetworkBuffTier3Description;
 	Tier3LineText = Repl(Tier3LineText, "{TIER3}", "<Ability:PsiPP_NeuralNetworkTier3_PsiBuff_ABH/>", false);
 	Tier3LineText = Repl(Tier3LineText, "{TIER3_COOLDOWN}", "<Ability:PsiPP_NeuralNetworkTier3_CooldownReduction_ABH/>", false);
 
-	DescriptionText $= "<br/><Ability:PsiPP_NeuralNetworkTier2_Line_ABH/>";
-	DescriptionText $= "<br/><Ability:PsiPP_NeuralNetworkTier3_Line_ABH/>";
+	DescriptionText $= "<br/>" $ Tier2LineText;
+	DescriptionText $= "<br/>" $ Tier3LineText;
 
 	SetDisplayInfo(
 		ePerkBuff_Passive,
@@ -201,6 +202,7 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 	local int DeltaBonus;
 	local int EffectivePsi;
 	local array<StateObjectReference> NetworkedEnemyRefs;
+	local int InferredNetworkCount;
 
 	History = `XCOMHISTORY;
 	SourceUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
@@ -223,6 +225,9 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 		return false;
 	}
 
+	// Get existing bonus to infer last known network state
+	SourceUnit.GetUnitValue(default.ConnectedPsiBonusUnitValueName, ExistingBonusValue);
+	
 	NumNetworkedUnits = 0;
 	class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(ApplyEffectParameters.SourceStateObjectRef, NetworkedEnemyRefs, -1, NewGameState);
 	NumNetworkedUnits = NetworkedEnemyRefs.Length;
@@ -236,6 +241,21 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 		DeadNetworkBonus = NumDeadNetworkedUnits * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff;
 	}
 
+	// Validate network count against existing state to catch stale reads during event cascades
+	if (PerUnitBonus > 0)
+	{
+		InferredNetworkCount = int(ExistingBonusValue.fValue - DeadNetworkBonus) / PerUnitBonus;
+		// If gathered count drops suddenly while existing bonus is non-zero, it's likely a stale read
+		// Only accept it if we're actually losing units or if this is the initial calculation
+		if (NumNetworkedUnits == 0 && ExistingBonusValue.fValue > 0 && (NumDeadNetworkedUnits == 0) && InferredNetworkCount > 0)
+		{
+			`log("NeuralNetworkBuff: Rejecting stale network count=0 for unit=" $ SourceUnit.ObjectID $ 
+				" existing=" $ int(ExistingBonusValue.fValue) $ " inferred=" $ InferredNetworkCount, 
+				class'X2Ability_PsiPPAbilitySet'.default.bLog);
+			return false;
+		}
+	}
+
 	DesiredConnectedBonus = (NumNetworkedUnits * PerUnitBonus) + DeadNetworkBonus;
 	UpdateDynamicDisplayInfo(
 		SourceUnit,
@@ -245,7 +265,6 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 		class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff,
 		class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_PsiBuff);
 
-	SourceUnit.GetUnitValue(default.ConnectedPsiBonusUnitValueName, ExistingBonusValue);
 	DeltaBonus = DesiredConnectedBonus - int(ExistingBonusValue.fValue);
 
 	`log("NeuralNetworkBuff: Unit=" $ SourceUnit.ObjectID $
@@ -265,9 +284,18 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 		SourceUnit.SetCurrentStat(eStat_PsiOffense, EffectivePsi );
 		`log("Unit=" $ SourceUnit.ObjectID $ " PostSetEffectivePsi=" $ SourceUnit.GetCurrentStat(eStat_PsiOffense), class'X2Ability_PsiPPAbilitySet'.default.bLog);
 	}
+	else if (DeltaBonus < 0)
+	{
+		// Handle decrease in bonus (e.g., networkcount dropped)
+		EffectivePsi = SourceUnit.GetCurrentStat(eStat_PsiOffense) + DeltaBonus;
+		`log("NeuralNetworkBuff: Unit=" $ SourceUnit.ObjectID $
+			" Reducing EffectivePsi=" $ EffectivePsi, class'X2Ability_PsiPPAbilitySet'.default.bLog);
+		SourceUnit.SetCurrentStat(eStat_PsiOffense, EffectivePsi);
+	}
 	`log("Unit=" $ SourceUnit.ObjectID $ " Unit base psi=" $ SourceUnit.GetCurrentStat(eStat_PsiOffense) $ " Desired psi=" $ EffectivePsi, class'X2Ability_PsiPPAbilitySet'.default.bLog);
 
-	//SourceUnit.SetUnitFloatValue(default.ConnectedPsiBonusUnitValueName, DesiredConnectedBonus, eCleanup_BeginTactical);
+	// Update the unit value to track current bonus, so we only return true for actual changes
+	SourceUnit.SetUnitFloatValue(default.ConnectedPsiBonusUnitValueName, DesiredConnectedBonus, eCleanup_BeginTactical);
 	return DeltaBonus != 0 || int(ExistingBonusValue.fValue) != DesiredConnectedBonus;
 }
 
@@ -284,15 +312,10 @@ function RegisterForEvents(XComGameState_Effect EffectGameState)
 
 static function EventListenerReturn RefreshNeuralNetworkPsiBonus(Object EventData, Object EventSource, XComGameState NewGameState, Name EventID, Object CallbackData)
 {
-	local XComGameStateHistory History;
-	local XComGameState ChangeState;
-	local XComGameState_Effect EffectState;
-	local XComGameState_Effect MutableEffectState;
 	local X2Effect_PsiPP_NeuralNetwork_Buff BuffEffect;
 	local XComGameState_Unit SourceUnit;
-	local bool bHasChanges;
+	local XComGameState_Effect EffectState;
 
-	History = `XCOMHISTORY;
 	EffectState = XComGameState_Effect(CallbackData);
 	if (EffectState == none || EffectState.bRemoved)
 	{
@@ -311,20 +334,11 @@ static function EventListenerReturn RefreshNeuralNetworkPsiBonus(Object EventDat
 		`log("NeuralNetworkBuff: Refresh event for unit=" $ SourceUnit.ObjectID, class'X2Ability_PsiPPAbilitySet'.default.bLog);
 	}
 
-	ChangeState = class'XComGameStateContext_ChangeContainer'.static.CreateChangeState("PsiPP_RefreshNeuralNetworkPsiBonus");
-	MutableEffectState = XComGameState_Effect(ChangeState.ModifyStateObject(class'XComGameState_Effect', EffectState.ObjectID));
-	if (MutableEffectState != none)
+	// Use NewGameState directly to ensure consistent network state visibility
+	// This prevents stale game state snapshots that cause alternating unit counts
+	if (NewGameState != none)
 	{
-		bHasChanges = BuffEffect.RecalculateCasterConnectedPsiBonus(MutableEffectState.ApplyEffectParameters, ChangeState);
-	}
-
-	if (bHasChanges)
-	{
-		`TACTICALRULES.SubmitGameState(ChangeState);
-	}
-	else
-	{
-		History.CleanupPendingGameState(ChangeState);
+		BuffEffect.RecalculateCasterConnectedPsiBonus(EffectState.ApplyEffectParameters, NewGameState);
 	}
 
 	return ELR_NoInterrupt;

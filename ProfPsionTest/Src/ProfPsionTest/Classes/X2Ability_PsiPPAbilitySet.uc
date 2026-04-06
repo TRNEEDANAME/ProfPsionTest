@@ -244,7 +244,7 @@ static function array<X2DataTemplate> CreateTemplates()
 
 	// Prof ability
 	Templates.AddItem(TR_PsiPP_ProfAbility()); //Perk included : Neural network, SoulBurn
-	Templates.AddItem(TR_PsiPP_NeuralNetwork());
+	//Templates.AddItem(TR_PsiPP_NeuralNetwork());
 	Templates.AddItem(TR_PsiPP_ProficiencyTier2());
 	Templates.AddItem(TR_PsiPP_ProficiencyTier3());
 	Templates.AddItem(TR_PsiPP_ShieldedMind());
@@ -356,11 +356,13 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	TierDisplayEffect1 = new class'X2Effect_Persistent';
 	TierDisplayEffect1.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier1Name, default.PsiPP_ProficiencyTier1Description, Template.IconImage, true, , Template.AbilitySourceName);
 	TierDisplayEffect1.TargetConditions.AddItem(RankCondition1); //Tier 1 display effect
+	TierDisplayEffect1.EffectName = 'PsiPP_Proficiency_Display';
+	TierDisplayEffect1.DuplicateResponse = eDupe_Ignore;
 	Template.AddTargetEffect(TierDisplayEffect1);
 
 	AbilityEffect2 = new class'X2Effect_WOTC_APA_AddAbilitiesToTarget';
 	AbilityEffect2.AddAbilities.AddItem('PsiPP_ProficiencyTier2');
-	AbilityEffect2.TargetConditions.AddItem(RankCondition2); //Tier 2 ability
+	AbilityEffect2.TargetConditions.AddItem(RankCondition2AndUp); //Tier 2 ability
 	Template.AddTargetEffect(AbilityEffect2);
 
 	DamageModifier = new class'X2Effect_PsiPP_ProficiencyTier2';
@@ -370,7 +372,9 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 
 	TierDisplayEffect2 = new class'X2Effect_Persistent';
 	TierDisplayEffect2.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier2Name, default.PsiPP_ProficiencyTier2Description, Template.IconImage, true,, Template.AbilitySourceName);
-	TierDisplayEffect2.TargetConditions.AddItem(RankCondition2); //Tier 2 display effect
+	TierDisplayEffect2.TargetConditions.AddItem(RankCondition2AndUp); //Tier 2 display effect
+	TierDisplayEffect2.EffectName = 'PsiPP_Proficiency_Display';
+	TierDisplayEffect2.DuplicateResponse = eDupe_Ignore;
 	Template.AddTargetEffect(TierDisplayEffect2);
 
 	AbilityCooldownDecrease = new class'X2Effect_PsiPP_ProficiencyTier3';
@@ -381,6 +385,8 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	TierDisplayEffect3 = new class'X2Effect_Persistent';
 	TierDisplayEffect3.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier3Name, default.PsiPP_ProficiencyTier3Description, Template.IconImage, true,, Template.AbilitySourceName);
 	TierDisplayEffect3.TargetConditions.AddItem(RankCondition3); //Tier 3 display effect
+	TierDisplayEffect3.EffectName = 'PsiPP_Proficiency_Display';
+	TierDisplayEffect3.DuplicateResponse = eDupe_Ignore;
 	Template.AddTargetEffect(TierDisplayEffect3);
 
 	AbilityEffect3 = new class'X2Effect_WOTC_APA_AddAbilitiesToTarget';
@@ -617,7 +623,6 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 	local X2AbilityTemplate                  Template;
 	local X2AbilityCost_ActionPoints         ActionPointCost;
 	local X2AbilityToHitCalc_PsiPP_VoidCall StatContest;
-	local X2AbilityTarget_Single             SingleTarget;
 	local X2Condition_UnitProperty           UnitPropertyCondition;
 	local X2AbilityCooldown                  Cooldown;
 	local X2Effect_PersistentStatChange      DisorientedEffect;
@@ -661,6 +666,10 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
 	Template.AbilityTargetConditions.AddItem(UnitTypeCondition);
 	Template.AbilityMultiTargetConditions.AddItem(UnitTypeCondition);
+
+	Template.AbilityTargetStyle = default.SimpleSingleTarget;
+	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
+	Template.DisplayTargetHitChance = true;
 
 	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
@@ -800,7 +809,6 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 	local X2Effect_PersistentStatChange     MindMergeEffect_CV;
 	local X2Effect_PersistentStatChange     MindMergeEffect_MG;
 	local X2Effect_PersistentStatChange     MindMergeEffect_BM;
-	local X2Condition_UnitEffects           ExcludeEffectsCondition;
 	local X2Condition_UnitType              UnitTypeCondition;
 	local X2Condition_UnitEffectsApplying 	ApplyingEffectsCondition;
 	local X2Effect_Persistent 				TetherEffect;
@@ -1790,17 +1798,17 @@ function bool PsiPP_Disconnect_DamagePreview(XComGameState_Ability AbilityState,
 	if (WeaponTemplate.WeaponTech == 'beam')
 	{
 		TierDamage = default.PsiPP_Disconnect_Damage_BM;
-		`LOG("Disconnect Damage Preview: Beam weapon detected, using BM damage values.", default.bLog, 'PsiPP_Psion');
+		`LOG("Disconnect Damage Preview: Beam weapon detected, using BM damage values.", default.bLog, 'PsiPP_PsiSpecialist');
 	}
 	else if (WeaponTemplate.WeaponTech == 'magnetic')
 	{
 		TierDamage = default.PsiPP_Disconnect_Damage_MG;
-		`LOG("Disconnect Damage Preview: Magnetic weapon detected, using MG damage values.", default.bLog, 'PsiPP_Psion');
+		`LOG("Disconnect Damage Preview: Magnetic weapon detected, using MG damage values.", default.bLog, 'PsiPP_PsiSpecialist');
 	}
 	else
 	{
 		TierDamage = default.PsiPP_Disconnect_Damage_CV;
-		`LOG("Disconnect Damage Preview: Conventional weapon detected, using CV damage values.", default.bLog, 'PsiPP_Psion');
+		`LOG("Disconnect Damage Preview: Conventional weapon detected, using CV damage values.", default.bLog, 'PsiPP_PsiSpecialist');
 	}
 
 	MinDamagePreview = TierDamage;
@@ -1810,11 +1818,72 @@ function bool PsiPP_Disconnect_DamagePreview(XComGameState_Ability AbilityState,
 	if (TierDamage.Spread > 0)
 	{
 		MaxDamagePreview.Damage = TierDamage.Damage + TierDamage.Spread;
-		`LOG("Disconnect Damage Preview: Spread detected, MaxDamagePreview set to " @ MaxDamagePreview.Damage, default.bLog, 'PsiPP_Psion');
+		`LOG("Disconnect Damage Preview: Spread detected, MaxDamagePreview set to " @ MaxDamagePreview.Damage, default.bLog, 'PsiPP_PsiSpecialist');
 	}
 	MaxDamagePreview.Spread = 0;
-	ApplyProficiencyTier2PreviewBonus(AbilityState, MinDamagePreview, MaxDamagePreview);
+	
+	// Apply Tier2 proficiency bonus using the current UnitState which already has network information
+	`LOG("Disconnect Damage Preview: Checking for Proficiency Tier 2 on unit " @ UnitState.GetFullName(), default.bLog, 'PsiPP_PsiSpecialist');
+	if (UnitState.HasSoldierAbility('PsiPP_ProficiencyTier2'))
+	{
+		`LOG("Disconnect Damage Preview: Unit has PsiPP_ProficiencyTier2", default.bLog, 'PsiPP_PsiSpecialist');
+		if (class'X2Effect_PsiPP_ProficiencyTier2'.static.PsiPP_IsEligibleDamageAbility(AbilityState))
+		{
+			`LOG("Disconnect Damage Preview: Disconnect is eligible for Tier2 bonus", default.bLog, 'PsiPP_PsiSpecialist');
+			TierDamage.Damage = class'X2Effect_PsiPP_ProficiencyTier2'.static.GetNetworkDamageBonus(UnitState, default.PsiPP_NeuralNetworkTier2_DamageBuff);
+			`LOG("Disconnect Damage Preview: Network damage bonus is " @ TierDamage.Damage, default.bLog, 'PsiPP_PsiSpecialist');
+			if (TierDamage.Damage > 0)
+			{
+				MinDamagePreview.Damage += TierDamage.Damage;
+				MaxDamagePreview.Damage += TierDamage.Damage;
+				`LOG("Disconnect Damage Preview: Tier2 bonus added: " @ TierDamage.Damage, default.bLog, 'PsiPP_PsiSpecialist');
+			}
+		}
+		else
+		{
+			`LOG("Disconnect Damage Preview: Disconnect is NOT eligible - check config", default.bLog, 'PsiPP_PsiSpecialist');
+		}
+	}
+	else
+	{
+		`LOG("Disconnect Damage Preview: Unit does NOT have PsiPP_ProficiencyTier2", default.bLog, 'PsiPP_PsiSpecialist');
+	}
 
+	AllowsShield = 0;
+	return true;
+}
+
+function bool PsiPP_PowerOfMany_DamagePreview(XComGameState_Ability AbilityState, StateObjectReference TargetRef, out WeaponDamageValue MinDamagePreview, out WeaponDamageValue MaxDamagePreview, out int AllowsShield)
+{
+	local WeaponDamageValue BaseDamage;
+	local int NumExtraShots;
+	local int TotalMultiplier;
+
+	BaseDamage = default.PsiPP_PowerOfMany_Damage;
+	NumExtraShots = class'X2Effect_PsiPP_PowerOfManyBurst'.static.GetNumExtraShots(AbilityState.OwnerStateObject);
+	
+	// Total multiplier = 1 primary shot + NumExtraShots
+	TotalMultiplier = 1 + NumExtraShots;
+	
+	MinDamagePreview = BaseDamage;
+	MinDamagePreview.Damage *= TotalMultiplier;
+	MinDamagePreview.Spread = 0;
+	
+	MaxDamagePreview = BaseDamage;
+	if (BaseDamage.Spread > 0)
+	{
+		MaxDamagePreview.Damage = (BaseDamage.Damage + BaseDamage.Spread) * TotalMultiplier;
+	}
+	else
+	{
+		MaxDamagePreview.Damage = BaseDamage.Damage * TotalMultiplier;
+	}
+	MaxDamagePreview.Spread = 0;
+	
+	`LOG("PowerOfMany DamagePreview: BaseDamage=" @ BaseDamage.Damage @ " NumExtraShots=" @ NumExtraShots @ " TotalMultiplier=" @ TotalMultiplier @ " MinDamage=" @ MinDamagePreview.Damage @ " MaxDamage=" @ MaxDamagePreview.Damage, default.bLog, 'PsiPP_PsiSpecialist');
+	
+	ApplyProficiencyTier2PreviewBonus(AbilityState, MinDamagePreview, MaxDamagePreview);
+	
 	AllowsShield = 0;
 	return true;
 }
@@ -1922,10 +1991,10 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 	local name SourceAbilityTemplateName;
 	local int CurrentOverKillDamage;
 
-    `LOG("[DisconnectOverkill] Event:" @ EventID, default.bLog, 'PsiPP_Psion');
+    `LOG("[DisconnectOverkill] Event:" @ EventID, default.bLog, 'PsiPP_PsiSpecialist');
 	if (EventID == default.PsiPP_Disconnect_OverkillDamage_EventName)
 	{
-		`LOG("[DisconnectOverkill] Disconnect was activated; waiting for KillMail to resolve overkill detonation.", default.bLog, 'PsiPP_Psion');
+		`LOG("[DisconnectOverkill] Disconnect was activated; waiting for KillMail to resolve overkill detonation.", default.bLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
@@ -1933,7 +2002,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
     if (GameState.GetContext().InterruptionStatus == eInterruptionStatus_Interrupt)
     {
-        `LOG("[DisconnectOverkill] Ignored due to interruption status.", default.bLog, 'PsiPP_Psion');
+        `LOG("[DisconnectOverkill] Ignored due to interruption status.", default.bLog, 'PsiPP_PsiSpecialist');
         return ELR_NoInterrupt;
     }
 
@@ -1942,7 +2011,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 		DeadUnit = XComGameState_Unit(EventSource);
 		if (DeadUnit != none)
 		{
-			`LOG("[DisconnectOverkill] KillMail EventSource unit candidate:" @ DeadUnit.ObjectID @ DeadUnit.GetMyTemplateName() @ "IsDead:" @ DeadUnit.IsDead(), default.bLog, 'PsiPP_Psion');
+			`LOG("[DisconnectOverkill] KillMail EventSource unit candidate:" @ DeadUnit.ObjectID @ DeadUnit.GetMyTemplateName() @ "IsDead:" @ DeadUnit.IsDead(), default.bLog, 'PsiPP_PsiSpecialist');
 		}
 
 		if (DeadUnit == none || !DeadUnit.IsDead())
@@ -1950,7 +2019,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 			ResolvedDeadUnit = XComGameState_Unit(EventData);
 			if (ResolvedDeadUnit != none)
 			{
-				`LOG("[DisconnectOverkill] KillMail EventData unit candidate:" @ ResolvedDeadUnit.ObjectID @ ResolvedDeadUnit.GetMyTemplateName() @ "IsDead:" @ ResolvedDeadUnit.IsDead(), default.bLog, 'PsiPP_Psion');
+				`LOG("[DisconnectOverkill] KillMail EventData unit candidate:" @ ResolvedDeadUnit.ObjectID @ ResolvedDeadUnit.GetMyTemplateName() @ "IsDead:" @ ResolvedDeadUnit.IsDead(), default.bLog, 'PsiPP_PsiSpecialist');
 				DeadUnit = ResolvedDeadUnit;
 			}
 		}
@@ -1978,7 +2047,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
 	if (DeadUnit == none || !DeadUnit.IsDead())
     {
-		`LOG("[DisconnectOverkill] Ignored because dead unit could not be resolved from KillMail EventSource/EventData.", default.bLog, 'PsiPP_Psion');
+		`LOG("[DisconnectOverkill] Ignored because dead unit could not be resolved from KillMail EventSource/EventData.", default.bLog, 'PsiPP_PsiSpecialist');
         return ELR_NoInterrupt;
     }
 
@@ -2036,25 +2105,25 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 	}
 
 	KillingAbilityTemplateName = SourceAbilityTemplateName;
-	`LOG("[DisconnectOverkill] Killing ability template:" @ KillingAbilityTemplateName, default.bLog, 'PsiPP_Psion');
+	`LOG("[DisconnectOverkill] Killing ability template:" @ KillingAbilityTemplateName, default.bLog, 'PsiPP_PsiSpecialist');
 	if (KillingAbilityTemplateName != 'PsiPP_Disconnect')
 	{
-		`LOG("[DisconnectOverkill] Ignored because kill was not caused by PsiPP_Disconnect.", default.bLog, 'PsiPP_Psion');
+		`LOG("[DisconnectOverkill] Ignored because kill was not caused by PsiPP_Disconnect.", default.bLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
 	if (SourceAbilityState == none)
 	{
-		`LOG("[DisconnectOverkill] Ignored because killing ability could not be resolved from ability context.", default.bLog, 'PsiPP_Psion');
+		`LOG("[DisconnectOverkill] Ignored because killing ability could not be resolved from ability context.", default.bLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
     DeadUnit.GetUnitValue('OverKillDamage', OverKillValue);
 	OverKillDamage = int(OverKillValue.fValue);
-	`LOG("[DisconnectOverkill] DeadUnit:" @ DeadUnit.ObjectID @ "OverKillDamageRaw:" @ OverKillValue.fValue @ "OverKillDamageInt:" @ OverKillDamage @ "AoERadiusTiles:" @ default.PsiPP_Disconnect_AoERadius, default.bLog, 'PsiPP_Psion');
+	`LOG("[DisconnectOverkill] DeadUnit:" @ DeadUnit.ObjectID @ "OverKillDamageRaw:" @ OverKillValue.fValue @ "OverKillDamageInt:" @ OverKillDamage @ "AoERadiusTiles:" @ default.PsiPP_Disconnect_AoERadius, default.bLog, 'PsiPP_PsiSpecialist');
 	if (OverKillDamage <= 0)
     {
-        `LOG("[DisconnectOverkill] Ignored because OverKillDamage <= 0.", default.bLog, 'PsiPP_Psion');
+        `LOG("[DisconnectOverkill] Ignored because OverKillDamage <= 0.", default.bLog, 'PsiPP_PsiSpecialist');
         return ELR_NoInterrupt;
     }
 
@@ -2084,11 +2153,11 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 			bAppliedAoEDamage = true;
 		}
 
-		`LOG("[DisconnectOverkill] AoE unit" @ CandidateCount @ "UnitID:" @ MutableAoECandidateUnit.ObjectID @ "Template:" @ MutableAoECandidateUnit.GetMyTemplateName() @ "TileDistance:" @ TileDistance @ "CurrentHP:" @ CandidateCurrentHP @ "ProjectedHP:" @ CandidateProjectedHP, default.bLog, 'PsiPP_Psion');
+		`LOG("[DisconnectOverkill] AoE unit" @ CandidateCount @ "UnitID:" @ MutableAoECandidateUnit.ObjectID @ "Template:" @ MutableAoECandidateUnit.GetMyTemplateName() @ "TileDistance:" @ TileDistance @ "CurrentHP:" @ CandidateCurrentHP @ "ProjectedHP:" @ CandidateProjectedHP, default.bLog, 'PsiPP_PsiSpecialist');
 		AoETargetRefs.AddItem(MutableAoECandidateUnit.GetReference());
 	}
 
-	`LOG("[DisconnectOverkill] AoE scan complete. UnitsInRadius:" @ CandidateCount @ "RadiusTiles:" @ AoERadiusTiles @ "AnyProjectedKills:" @ bAppliedAoEDamage, default.bLog, 'PsiPP_Psion');
+	`LOG("[DisconnectOverkill] AoE scan complete. UnitsInRadius:" @ CandidateCount @ "RadiusTiles:" @ AoERadiusTiles @ "AnyProjectedKills:" @ bAppliedAoEDamage, default.bLog, 'PsiPP_PsiSpecialist');
 
 	AbilityState = XComGameState_Ability(CallbackData);
 	if (AbilityState == none || AbilityState.GetMyTemplateName() != 'PsiPP_Disconnect_OverkillDamage')
@@ -2116,7 +2185,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
 	if (AbilityState == none)
 	{
-		`LOG("[DisconnectOverkill] Ignored because overkill ability state could not be resolved.", default.bLog, 'PsiPP_Psion');
+		`LOG("[DisconnectOverkill] Ignored because overkill ability state could not be resolved.", default.bLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
@@ -2135,17 +2204,17 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
 	if (SourceUnit == none)
 	{
-		`LOG("[DisconnectOverkill] Ignored because source unit could not be resolved for pending damage setup.", default.bLog, 'PsiPP_Psion');
+		`LOG("[DisconnectOverkill] Ignored because source unit could not be resolved for pending damage setup.", default.bLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
 	if (AoETargetRefs.Length == 0)
 	{
-		`LOG("[DisconnectOverkill] No valid living AoE targets found; skipping overkill trigger.", default.bLog, 'PsiPP_Psion');
+		`LOG("[DisconnectOverkill] No valid living AoE targets found; skipping overkill trigger.", default.bLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
-	`LOG("[DisconnectOverkill] Triggering overkill ability state:" @ AbilityState.ObjectID @ "Template:" @ AbilityState.GetMyTemplateName() @ "AoETargetCount:" @ AoETargetRefs.Length, default.bLog, 'PsiPP_Psion');
+	`LOG("[DisconnectOverkill] Triggering overkill ability state:" @ AbilityState.ObjectID @ "Template:" @ AbilityState.GetMyTemplateName() @ "AoETargetCount:" @ AoETargetRefs.Length, default.bLog, 'PsiPP_PsiSpecialist');
 	CurrentOverKillDamage = OverKillDamage;
 	for (AoETargetIndex = 0; AoETargetIndex < AoETargetRefs.Length && CurrentOverKillDamage >= 1; ++AoETargetIndex)
 	{
@@ -2156,7 +2225,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
 		AoETargetRef = AoETargetRefs[AoETargetIndex];
 		bTriggerSucceeded = AbilityState.AbilityTriggerAgainstSingleTarget(AoETargetRef, false);
-		`LOG("[DisconnectOverkill] Trigger target index:" @ AoETargetIndex @ "TargetObjectID:" @ AoETargetRef.ObjectID @ "PendingDamage:" @ CurrentOverKillDamage @ "AbilityTriggerAgainstSingleTarget result:" @ bTriggerSucceeded, default.bLog, 'PsiPP_Psion');
+		`LOG("[DisconnectOverkill] Trigger target index:" @ AoETargetIndex @ "TargetObjectID:" @ AoETargetRef.ObjectID @ "PendingDamage:" @ CurrentOverKillDamage @ "AbilityTriggerAgainstSingleTarget result:" @ bTriggerSucceeded, default.bLog, 'PsiPP_PsiSpecialist');
 	}
 
 	NewGameState = class'XComGameStateContext_ChangeContainer'.static.CreateChangeState("PsiPP_Disconnect_ClearOverkillPendingDamage");
@@ -3096,12 +3165,10 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch()
 {
 	local X2AbilityTemplate							Template;
 	local X2Effect_ApplyWeaponDamage				WeaponDamageEffect;
-	local X2Effect_Blind							BlindEffect;
 	local X2Condition_UnitImmunities				UnitImmunityCondition;
 	local X2AbilityMultiTarget_Radius				RadiusMultiTarget;
 	local X2AbilityCost_ActionPoints        		ActionPointCost;
 	local X2AbilityCooldown							Cooldown;
-	local X2AbilityToHitCalc_StatCheck_UnitVsUnit	StatCheck;
 	local X2Condition_UnitProperty					UnitPropertyCondition;
 	local X2Condition_UnitType						UnitTypeCondition;
 	local X2Effect_PsiPP_NeuralNetwork				NetworkEffect;
@@ -3137,11 +3204,6 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch()
 	WeaponDamageEffect.DamageTag = 'MZCinderBlast';
 	Template.AddTargetEffect(WeaponDamageEffect);
 
-	WeaponDamageEffect = new class'X2Effect_ApplyWeaponDamage';
-	WeaponDamageEffect.bIgnoreBaseDamage = true;
-	WeaponDamageEffect.DamageTag = 'MZCinderBlastSplash';
-	Template.AddMultiTargetEffect(WeaponDamageEffect);
-
 	UnitImmunityCondition = new class'X2Condition_UnitImmunities';
 	UnitImmunityCondition.AddExcludeDamageType('Fire');
 	UnitImmunityCondition.bOnlyOnCharacterTemplate=false;
@@ -3154,9 +3216,7 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch()
 	RadiusMultiTarget.bIgnoreBlockingCover = true;
 	Template.AbilityMultiTargetStyle = RadiusMultiTarget;
 
-	StatCheck = new class'X2AbilityToHitCalc_StatCheck_UnitVsUnit';
-	StatCheck.BaseValue = 50;
-	Template.AbilityToHitCalc = StatCheck;
+	Template.AbilityToHitCalc = default.DeadEye;
 
 	SoulScorchDamageCV = default.PsiPP_SoulBurn_Damage_CV;
 	SoulScorchDamageMG = default.PsiPP_SoulBurn_Damage_MG;
@@ -3234,6 +3294,7 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch()
 	DisableWeapon = new class'X2Effect_DisableWeapon';
 	DisableWeapon.TargetConditions.AddItem(default.LivingTargetUnitOnlyProperty);
 	Template.AddTargetEffect(DisableWeapon);
+	Template.AddMultiTargetEffect(DisableWeapon);
 
 	OverHeatCondition = new class'X2Condition_AbilityProperty';
 	OverHeatCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_OverHeat');
@@ -3460,7 +3521,7 @@ static function X2AbilityTemplate TR_PsiPP_MassHysteria()
 	local X2AbilityCooldown                  Cooldown;
 	local X2Condition_UnitProperty           UnitPropertyCondition;
 	local X2Condition_UnitImmunities	     UnitImmunityCondition;
-	local X2AbilityMultiTarget_TR_PsiPP_SoulScorch RadiusMultiTarget;
+	local X2AbilityMultiTarget_Radius        RadiusMultiTarget;
 	local X2Effect_PersistentStatChange      DisorientedEffect;
 	local X2Effect_Stunned                   StunEffect;
 	local X2Effect_Panicked                  PanicEffect;
@@ -3519,8 +3580,9 @@ static function X2AbilityTemplate TR_PsiPP_MassHysteria()
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
 	Template.DisplayTargetHitChance = true;
 
-	RadiusMultiTarget = new class'X2AbilityMultiTarget_TR_PsiPP_SoulScorch';
-	RadiusMultiTarget.fTargetRadius = `TILESTOUNITS(default.PsiPP_MassHysteria_Radius);
+	RadiusMultiTarget = new class'X2AbilityMultiTarget_Radius';
+	RadiusMultiTarget.fTargetRadius = default.PsiPP_MassHysteria_Radius;
+	RadiusMultiTarget.bIgnoreBlockingCover = true;
 	Template.AbilityMultiTargetStyle = RadiusMultiTarget;
 
 	DisorientedEffect = class'X2StatusEffects'.static.CreateDisorientedStatusEffect();
@@ -3669,6 +3731,7 @@ static function X2AbilityTemplate TR_PsiPP_PowerOfMany()
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
 	Template.SuperConcealmentLoss = 0;
+	Template.DamagePreviewFn = PsiPP_PowerOfMany_DamagePreview;
 
 	Template.ActivationSpeech = 'Banish';
 	//Template.CustomFireAnim = 'HL_Psi_ProjectileMedium';
@@ -3997,13 +4060,13 @@ static function int GetProficiencyTier2PreviewBonus(XComGameState_Ability Abilit
 
 	if (AbilityState == none)
 	{
-		`LOG("GetProficiencyTier2PreviewBonus: AbilityState is none", default.bLog, 'PsiPP_Psion');
+		`LOG("GetProficiencyTier2PreviewBonus: AbilityState is none", default.bLog, 'PsiPP_PsiSpecialist');
 		return 0;
 	}
 
 	if (!class'X2Effect_PsiPP_ProficiencyTier2'.static.PsiPP_IsEligibleDamageAbility(AbilityState))
 	{
-		`LOG("GetProficiencyTier2PreviewBonus: Ability is not in PsiPP_ProficiencyTier2_IncludedAbilities", default.bLog, 'PsiPP_Psion');
+		`LOG("GetProficiencyTier2PreviewBonus: Ability is not in PsiPP_ProficiencyTier2_IncludedAbilities", default.bLog, 'PsiPP_PsiSpecialist');
 		return 0;
 	}
 
@@ -4011,18 +4074,18 @@ static function int GetProficiencyTier2PreviewBonus(XComGameState_Ability Abilit
 	SourceUnit = XComGameState_Unit(History.GetGameStateForObjectID(AbilityState.OwnerStateObject.ObjectID));
 	if (SourceUnit == none)
 	{
-		`LOG("GetProficiencyTier2PreviewBonus: SourceUnit is none", default.bLog, 'PsiPP_Psion');
+		`LOG("GetProficiencyTier2PreviewBonus: SourceUnit is none", default.bLog, 'PsiPP_PsiSpecialist');
 		return 0;
 	}
 
 	if (!SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2'))
 	{
-		`LOG("GetProficiencyTier2PreviewBonus: SourceUnit does not have PsiPP_ProficiencyTier2 ability", default.bLog, 'PsiPP_Psion');
+		`LOG("GetProficiencyTier2PreviewBonus: SourceUnit does not have PsiPP_ProficiencyTier2 ability", default.bLog, 'PsiPP_PsiSpecialist');
 		return 0;
 	}
 
 	BonusDamage = class'X2Effect_PsiPP_ProficiencyTier2'.static.GetNetworkDamageBonus(SourceUnit, default.PsiPP_NeuralNetworkTier2_DamageBuff);
-	`LOG("GetProficiencyTier2PreviewBonus: Returning damage bonus of " @ BonusDamage, default.bLog, 'PsiPP_Psion');
+	`LOG("GetProficiencyTier2PreviewBonus: Returning damage bonus of " @ BonusDamage, default.bLog, 'PsiPP_PsiSpecialist');
 	return BonusDamage;
 }
 
