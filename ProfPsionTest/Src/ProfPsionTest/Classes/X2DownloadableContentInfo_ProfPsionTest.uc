@@ -86,7 +86,7 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_NeuralNetworkTier2_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff); return true;
 		case 'PsiPP_NeuralNetworkTier3_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_PsiBuff); return true;
 		case 'PsiPP_NeuralNetwork_PerUnitPsiBuff_ABH': OutString = string(class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetPerUnitPsiBonusForUnit(SourceUnit)); return true;
-		case 'PsiPP_NeuralNetwork_DamageBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_DamageBuff); return true;
+		case 'PsiPP_NeuralNetworkTier2_DamageBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuff); return true;
 		case 'PsiPP_NeuralNetwork_NumOfUnits_ABH': OutString = string(GetNeuralNetworkUnitCount(SourceUnit)); return true;
 		case 'PsiPP_NeuralNetwork_TotalPsiBuff_ABH': OutString = string(class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetConnectedPsiBonusForUnit(SourceUnit)); return true;
 		case 'PsiPP_NeuralNetworkTier2_Line_ABH':
@@ -94,7 +94,7 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 			{
 				OutString = class'X2Effect_PsiPP_NeuralNetwork_Buff'.default.NeuralNetworkBuffTier2Description;
 				OutString = Repl(OutString, "{TIER2}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff), false);
-				OutString = Repl(OutString, "{TIER2_DAMAGE}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_DamageBuff), false);
+				OutString = Repl(OutString, "{TIER2_DAMAGE}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuff), false);
 				return true;
 			}
 			OutString = "";
@@ -110,10 +110,10 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 			OutString = "";
 			return true;
 
-		case 'PsiPP_ProfTier2_BonusDamage_ABH':
-			OutString = GetProficiencyTier2BonusDamageString(SourceUnit);
-			return true;
-
+			case 'PsiPP_ProfTier2_BonusDamage_ABH':
+				OutString = GetProficiencyTier2BonusDamageString(SourceUnit);
+				return true;
+			
 			case 'PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits_ABH':
 				OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits);
 				return true;
@@ -240,6 +240,10 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 			OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DisconnectAoE_BypassSustain ? default.bBypassSustain_True : default.bBypassSustain_False;
 			return true;
 
+		case 'PsiPP_Disconnect_Damage_CV_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_Damage_CV); return true;
+		case 'PsiPP_Disconnect_Damage_MG_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_Damage_MG); return true;
+		case 'PsiPP_Disconnect_Damage_BM_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_Damage_BM); return true;
+
 		// Draw Power
 		case 'PsiPP_DrawPower_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_AP_Cost); return true;
 		case 'PsiPP_DrawPower_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_Cooldown); return true;
@@ -294,8 +298,7 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		
 		//! MAJOR ABILITIES
 		// Soul Scorch
-		case 'PsiPP_SoulScorch_DistanceBetweenTargets': OutString = GetSoulScorchDistanceTilesString(); return true;
-		case 'PsiPP_SoulScorch_DistanceBetweenTargets_ABH': OutString = GetSoulScorchDistanceTilesString(); return true;
+		case 'PsiPP_SoulScorch_Radius': OutString = string(int(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulScorch_Radius)); return true;
 		case 'PsiPP_SoulScorch_DamageReduction_ABH': OutString = "1"; return true;
 
 		// Mass Hysteria
@@ -563,7 +566,7 @@ static private function string GetProficiencyTier2BonusDamageString(XComGameStat
 	local int NetworkCount;
 	local int PerTwoUnitsBonus;
 
-	PerTwoUnitsBonus = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_DamageBuff;
+	PerTwoUnitsBonus = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuff;
 	if (PerTwoUnitsBonus <= 0)
 	{
 		return "0";
@@ -576,22 +579,6 @@ static private function string GetProficiencyTier2BonusDamageString(XComGameStat
 
 	NetworkCount = GetNeuralNetworkUnitCount(SourceUnit);
 	return string((NetworkCount / 2) * PerTwoUnitsBonus);
-}
-
-static private function string GetShieldedMindPsiAsWillString(XComGameState_Unit SourceUnit)
-{
-	local int PsiOffense;
-	local int PsiAsWill;
-
-	if (SourceUnit == none)
-	{
-		return "Psi / 4";
-	}
-
-	PsiOffense = int(SourceUnit.GetCurrentStat(eStat_PsiOffense));
-	PsiAsWill = PsiOffense / 4;
-
-	return string(PsiAsWill);
 }
 
 static private function string GetDamageRangeString(WeaponDamageValue DamageValue)
@@ -612,6 +599,23 @@ static private function string GetDamageRangeString(WeaponDamageValue DamageValu
 
 	return string(MinDamage) $ "-" $ string(MaxDamage);
 }
+
+static private function string GetShieldedMindPsiAsWillString(XComGameState_Unit SourceUnit)
+{
+	local int PsiOffense;
+	local int PsiAsWill;
+
+	if (SourceUnit == none)
+	{
+		return "Psi / 4";
+	}
+
+	PsiOffense = int(SourceUnit.GetCurrentStat(eStat_PsiOffense));
+	PsiAsWill = PsiOffense / 4;
+
+	return string(PsiAsWill);
+}
+
 
 static private function string GetDrawPowerWillNerfString(XComGameState_Unit SourceUnit)
 {
@@ -663,13 +667,13 @@ static private function string GetMindControlChanceString(XComGameState_Unit Sou
 	local int FinalDefendVal;
 	local int TargetRoll;
 
+	AttackVal_Psi = int(SourceUnit.GetCurrentStat(eStat_PsiOffense));
+	AttackVal_Will = int(SourceUnit.GetCurrentStat(eStat_Will));
+
 	if (SourceUnit == none)
 	{
 		return "((Psi + Will) * 2) / (Enemy Will/10) - (Enemy Psi/5)";
 	}
-
-	AttackVal_Psi = int(SourceUnit.GetCurrentStat(eStat_PsiOffense));
-	AttackVal_Will = int(SourceUnit.GetCurrentStat(eStat_Will));
 
 	if (TargetUnit == none)
 	{
@@ -738,9 +742,9 @@ static private function string GetTurnUndeadZombieHPString()
 		return "N/A";
 	}
 
-	ZombieHPCV = int(ZombieTemplateCV.CharacterBaseStats[eStat_HP] + 0.5f);
-	ZombieHPMG = int(ZombieTemplateMG.CharacterBaseStats[eStat_HP] + 0.5f);
-	ZombieHPBM = int(ZombieTemplateBM.CharacterBaseStats[eStat_HP] + 0.5f);
+	ZombieHPCV = int(ZombieTemplateCV.CharacterBaseStats[eStat_HP]);
+	ZombieHPMG = int(ZombieTemplateMG.CharacterBaseStats[eStat_HP]);
+	ZombieHPBM = int(ZombieTemplateBM.CharacterBaseStats[eStat_HP]);
 
 	return string(ZombieHPCV) $ "/" $ string(ZombieHPMG) $ "/" $ string(ZombieHPBM);
 }

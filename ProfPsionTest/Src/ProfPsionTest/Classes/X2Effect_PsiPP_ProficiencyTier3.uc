@@ -3,7 +3,9 @@ class X2Effect_PsiPP_ProficiencyTier3 extends X2Effect_Persistent;
 static function bool PsiPP_IsEligibleCooldownAbility(XComGameState_Ability AbilityState)
 {
 	local X2AbilityTemplate AbilityTemplate;
-	local string AbilityTemplateName;
+	local array<name> EligibleAbilityNames;
+	local name AbilityTemplateName;
+	local int AbilityIndex;
 
 	if (AbilityState == none)
 	{
@@ -22,9 +24,9 @@ static function bool PsiPP_IsEligibleCooldownAbility(XComGameState_Ability Abili
 	for (AbilityIndex = 0; AbilityIndex < EligibleAbilityNames.Length; ++AbilityIndex)
 	{
 		if (EligibleAbilityNames[AbilityIndex] == AbilityTemplateName)
-	{
-		return true;
-	}
+		{
+			return true;
+		}
 	}
 
 	return false;

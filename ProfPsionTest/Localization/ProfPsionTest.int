@@ -6,14 +6,6 @@ bConsumeAllPoints_False = "ends the turn."
 bPreventTargetToTeleport_True = " Prevents units from teleporting upon taking damage."
 bPreventTargetToTeleport_False = "."
 
-PsiPP_StatName_Aim = "Aim"
-PsiPP_StatName_PsiOffense = "Psi Offense"
-PsiPP_StatName_Will = "Will"
-PsiPP_StatName_Dodge = "Dodge"
-PsiPP_StatName_CritChance = "Crit Chance"
-PsiPP_StatName_ShieldHP = "Shield HP"
-PsiPP_StatName_Mobility = "Mobility"
-
 ; Now we are doing some Localisation shenanigans. These aren't the "proper" way to do it, but take a look at the entire bloody thing and ask yourself "how", because I need to know.
 [X2Ability_PsiPPAbilitySet]
 PsiPP_MindMerge_Name = "Mind Merged"
@@ -26,10 +18,10 @@ PsiPP_ProficiencyTier1Name = "The Gift - Level I"
 PsiPP_ProficiencyTier1Description = "<font color='#CA7200'>LEVEL I</font> grants +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi Offense for every unit in the network.<br>All damaging Psi abilities ignore Armour and Shields, and all Psi Abilities cannot target mechnical units or the Lost."
 
 PsiPP_ProficiencyTier2Name = "The Gift - Level II"
-PsiPP_ProficiencyTier2Description = "<font color='#CA7200'>LEVEL II</font> grants +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi Offense for every unit in the network, in addition, dead units in the network provide +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/></font> Psi Offense.<br/>For every <font color='#06c90d'>2</font> units in the network, psionic abilities's damage is increased by <font color='#06c90d'><Ability:PsiPP_NeuralNetworkTier2_DamageBuff_ABH/></font>."
+PsiPP_ProficiencyTier2Description = "<font color='#CA7200'>LEVEL II</font> grants +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi Offense for every unit in the network, in addition, dead units in the network provide +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/></font> Psi Offense.<br/>For every <font color='#06c90d'>2</font> units in the network, psionic abilities's damage is increased by <font color='#06c90d'><Ability:PsiPP_NeuralNetwork_DamageBuff_ABH/></font>."
 
 PsiPP_ProficiencyTier3Name = "The Gift - Level III"
-PsiPP_ProficiencyTier3Description = "<font color='#CA7200'>LEVEL III</font> grants +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier3_PsiBuff_ABH/></font> Psi Offense for every unit in the network, in addition, dead units in the network provide +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/></font> Psi Offense.<br/>For every <font color='#06c90d'>2</font> units in the network, psionic abilities's damage is increased by <font color='#06c90d'><Ability:PsiPP_NeuralNetworkTier2_DamageBuff_ABH/></font><br/>The cooldown of all psionic abilities is reduced by <font color='#06c90d'><Ability:PsiPP_NeuralNetworkTier3_CooldownReduction_ABH/></font> turns for every <font color='#06c90d'>3</font> units in the network."
+PsiPP_ProficiencyTier3Description = "<font color='#CA7200'>LEVEL III</font> grants +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier3_PsiBuff_ABH/></font> Psi Offense for every unit in the network, in addition, dead units in the network provide +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/></font> Psi Offense.<br/>For every <font color='#06c90d'>2</font> units in the network, psionic abilities's damage is increased by <font color='#06c90d'><Ability:PsiPP_NeuralNetwork_DamageBuff_ABH/></font><br/>The cooldown of all psionic abilities is reduced by <font color='#06c90d'><Ability:PsiPP_NeuralNetworkTier3_CooldownReduction_ABH/></font> turns for every <font color='#06c90d'>3</font> units in the network."
 
 ; The magic sauce that makes the displaying of units & value work
 [X2Effect_PsiPP_NeuralNetwork]

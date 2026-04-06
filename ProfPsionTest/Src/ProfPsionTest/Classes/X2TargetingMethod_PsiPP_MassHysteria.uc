@@ -9,7 +9,10 @@ simulated private function RefreshMassHysteriaPreviewAtActor(Actor TargetActor)
 	local vector FloorLocation;
 	local float RadiusTiles;
 	local int RadiusTilesInt;
+	local int RadiusTilesSquared;
 	local int TileIndex;
+	local int DeltaX;
+	local int DeltaY;
 	local X2AbilityMultiTarget_Radius RadiusMultiTarget;
 
 	if (TargetActor == none)
@@ -19,18 +22,26 @@ simulated private function RefreshMassHysteriaPreviewAtActor(Actor TargetActor)
 
 	RadiusTiles = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MassHysteria_Radius;
 	RadiusTilesInt = int(RadiusTiles);
+	RadiusTilesSquared = RadiusTilesInt * RadiusTilesInt;
 	`XWORLD.GetFloorTileForPosition(TargetActor.Location, FloorTile);
 	FloorLocation = `XWORLD.GetPositionFromTileCoordinates(FloorTile);
 
 	RadiusMultiTarget = new class'X2AbilityMultiTarget_Radius';
-	RadiusMultiTarget.fTargetRadius = RadiusTiles * 1.5f;
+	RadiusMultiTarget.fTargetRadius = `TILESTOUNITS(RadiusTiles);
 	RadiusMultiTarget.bIgnoreBlockingCover = true;
 	RadiusMultiTarget.GetValidTilesForLocation(Ability, FloorLocation, Tiles);
 
 	for (TileIndex = 0; TileIndex < Tiles.Length; ++TileIndex)
 	{
 		CandidateTile = Tiles[TileIndex];
-		if (class'Help'.static.GetTileDistanceBetweenTiles(FloorTile, CandidateTile) <= RadiusTilesInt)
+		if (CandidateTile.Z != FloorTile.Z)
+		{
+			continue;
+		}
+
+		DeltaX = CandidateTile.X - FloorTile.X;
+		DeltaY = CandidateTile.Y - FloorTile.Y;
+		if ((DeltaX * DeltaX + DeltaY * DeltaY) <= RadiusTilesSquared)
 		{
 			FilteredTiles.AddItem(CandidateTile);
 		}

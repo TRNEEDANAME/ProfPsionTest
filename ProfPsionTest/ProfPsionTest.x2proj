@@ -97,6 +97,7 @@
     <Content Include="Config\XComGameData_CharacterStats.ini" />
     <Content Include="Src\ProfPsionTest\Classes\X2Ability_PsiPP_AWC.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2TargetingMethod_PsiPP_MassHysteria.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Condition_PsiPP_SoulScorchRadius.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_SoulScorchFalloffDamage.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_Recall.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Action_PsiPP_Recall.uc" />

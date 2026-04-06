@@ -9,6 +9,12 @@ function WeaponDamageValue GetBonusEffectDamageValue(XComGameState_Ability Abili
 	local WeaponDamageValue BonusDamage;
 	local XComGameStateContext_Ability AbilityContext;
 	local XComGameState ParentGameState;
+	local XComGameStateHistory History;
+	local XComGameState_Unit CenterUnit;
+	local XComGameState_Unit TargetUnit;
+	local TTile CenterTile;
+	local TTile TargetTile;
+	local int RadiusTilesInt;
 	local int TargetIndex;
 	local int FalloffDamage;
 	local bool bIsPrimaryTarget;
@@ -16,8 +22,9 @@ function WeaponDamageValue GetBonusEffectDamageValue(XComGameState_Ability Abili
 	local int OrderIndex;
 
 	BonusDamage = BaseDamage;
-	TargetIndex = 0;
 	bIsPrimaryTarget = false;
+	TargetIndex = 0;
+	History = `XCOMHISTORY;
 
 	if (AbilityState != none)
 	{
@@ -27,38 +34,45 @@ function WeaponDamageValue GetBonusEffectDamageValue(XComGameState_Ability Abili
 			NextResolvedTargetIndex = 1;
 		}
 
+		ParentGameState = AbilityState.GetParentGameState();
+		if (ParentGameState == none)
+		{
+			return BonusDamage;
+		}
+
+		AbilityContext = XComGameStateContext_Ability(ParentGameState.GetContext());
+		if (AbilityContext == none || AbilityContext.InputContext.PrimaryTarget.ObjectID <= 0)
+		{
+			return BonusDamage;
+		}
+
+		CenterUnit = XComGameState_Unit(History.GetGameStateForObjectID(AbilityContext.InputContext.PrimaryTarget.ObjectID));
+		TargetUnit = XComGameState_Unit(History.GetGameStateForObjectID(TargetRef.ObjectID));
+		if (CenterUnit == none || TargetUnit == none)
+		{
+			return BonusDamage;
+		}
+
+		RadiusTilesInt = int(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulScorch_Radius);
+		CenterTile = CenterUnit.TileLocation;
+		TargetTile = TargetUnit.TileLocation;
+		if (TargetTile.Z != CenterTile.Z || class'Help'.static.GetTileDistanceBetweenTiles(CenterTile, TargetTile) > RadiusTilesInt)
+		{
+			return BonusDamage;
+		}
+
 		TargetIndex = NextResolvedTargetIndex;
 		++NextResolvedTargetIndex;
-	}
 
-	if (AbilityState != none)
-	{
-		ParentGameState = AbilityState.GetParentGameState();
-		if (ParentGameState != none)
+		bIsPrimaryTarget = (AbilityContext.InputContext.PrimaryTarget.ObjectID == TargetRef.ObjectID);
+		for (OrderIndex = 0; OrderIndex < AbilityContext.InputContext.MultiTargets.Length; ++OrderIndex)
 		{
-			AbilityContext = XComGameStateContext_Ability(ParentGameState.GetContext());
-			if (AbilityContext != none)
+			if (OrderIndex > 0)
 			{
-				for (OrderIndex = 0; OrderIndex < AbilityContext.InputContext.MultiTargets.Length; ++OrderIndex)
-				{
-					if (AbilityContext.InputContext.MultiTargets[OrderIndex].ObjectID == TargetRef.ObjectID)
-					{
-						break;
-					}
-				}
-
-				bIsPrimaryTarget = (AbilityContext.InputContext.PrimaryTarget.ObjectID == TargetRef.ObjectID);
-
-				for (OrderIndex = 0; OrderIndex < AbilityContext.InputContext.MultiTargets.Length; ++OrderIndex)
-				{
-					if (OrderIndex > 0)
-					{
-						MultiTargetOrder $= ",";
-					}
-
-					MultiTargetOrder $= string(AbilityContext.InputContext.MultiTargets[OrderIndex].ObjectID);
-				}
+				MultiTargetOrder $= ",";
 			}
+
+			MultiTargetOrder $= string(AbilityContext.InputContext.MultiTargets[OrderIndex].ObjectID);
 		}
 	}
 

@@ -7,7 +7,9 @@ var int PsiPP_ProfTier2_BonusDamage;
 static function bool PsiPP_IsEligibleDamageAbility(XComGameState_Ability AbilityState)
 {
     local X2AbilityTemplate AbilityTemplate;
-    local string AbilityTemplateName;
+    local array<name> EligibleAbilityNames;
+    local name AbilityTemplateName;
+    local int AbilityIndex;
 
     if (AbilityState == none)
     {
@@ -26,9 +28,9 @@ static function bool PsiPP_IsEligibleDamageAbility(XComGameState_Ability Ability
     for (AbilityIndex = 0; AbilityIndex < EligibleAbilityNames.Length; ++AbilityIndex)
     {
         if (EligibleAbilityNames[AbilityIndex] == AbilityTemplateName)
-    {
-        return true;
-    }
+        {
+            return true;
+        }
     }
 }
 

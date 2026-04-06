@@ -206,7 +206,7 @@ static protected function EventListenerReturn PsiPP_ComeBackToMeEL(Object EventD
 		}
 	}
 
-        AbilityRef = UnitState.FindAbility('ComeBackToMe_Passive');
+        AbilityRef = UnitState.FindAbility('ComeBackToMe');
 		AbilityState = XComGameState_Ability(History.GetGameStateForObjectID(AbilityRef.ObjectID));
 		if (AbilityState != none)
 		{

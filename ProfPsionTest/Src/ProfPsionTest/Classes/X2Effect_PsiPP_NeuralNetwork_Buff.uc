@@ -262,10 +262,10 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 		EffectivePsi = SourceUnit.GetCurrentStat(eStat_PsiOffense) + DesiredConnectedBonus;
 		`log("NeuralNetworkBuff: Unit=" $ SourceUnit.ObjectID $
 			" EffectivePsi=" $ EffectivePsi, class'X2Ability_PsiPPAbilitySet'.default.bLog);
-			`log("Unit=" $ SourceUnit.ObjectID $ " PostSetEffectivePsi=" $ SourceUnit.GetCurrentStat(eStat_PsiOffense), class'X2Ability_PsiPPAbilitySet'.default.bLog);
+		SourceUnit.SetCurrentStat(eStat_PsiOffense, EffectivePsi );
+		`log("Unit=" $ SourceUnit.ObjectID $ " PostSetEffectivePsi=" $ SourceUnit.GetCurrentStat(eStat_PsiOffense), class'X2Ability_PsiPPAbilitySet'.default.bLog);
 	}
-	`log("Unit=" $ SourceUnit.ObjectID $ " Unit base psi=" $ SourceUnit.GetCurrentStat(eStat_PsiOffense) $ " Desired psi=" $ DesiredConnectedBonus, class'X2Ability_PsiPPAbilitySet'.default.bLog);
-	SourceUnit.SetCurrentStat(eStat_PsiOffense, int(SourceUnit.GetCurrentStat(eStat_PsiOffense) + DesiredConnectedBonus) );
+	`log("Unit=" $ SourceUnit.ObjectID $ " Unit base psi=" $ SourceUnit.GetCurrentStat(eStat_PsiOffense) $ " Desired psi=" $ EffectivePsi, class'X2Ability_PsiPPAbilitySet'.default.bLog);
 
 	//SourceUnit.SetUnitFloatValue(default.ConnectedPsiBonusUnitValueName, DesiredConnectedBonus, eCleanup_BeginTactical);
 	return DeltaBonus != 0 || int(ExistingBonusValue.fValue) != DesiredConnectedBonus;
