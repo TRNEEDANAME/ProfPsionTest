@@ -20,13 +20,40 @@ static function bool PsiPP_IsEligibleDamageAbility(XComGameState_Ability Ability
         return false;
     }
 
-    if (AbilityTemplate.AbilitySourceName == 'eAbilitySource_Psionic')
+    AbilityTemplateName = AbilityTemplate.DataName;
+    EligibleAbilityNames = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_ProficiencyTier2_IncludedAbilities;
+
+    for (AbilityIndex = 0; AbilityIndex < EligibleAbilityNames.Length; ++AbilityIndex)
+    {
+        if (EligibleAbilityNames[AbilityIndex] == AbilityTemplateName)
     {
         return true;
     }
+    }
+}
 
-    AbilityTemplateName = string(AbilityTemplate.DataName);
-    return Left(AbilityTemplateName, 6) == "PsiPP_";
+static function XComGameState_Ability PsiPP_ResolveAbilityState(XComGameState_Ability AbilityState, const out EffectAppliedData AppliedData, optional XComGameState NewGameState)
+{
+    if (AbilityState != none)
+    {
+        return AbilityState;
+    }
+
+    if (AppliedData.AbilityStateObjectRef.ObjectID <= 0)
+    {
+        return none;
+    }
+
+    if (NewGameState != none)
+    {
+        AbilityState = XComGameState_Ability(NewGameState.GetGameStateForObjectID(AppliedData.AbilityStateObjectRef.ObjectID));
+        if (AbilityState != none)
+        {
+            return AbilityState;
+        }
+    }
+
+    return XComGameState_Ability(`XCOMHISTORY.GetGameStateForObjectID(AppliedData.AbilityStateObjectRef.ObjectID));
 }
 
 static function int GetNetworkDamageBonus(XComGameState_Unit Attacker, int PerTwoUnitsBonus)
@@ -44,12 +71,12 @@ static function int GetNetworkDamageBonus(XComGameState_Unit Attacker, int PerTw
     class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedEnemyRefs);
 
     NetworkedIndex = NetworkedEnemyRefs.Length;
-    if (NetworkedIndex < 2)
+    if (NetworkedIndex < class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits)
     {
         return 0;
     }
 
-    return (NetworkedIndex / 2) * PerTwoUnitsBonus;
+    return (NetworkedIndex / class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits) * PerTwoUnitsBonus;
 }
 
 function RegisterForEvents(XComGameState_Effect EffectGameState)
@@ -116,8 +143,11 @@ function int GetDamageModifier(XComGameState_Effect EffectState, XComGameState_U
                                 const out EffectAppliedData AppliedData, const int CurrentDamage, X2Effect_ApplyWeaponDamage WeaponDamageEffect, optional XComGameState NewGameState)
 {
     local int BonusDamageMod;
+    local XComGameState_Ability ResolvedAbilityState;
 
-    if (!PsiPP_IsEligibleDamageAbility(AbilityState))
+    ResolvedAbilityState = PsiPP_ResolveAbilityState(AbilityState, AppliedData, NewGameState);
+
+    if (!PsiPP_IsEligibleDamageAbility(ResolvedAbilityState))
     {
         return 0;
     }
@@ -131,8 +161,11 @@ function int GetDamageModifier(XComGameState_Effect EffectState, XComGameState_U
 function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGameState_Unit Attacker, Damageable TargetDamageable, XComGameState_Ability AbilityState, const out EffectAppliedData AppliedData, const int CurrentDamage, optional XComGameState NewGameState)
 {
     local int BonusDamageMod;
+    local XComGameState_Ability ResolvedAbilityState;
 
-    if (!PsiPP_IsEligibleDamageAbility(AbilityState))
+    ResolvedAbilityState = PsiPP_ResolveAbilityState(AbilityState, AppliedData, NewGameState);
+
+    if (!PsiPP_IsEligibleDamageAbility(ResolvedAbilityState))
     {
         return 0;
     }
@@ -153,7 +186,11 @@ function float GetPostDefaultAttackingDamageModifier_CH(
     X2Effect_ApplyWeaponDamage WeaponDamageEffect,
     XComGameState NewGameState)
 {
-    if (!PsiPP_IsEligibleDamageAbility(AbilityState))
+    local XComGameState_Ability ResolvedAbilityState;
+
+    ResolvedAbilityState = PsiPP_ResolveAbilityState(AbilityState, ApplyEffectParameters, NewGameState);
+
+    if (!PsiPP_IsEligibleDamageAbility(ResolvedAbilityState))
     {
         return 0.0;
     }

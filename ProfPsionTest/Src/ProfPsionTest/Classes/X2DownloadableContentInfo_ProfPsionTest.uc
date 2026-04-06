@@ -69,7 +69,6 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 	local XComGameState_Unit SourceUnit;
 	local bool bUnitHasAbility_ProfT3;
 	local bool bUnitHasAbility_ProfT2;
-	local string ColoredBonus;
 
 	SourceUnit = ResolveAbilitySourceUnit(ParseObj, StrategyParseOb);
 	if (SourceUnit != none)
@@ -115,11 +114,16 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 			OutString = GetProficiencyTier2BonusDamageString(SourceUnit);
 			return true;
 
+			case 'PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits_ABH':
+				OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits);
+				return true;
+			
 		case 'PsiPP_ProfTier3_HasAbility_ABH':
 			OutString = bUnitHasAbility_ProfT3 ? default.bUnitHasAbility_ProfT3_True : default.bUnitHasAbility_ProfT3_False;
 			return true;
 
 		case 'PsiPP_NeuralNetworkTier3_CooldownReduction_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_CooldownReduction); return true;
+		case 'PsiPP_NeuralNetworkTier3_AmountUnitsCooldownReduction_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_AmountUnitsCooldownReduction); return true;
 		case 'PsiPP_ProfTier3_PsiOffenseBuff_ABH': OutString = string(class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetConnectedPsiBonusForUnit(SourceUnit)); return true;
 
 		case 'PsiPP_ShieldedMind_PsiAsWill_ABH':
@@ -292,10 +296,10 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		// Soul Scorch
 		case 'PsiPP_SoulScorch_DistanceBetweenTargets': OutString = GetSoulScorchDistanceTilesString(); return true;
 		case 'PsiPP_SoulScorch_DistanceBetweenTargets_ABH': OutString = GetSoulScorchDistanceTilesString(); return true;
+		case 'PsiPP_SoulScorch_DamageReduction_ABH': OutString = "1"; return true;
 
 		// Mass Hysteria
-		case 'PsiPP_MassHysteria_AbilityRange_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MassHysteria_AbilityRange); return true;
-		case 'PsiPP_MassHysteria_AbilityRadius_ABH': OutString = string(int(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MassHysteria_AbilityRadius)); return true;
+		case 'PsiPP_MassHysteria_Radius_ABH': OutString = string(int(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MassHysteria_Radius)); return true;
 
 		// Hive Mind
 		case 'PsiPP_HiveMind_OffenseBoost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AimBuff); return true;
@@ -305,6 +309,7 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		//! COLONEL ABILITIES
 		case 'PsiPP_PowerOfMany_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_PowerOfMany_AP_Cost); return true;
 		case 'PsiPP_PowerOfMany_NumOfCharge_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_PowerOfMany_NumOfCharge); return true;
+		case 'PsiPP_PowerOfMany_Damage_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_PowerOfMany_Damage); return true;
 		case 'PsiPP_PowerOfMany_ConsumeAllPoints_ABH':
 			OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_PowerOfMany_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False;
 			return true;
@@ -692,7 +697,7 @@ static private function string GetSoulScorchDistanceTilesString()
 	local X2AbilityMultiTarget_Volt VoltMultiTarget;
 	local float DistanceInTiles;
 
-	SoulScorchTemplate = class'X2AbilityTemplateManager'.static.GetAbilityTemplateManager().FindAbilityTemplate('PsiPP_Soulburn_SoulScorch');
+	SoulScorchTemplate = class'X2AbilityTemplateManager'.static.GetAbilityTemplateManager().FindAbilityTemplate('PsiPP_SoulScorch');
 	if (SoulScorchTemplate == none)
 	{
 		return "N/A";

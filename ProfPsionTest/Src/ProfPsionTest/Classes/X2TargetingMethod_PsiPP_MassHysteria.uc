@@ -17,7 +17,7 @@ simulated private function RefreshMassHysteriaPreviewAtActor(Actor TargetActor)
 		return;
 	}
 
-	RadiusTiles = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MassHysteria_AbilityRadius;
+	RadiusTiles = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MassHysteria_Radius;
 	RadiusTilesInt = int(RadiusTiles);
 	`XWORLD.GetFloorTileForPosition(TargetActor.Location, FloorTile);
 	FloorLocation = `XWORLD.GetPositionFromTileCoordinates(FloorTile);

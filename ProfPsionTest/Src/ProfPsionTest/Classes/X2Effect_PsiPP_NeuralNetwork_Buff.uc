@@ -20,7 +20,7 @@ simulated private function UpdateDynamicDisplayInfo(XComGameState_Unit SourceUni
 
 	Tier2LineText = default.NeuralNetworkBuffTier2Description;
 	Tier2LineText = Repl(Tier2LineText, "{TIER2}", "<Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/>", false);
-	Tier2LineText = Repl(Tier2LineText, "{TIER2_DAMAGE}", "<Ability:PsiPP_NeuralNetwork_DamageBuff_ABH/>", false);
+	Tier2LineText = Repl(Tier2LineText, "{TIER2_DAMAGE}", "<Ability:PsiPP_NeuralNetworkTier2_DamageBuff_ABH/>", false);
 
 	Tier3LineText = default.NeuralNetworkBuffTier3Description;
 	Tier3LineText = Repl(Tier3LineText, "{TIER3}", "<Ability:PsiPP_NeuralNetworkTier3_PsiBuff_ABH/>", false);

@@ -8,7 +8,17 @@ var config bool bLog;
 //? Neural Network
 var config int PsiPP_NeuralNetworkTier1_PsiBuff;
 var config int PsiPP_NeuralNetwork_WillReduction;
+
+var config int PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits;
+var config int PsiPP_NeuralNetworkTier2_PsiBuff;
+var config array<name> PsiPP_ProficiencyTier2_IncludedAbilities;
+
 var config int PsiPP_NeuralNetworkTier3_CooldownReduction;
+var config int PsiPP_NeuralNetworkTier3_AmountUnitsCooldownReduction;
+var config int PsiPP_NeuralNetworkTier3_PsiBuff;
+var config array<name> PsiPP_ProficiencyTier3_IncludedAbilities;
+
+var config int PsiPP_NeuralNetworkTier2_DamageBuff;
 
 var localized string PsiPP_NeuralNetwork_Name;
 var localized string PsiPP_NeuralNetwork_Description;
@@ -21,7 +31,6 @@ var localized string PsiPP_ProficiencyTier2Name;
 var localized string PsiPP_ProficiencyTier2Description;
 var localized string PsiPP_ProficiencyTier3Name;
 var localized string PsiPP_ProficiencyTier3Description;
-
 
 //? Soul Burn
 var config bool PsiPP_SoulBurn_ConsumeAllPoints;
@@ -43,9 +52,6 @@ var config int PsiPP_VoidCall_AP_Cost;
 var config bool PsiPP_VoidCall_ConsumeAllPoints;
 var config bool PsiPP_VoidCall_ExcludeRobotic;
 var config int PsiPP_VoidCall_Cooldown;
-var config int PsiPP_MassHysteria_AbilityRange;
-var config float PsiPP_MassHysteria_AbilityRadius;
-
 var config int PsiPP_VoidCall_Desorient_NumTurns;
 var config int PsiPP_VoidCall_Stun_NumTurns;
 
@@ -67,8 +73,6 @@ var config int PsiPP_MindMerge_ShieldHPBoost_MG;
 var config int PsiPP_MindMerge_CritBoost_BM;
 var config int PsiPP_MindMerge_OffenseBoost_BM;
 var config int PsiPP_MindMerge_ShieldHPBoost_BM;
-var config int PsiPP_MindOverMatter_DamageReduction;
-var config int PsiPP_MindOverMatter_RegenAmountPerTurn;
 
 var config int PsiPP_MindMerge_SeverConnection_AP_Cost;
 var config bool PsiPP_MindMerge_SeverConnection_ConsumeAllPoints;
@@ -129,6 +133,14 @@ var config int PsiPP_Immobilise_MobilityNerf_Beam;
 var name PsiPP_Immobilise_EffectName;
 var config array<name> PsiPP_Immobilise_ExcludeType;
 
+//! Sergeant : Overheat, Neural Inhibition, Mind Over Matter
+
+//? Mind Merge
+var config int PsiPP_MindOverMatter_DamageReduction;
+var config int PsiPP_MindOverMatter_RegenAmountPerTurn;
+
+//! Lieutenant : Disconnect, Draw Power, Come Back To Me
+
 //? Disconnect
 var config int PsiPP_Disconnect_AP_Cost;
 var config bool PsiPP_Disconnect_ConsumeAllPoints;
@@ -156,6 +168,8 @@ var config int PsiPP_ComeBackToMe_AP_Cost;
 var config bool PsiPP_ComeBackToMe_ConsumeAllPoints;
 var config int PsiPP_ComeBackToMe_Cooldown;
 
+//! Captain : Turn Undead, Mind Control, Stasis
+
 //? Turn Undead
 var config int PsiPP_TurnUndead_AP_Cost;
 var config bool PsiPP_TurnUndead_ConsumeAllPoints;
@@ -178,14 +192,22 @@ var config int PsiPP_MindControl_AmountMoveActionPointsGranted;
 var config int PsiPP_Stasis_AP_Cost;
 var config int PsiPP_Stasis_Cooldown;
 
-var config int PsiPP_NeuralNetworkTier2_PsiBuff;
-var config int PsiPP_NeuralNetworkTier3_PsiBuff;
-var config int PsiPP_NeuralNetwork_DamageBuff;
+//! Major : Soulscorch, Mass Hysteria, Hive Mind
 
 //? Hive Mind
 var config int PsiPP_HiveMind_AimBuff;
 var config int PsiPP_HiveMind_CritChanceBuff;
 var config int PsiPP_HiveMind_DamageIncrease;
+
+
+//? Soul Scorch
+var config float PsiPP_SoulScorch_Radius;
+
+//? Mass Hysteria
+var config float PsiPP_MassHysteria_Radius;
+
+//! Colonel : Power of Many, Embrace Void, Greater Mind Merge
+
 
 //? Power of Many
 var config int PsiPP_PowerOfMany_AP_Cost;
@@ -296,7 +318,6 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	Template.AbilityTargetStyle = default.SelfTarget;
 	Template.AbilityTriggers.AddItem(default.UnitPostBeginPlayTrigger);
 	Template.bCrossClassEligible = false;
-	//Template.AbilityToHitCalc = default.DeadEye; //Not necessary
 
 	// Establish Rank conditions for each Proficiency Level effect:
 	RankCondition1 = new class 'X2Condition_WOTC_APA_TargetRankRequirement';
@@ -333,10 +354,9 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	Template.AddShooterEffect(NeuralNetworkEffect);
 
 	TierDisplayEffect1 = new class'X2Effect_Persistent';
-	TierDisplayEffect1.BuildPersistentEffect(1, true, false);
 	TierDisplayEffect1.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier1Name, default.PsiPP_ProficiencyTier1Description, Template.IconImage, true, , Template.AbilitySourceName);
 	TierDisplayEffect1.TargetConditions.AddItem(RankCondition1); //Tier 1 display effect
-	Template.AddShooterEffect(TierDisplayEffect1);
+	Template.AddTargetEffect(TierDisplayEffect1);
 
 	AbilityEffect2 = new class'X2Effect_WOTC_APA_AddAbilitiesToTarget';
 	AbilityEffect2.AddAbilities.AddItem('PsiPP_ProficiencyTier2');

@@ -523,6 +523,7 @@ static final function bool AreModsActive(const array<name> ModNames)
 	return true;
 }
 
+// Copied from Witch Hunter perk, for the Bounty Hunter mod by Iridar, which some changes
 final static function EventListenerReturn WitchHunt_EventListenerTrigger_Shot(Object EventData, Object EventSource, XComGameState GameState, Name EventID, Object CallbackData)
 {
 	local XComGameStateContext_Ability	AbilityContext;
@@ -646,6 +647,7 @@ final static function EventListenerReturn WitchHunt_EventListenerTrigger_Shot(Ob
 	return ELR_NoInterrupt;
 }
 
+// Copied from Witch Hunter perk, for the Bounty Hunter mod by Iridar
 final static function WitchHunt_BuildVisualization(XComGameState VisualizeGameState)
 {	
 	local XComGameStateVisualizationMgr		VisMgr;
@@ -678,7 +680,7 @@ final static function WitchHunt_BuildVisualization(XComGameState VisualizeGameSt
 	}
 }
 
-
+// Copied from Witch Hunter perk, for the Bounty Hunter mod by Iridar
 final static function WitchHunt_MergeVisualization(X2Action BuildTree, out X2Action VisualizationTree)
 {
 	local XComGameStateVisualizationMgr		VisMgr;

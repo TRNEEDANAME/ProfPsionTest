@@ -16,10 +16,18 @@ static function bool PsiPP_IsEligibleCooldownAbility(XComGameState_Ability Abili
 		return false;
 	}
 
-	if (AbilityTemplate.AbilitySourceName == 'eAbilitySource_Psionic')
+	AbilityTemplateName = AbilityTemplate.DataName;
+	EligibleAbilityNames = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_ProficiencyTier3_IncludedAbilities;
+
+	for (AbilityIndex = 0; AbilityIndex < EligibleAbilityNames.Length; ++AbilityIndex)
+	{
+		if (EligibleAbilityNames[AbilityIndex] == AbilityTemplateName)
 	{
 		return true;
 	}
+	}
+
+	return false;
 }
 
 simulated function bool OnEffectTicked(const out EffectAppliedData ApplyEffectParameters, XComGameState_Effect kNewEffectState, XComGameState NewGameState, bool FirstApplication, XComGameState_Player Player)
@@ -76,7 +84,7 @@ static function ApplyCooldownReduction(int SourceUnitObjectID, XComGameState New
 		return;
 	}
 
-	CooldownReduction = (NetworkedIndex / 3) * Max(1, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_CooldownReduction);
+	CooldownReduction = (NetworkedIndex / class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_AmountUnitsCooldownReduction) * Max(1, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_CooldownReduction);
 
 	if (CooldownReduction <= 0)
 	{

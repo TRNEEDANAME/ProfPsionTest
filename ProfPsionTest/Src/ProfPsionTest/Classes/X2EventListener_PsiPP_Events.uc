@@ -92,7 +92,7 @@ static protected function EventListenerReturn PsiPP_PowerOfManyEL(Object EventDa
 
 function EventListenerReturn PsiPP_PowerOfManyListener(Object EventData, Object EventSource, XComGameState GameState, Name EventID, Object CallbackData)
 {
-	local XComGameStateHistory History;
+	//local XComGameStateHistory History;
 	local XComGameStateContext_Ability AbilityContext;
 	local XComGameState_Unit SourceUnit, TargetUnit;
 	local bool bAbilityContinues;
