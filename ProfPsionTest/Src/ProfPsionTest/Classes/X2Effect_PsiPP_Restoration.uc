@@ -11,7 +11,6 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 	local int SourceObjectID, HealAmount;
 	local int NetworkedCount;
 	local XComGameStateHistory History;
-	// local StateObjectReference				CasterRef;
 
 	History = `XCOMHISTORY;
 	Ability = XComGameState_Ability(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.AbilityStateObjectRef.ObjectID));

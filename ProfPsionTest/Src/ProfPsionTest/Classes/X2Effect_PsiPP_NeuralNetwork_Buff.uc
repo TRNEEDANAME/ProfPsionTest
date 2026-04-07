@@ -3,16 +3,19 @@ class X2Effect_PsiPP_NeuralNetwork_Buff extends X2Effect_Persistent config(PsiPP
 var() int NetworkedIndex;
 var() int PsiPP_NeuralNetworkTier1_PsiBuff;
 var name ConnectedPsiBonusUnitValueName;
+var localized string NeuralNetworkName;
 var localized string NeuralNetworkBuffDynamicDescription;
 var localized string NeuralNetworkBuffTier2Description;
 var localized string NeuralNetworkBuffTier3Description;
 
 simulated private function UpdateDynamicDisplayInfo(XComGameState_Unit SourceUnit, int NumNetworkedUnits, int PerUnitBonus, int TotalPsiBonus, int Tier2Bonus, int Tier3Bonus)
 {
+    local string NeuralNetworkName;
 	local string DescriptionText;
 	local string Tier2LineText;
 	local string Tier3LineText;
 
+    NeuralNetworkName = default.NeuralNetworkName;
 	DescriptionText = default.NeuralNetworkBuffDynamicDescription;
 	DescriptionText = Repl(DescriptionText, "{COUNT}", "<Ability:PsiPP_NeuralNetwork_NumOfUnits_ABH/>", false);
 	DescriptionText = Repl(DescriptionText, "{PER_UNIT}", "<Ability:PsiPP_NeuralNetwork_PerUnitPsiBuff_ABH/>", false);
@@ -32,7 +35,7 @@ simulated private function UpdateDynamicDisplayInfo(XComGameState_Unit SourceUni
 
 	SetDisplayInfo(
 		ePerkBuff_Passive,
-		class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_Name,
+		NeuralNetworkName,
 		DescriptionText,
 		"img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork",
 		true,
@@ -294,7 +297,7 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 	}
 	`log("Unit=" $ SourceUnit.ObjectID $ " Unit base psi=" $ SourceUnit.GetCurrentStat(eStat_PsiOffense) $ " Desired psi=" $ EffectivePsi, class'X2Ability_PsiPPAbilitySet'.default.bLog);
 
-	// Update the unit value to track current bonus, so we only return true for actual changes
+	// Update the unit value to track current bonus, so it only return true for actual changes
 	SourceUnit.SetUnitFloatValue(default.ConnectedPsiBonusUnitValueName, DesiredConnectedBonus, eCleanup_BeginTactical);
 	return DeltaBonus != 0 || int(ExistingBonusValue.fValue) != DesiredConnectedBonus;
 }
@@ -336,6 +339,7 @@ static function EventListenerReturn RefreshNeuralNetworkPsiBonus(Object EventDat
 
 	// Use NewGameState directly to ensure consistent network state visibility
 	// This prevents stale game state snapshots that cause alternating unit counts
+    // The count update 4 times if we don't do so
 	if (NewGameState != none)
 	{
 		BuffEffect.RecalculateCasterConnectedPsiBonus(EffectState.ApplyEffectParameters, NewGameState);
