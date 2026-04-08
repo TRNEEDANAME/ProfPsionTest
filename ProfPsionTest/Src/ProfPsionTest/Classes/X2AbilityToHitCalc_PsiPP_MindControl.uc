@@ -12,6 +12,8 @@ protected function int GetHitChance(XComGameState_Ability kAbility, AvailableTar
 	local int FinalDefendVal;
 	local int DefendVal_Psi;
 	local int TargetRoll;
+	local int TargetPsi;
+	local int AttackTerm;
 
 	m_ShotBreakdown = EmptyShotBreakdown;
 
@@ -37,12 +39,22 @@ protected function int GetHitChance(XComGameState_Ability kAbility, AvailableTar
 	DefendVal_Will = TargetUnit.GetCurrentStat(eStat_Will) / 10;
 	FinalDefendVal = Max(1, DefendVal_Will);
 
-	DefendVal_Psi = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetEffectivePsiOffenseForUnit(TargetUnit) / 5;
+	TargetPsi = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetEffectivePsiOffenseForUnit(TargetUnit);
+	DefendVal_Psi = TargetPsi / 5;
 
-	TargetRoll = (FinalAttackVal / FinalDefendVal) - DefendVal_Psi;
+	AttackTerm = FinalAttackVal / FinalDefendVal;
+	TargetRoll = AttackTerm - DefendVal_Psi;
 	TargetRoll = Clamp(TargetRoll, 0, 100);
 
-	AddModifier(FinalAttackVal / FinalDefendVal, "Psi Offense", m_ShotBreakdown, eHit_Success, bDebugLog);
+	`log("MindControl ToHit: Target=" $ TargetUnit.ObjectID $
+		" Will=" $ TargetUnit.GetCurrentStat(eStat_Will) $
+		" WillDiv10=" $ DefendVal_Will $
+		" Psi=" $ TargetPsi $
+		" PsiDiv5=" $ DefendVal_Psi, class'X2Ability_PsiPPAbilitySet'.default.bLog);
+	`log("MindControl ToHit: AttackTerm=" $ AttackTerm $
+		" TargetRoll=" $ TargetRoll, class'X2Ability_PsiPPAbilitySet'.default.bLog);
+
+	AddModifier(AttackTerm, "Psi Offense", m_ShotBreakdown, eHit_Success, bDebugLog);
 	AddModifier(-DefendVal_Psi, "Psi Defense", m_ShotBreakdown, eHit_Success, bDebugLog);
 	m_ShotBreakdown.FinalHitChance = TargetRoll;
 	m_ShotBreakdown.ResultTable[eHit_Success] = TargetRoll;
@@ -72,4 +84,8 @@ function RollForAbilityHit(XComGameState_Ability kAbility, AvailableTarget kTarg
 	{
 		ResultContext.HitResult = eHit_Miss;
 	}
+
+	`log("MindControl ToHit Roll: TargetRoll=" $ TargetRoll $
+		" RandRoll=" $ RandRoll $
+		" Result=" $ ResultContext.HitResult, class'X2Ability_PsiPPAbilitySet'.default.bLog);
 }

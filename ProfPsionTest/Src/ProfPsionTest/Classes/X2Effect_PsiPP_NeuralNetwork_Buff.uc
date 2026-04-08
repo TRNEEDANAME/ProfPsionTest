@@ -10,12 +10,12 @@ var localized string NeuralNetworkBuffTier3Description;
 
 simulated private function UpdateDynamicDisplayInfo(XComGameState_Unit SourceUnit, int NumNetworkedUnits, int PerUnitBonus, int TotalPsiBonus, int Tier2Bonus, int Tier3Bonus)
 {
-    local string NeuralNetworkName;
+    local string AbilityName;
 	local string DescriptionText;
 	local string Tier2LineText;
 	local string Tier3LineText;
 
-    NeuralNetworkName = default.NeuralNetworkName;
+    AbilityName = default.NeuralNetworkName;
 	DescriptionText = default.NeuralNetworkBuffDynamicDescription;
 	DescriptionText = Repl(DescriptionText, "{COUNT}", "<Ability:PsiPP_NeuralNetwork_NumOfUnits_ABH/>", false);
 	DescriptionText = Repl(DescriptionText, "{PER_UNIT}", "<Ability:PsiPP_NeuralNetwork_PerUnitPsiBuff_ABH/>", false);
@@ -35,7 +35,7 @@ simulated private function UpdateDynamicDisplayInfo(XComGameState_Unit SourceUni
 
 	SetDisplayInfo(
 		ePerkBuff_Passive,
-		NeuralNetworkName,
+		AbilityName,
 		DescriptionText,
 		"img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork",
 		true,

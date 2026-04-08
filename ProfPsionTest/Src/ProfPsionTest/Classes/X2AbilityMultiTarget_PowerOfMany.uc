@@ -8,8 +8,6 @@ simulated function GetMultiTargetOptions(const XComGameState_Ability Ability, ou
 		NumExtraShots = class'X2Effect_PsiPP_PowerOfManyBurst'.static.GetNumExtraShots(Ability.OwnerStateObject);
 	}
 
-	`log("Power of Many - NumExtraShots: " $ NumExtraShots, class'X2Ability_PsiPPAbilitySet'.default.bLog);
-
 	super.GetMultiTargetOptions(Ability, Targets);
 }
 

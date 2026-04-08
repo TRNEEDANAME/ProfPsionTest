@@ -463,10 +463,11 @@ static function X2AbilityTemplate TR_PsiPP_ShieldedMind()
 {
 	local X2AbilityTemplate                         Template;
 	local X2Effect_PsiPP_ShieldedMind_Buff			ShieldedMindEffect;
-	local X2Effect_AdditionalAnimSets							AnimSetEffect;
+	local X2Effect_AdditionalAnimSets 				AnimSetEffect;
 
 
 	Template = PurePassive('PsiPP_ShieldedMind', "img:///UILibrary_MZChimeraIcons.Ability_PsionicSuplex",,'eAbilitySource_Psionic');
+	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
 	ShieldedMindEffect = new class'X2Effect_PsiPP_ShieldedMind_Buff';
 	//ShieldedMindEffect.BuildPersistentEffect(1, true, false, false);
 	//ShieldedMindEffect.SetDisplayInfo(ePerkBuff_Passive, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage, true,, Template.AbilitySourceName);
@@ -3572,24 +3573,24 @@ function bool PsiPP_PowerOfMany_DamagePreview(XComGameState_Ability AbilityState
 	local WeaponDamageValue BaseDamage;
 	local int NumExtraShots;
 	local int TotalMultiplier;
-    local int i;
+	local int Tier2PreviewBonus;
+	local int TotalTier2Bonus;
 
 	BaseDamage = default.PsiPP_PowerOfMany_Damage;
 	NumExtraShots = class'X2Effect_PsiPP_PowerOfManyBurst'.static.GetNumExtraShots(AbilityState.OwnerStateObject);
+	`log("PowerOfMany_DamagePreview : NumExtraShots: " $ NumExtraShots, default.bLog, 'PsiPP_PsiSpecialist');
 
 	// Total multiplier = 1 primary shot + NumExtraShots
 	TotalMultiplier = 1 + NumExtraShots;
+	Tier2PreviewBonus = GetProficiencyTier2PreviewBonus(AbilityState);
+	TotalTier2Bonus = Tier2PreviewBonus * TotalMultiplier;
+
+	`log("PowerOfMany_DamagePreview : TotalMultiplier: " $ TotalMultiplier, default.bLog, 'PsiPP_PsiSpecialist');
+	`log("PowerOfMany_DamagePreview : TotalTier2Bonus: " $ TotalTier2Bonus, default.bLog, 'PsiPP_PsiSpecialist');
 
 	MinDamagePreview = BaseDamage;
-	MinDamagePreview.Damage *= TotalMultiplier;
+	MinDamagePreview.Damage = (BaseDamage.Damage * TotalMultiplier) + TotalTier2Bonus;
 	MinDamagePreview.Spread = 0;
-
-    `log("PowerOfMany Damage preview : Number of extra shots = " $ NumExtraShots $ " Default damage " $ MinDamagePreview.Damage, default.bLog, 'PsiPP_PsiSpecialist');
-
-    for (i = 0; i < NumExtraShots; ++i) {
-        ApplyProficiencyTier2PreviewBonus(AbilityState, MinDamagePreview, MaxDamagePreview);
-        `log("loop iteration" $ i $ "Tier 2 bonus makes damage " $ GetProficiencyTier2PreviewBonus(AbilityState), default.bLog, 'PsiPP_PsiSpecialist');
-    }
 
 	MaxDamagePreview = BaseDamage;
 	if (BaseDamage.Spread > 0)
@@ -3600,9 +3601,8 @@ function bool PsiPP_PowerOfMany_DamagePreview(XComGameState_Ability AbilityState
 	{
 		MaxDamagePreview.Damage = BaseDamage.Damage * TotalMultiplier;
 	}
+	MaxDamagePreview.Damage += TotalTier2Bonus;
 	MaxDamagePreview.Spread = 0;
-
-	`LOG("PowerOfMany DamagePreview: BaseDamage=" @ BaseDamage.Damage @ " NumExtraShots=" @ NumExtraShots @ " TotalMultiplier=" @ TotalMultiplier @ " MinDamage=" @ MinDamagePreview.Damage @ " MaxDamage=" @ MaxDamagePreview.Damage, default.bLog, 'PsiPP_PsiSpecialist');
 
 	AllowsShield = 0;
 	return true;
@@ -3928,13 +3928,11 @@ static function int GetProficiencyTier2PreviewBonus(XComGameState_Ability Abilit
 
 	if (AbilityState == none)
 	{
-		`LOG("GetProficiencyTier2PreviewBonus: AbilityState is none", default.bLog, 'PsiPP_PsiSpecialist');
 		return 0;
 	}
 
 	if (!class'X2Effect_PsiPP_ProficiencyTier2'.static.PsiPP_IsEligibleDamageAbility(AbilityState))
 	{
-		`LOG("GetProficiencyTier2PreviewBonus: Ability is not in PsiPP_ProficiencyTier2_IncludedAbilities", default.bLog, 'PsiPP_PsiSpecialist');
 		return 0;
 	}
 
@@ -3942,18 +3940,15 @@ static function int GetProficiencyTier2PreviewBonus(XComGameState_Ability Abilit
 	SourceUnit = XComGameState_Unit(History.GetGameStateForObjectID(AbilityState.OwnerStateObject.ObjectID));
 	if (SourceUnit == none)
 	{
-		`LOG("GetProficiencyTier2PreviewBonus: SourceUnit is none", default.bLog, 'PsiPP_PsiSpecialist');
 		return 0;
 	}
 
 	if (!SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2'))
 	{
-		`LOG("GetProficiencyTier2PreviewBonus: SourceUnit does not have PsiPP_ProficiencyTier2 ability", default.bLog, 'PsiPP_PsiSpecialist');
 		return 0;
 	}
 
 	BonusDamage = class'X2Effect_PsiPP_ProficiencyTier2'.static.GetNetworkDamageBonus(SourceUnit, default.PsiPP_NeuralNetworkTier2_DamageBuff);
-	`LOG("GetProficiencyTier2PreviewBonus: Returning damage bonus of " @ BonusDamage, default.bLog, 'PsiPP_PsiSpecialist');
 	return BonusDamage;
 }
 
