@@ -302,7 +302,7 @@ static function array<X2DataTemplate> CreateTemplates()
 static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 {
 	local X2AbilityTemplate										Template;
-	local X2Condition_WOTC_APA_TargetRankRequirement			RankCondition1, RankCondition2, RankCondition2AndUp, RankCondition3;
+	local X2Condition_WOTC_APA_TargetRankRequirement			RankCondition1, RankCondition1Display, RankCondition2, RankCondition2AndUp, RankCondition3;
 	local X2Effect_WOTC_APA_AddAbilitiesToTarget				AbilityEffect1, AbilityEffect2, AbilityEffect3;
 	local X2Effect_PsiPP_ProficiencyTier2                       DamageModifier;
 	local X2Effect_PsiPP_ProficiencyTier3                       AbilityCooldownDecrease;
@@ -323,6 +323,10 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	RankCondition1 = new class 'X2Condition_WOTC_APA_TargetRankRequirement';
 	RankCondition1.iMinRank = -1;	// No minimum rank for level 1 bonuses
 	RankCondition1.iMaxRank = -1;	// Max rank is 1 below minimum rank for level 2 bonuses
+
+	RankCondition1Display = new class 'X2Condition_WOTC_APA_TargetRankRequirement';
+	RankCondition1Display.iMinRank = -1;
+	RankCondition1Display.iMaxRank = 2;
 
 	RankCondition2 = new class 'X2Condition_WOTC_APA_TargetRankRequirement';
 	RankCondition2.iMinRank = 3;
@@ -355,7 +359,7 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 
 	TierDisplayEffect1 = new class'X2Effect_Persistent';
 	TierDisplayEffect1.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier1Name, default.PsiPP_ProficiencyTier1Description, Template.IconImage, true, , Template.AbilitySourceName);
-	TierDisplayEffect1.TargetConditions.AddItem(RankCondition1); //Tier 1 display effect
+	TierDisplayEffect1.TargetConditions.AddItem(RankCondition1Display); //Tier 1 display effect
 	TierDisplayEffect1.EffectName = 'PsiPP_Proficiency_Display';
 	TierDisplayEffect1.DuplicateResponse = eDupe_Ignore;
 	Template.AddTargetEffect(TierDisplayEffect1);
@@ -372,7 +376,7 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 
 	TierDisplayEffect2 = new class'X2Effect_Persistent';
 	TierDisplayEffect2.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier2Name, default.PsiPP_ProficiencyTier2Description, Template.IconImage, true,, Template.AbilitySourceName);
-	TierDisplayEffect2.TargetConditions.AddItem(RankCondition2AndUp); //Tier 2 display effect
+	TierDisplayEffect2.TargetConditions.AddItem(RankCondition2); //Tier 2 display effect
 	TierDisplayEffect2.EffectName = 'PsiPP_Proficiency_Display';
 	TierDisplayEffect2.DuplicateResponse = eDupe_Ignore;
 	Template.AddTargetEffect(TierDisplayEffect2);
@@ -467,7 +471,7 @@ static function X2AbilityTemplate TR_PsiPP_ShieldedMind()
 
 
 	Template = PurePassive('PsiPP_ShieldedMind', "img:///UILibrary_MZChimeraIcons.Ability_PsionicSuplex",,'eAbilitySource_Psionic');
-	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
+	Template.bDontDisplayInAbilitySummary = false;
 	ShieldedMindEffect = new class'X2Effect_PsiPP_ShieldedMind_Buff';
 	//ShieldedMindEffect.BuildPersistentEffect(1, true, false, false);
 	//ShieldedMindEffect.SetDisplayInfo(ePerkBuff_Passive, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage, true,, Template.AbilitySourceName);
@@ -733,20 +737,11 @@ function name TR_PsiPP_VoidCall_StunChance(const out EffectAppliedData ApplyEffe
 {
 	//  this mimics the panic hit roll without actually BEING the panic hit roll
 	local XComGameState_Unit TargetUnit;
-	local name ImmuneName;
 	local int AttackVal, DefendVal, TargetRoll, RandRoll;
 
 	TargetUnit = XComGameState_Unit(kNewTargetState);
 	if( TargetUnit != none )
 	{
-		foreach class'X2AbilityToHitCalc_PanicCheck'.default.PanicImmunityAbilities(ImmuneName)
-		{
-			if( TargetUnit.FindAbility(ImmuneName).ObjectID != 0 )
-			{
-				return 'AA_UnitIsImmune';
-			}
-		}
-
 		AttackVal = TargetUnit.GetCurrentStat(eStat_PsiOffense);
 		DefendVal = TargetUnit.GetCurrentStat(eStat_Will);
 		DefendVal = DefendVal / 2;

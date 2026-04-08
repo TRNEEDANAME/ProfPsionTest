@@ -36,7 +36,7 @@ function WeaponDamageValue GetBonusEffectDamageValue(XComGameState_Ability Abili
 	BonusDamage.Rupture = 0;
 	BonusDamage.DamageType = 'Psi';
 
-	`LOG("[DisconnectOverkillAoE] BonusDamage for target" @ AoETargetUnit.ObjectID @ AoETargetUnit.GetMyTemplateName() @ "from source unit" @ SourceUnit.ObjectID @ SourceUnit.GetMyTemplateName() @ "PendingOverKillDamageRaw:" @ OverKillValue.fValue @ "PendingOverKillDamageInt:" @ OverKillDamage);
+	`LOG("[DisconnectOverkillAoE] BonusDamage for target" @ AoETargetUnit.ObjectID @ AoETargetUnit.GetMyTemplateName() @ "from source unit" @ SourceUnit.ObjectID @ SourceUnit.GetMyTemplateName() @ "PendingOverKillDamageRaw:" @ OverKillValue.fValue @ "PendingOverKillDamageInt:" @ OverKillDamage, class'X2Ability_PsiPPAbilitySet'.default.bLog, 'Psi-Specialist');
 
 	return BonusDamage;
 }

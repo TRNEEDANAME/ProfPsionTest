@@ -437,6 +437,9 @@ static function X2GameplayMutatorTemplate CreateFakeTemplateNamed(name FakeName)
 	return FakeTemplate;
 }
 
+//! ===============================================
+//! ============= HELPER FUNCTIONS ================
+//! ===============================================
 
 static private function XComGameState_Unit ResolveAbilitySourceUnit(Object ParseObj, Object StrategyParseObj)
 {
