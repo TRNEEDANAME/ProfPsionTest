@@ -308,6 +308,7 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	local X2Effect_PsiPP_ProficiencyTier3                       AbilityCooldownDecrease;
 	local X2Effect_PsiPP_NeuralNetwork_Buff						NeuralNetworkEffect;
 	local X2Effect_Persistent                                  TierDisplayEffect1, TierDisplayEffect2, TierDisplayEffect3;
+	local X2Effect_RemoveEffects                                RemoveTierDisplayEffects;
 
     `CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_ProfAbility'); //Start of your template, rename as above
 
@@ -357,11 +358,20 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	NeuralNetworkEffect.TargetConditions.AddItem(RankCondition1); //Tier 2 and up ability, since it provide a buff to the Neural Network effect
 	Template.AddShooterEffect(NeuralNetworkEffect);
 
+	// Remove any previously applied proficiency display tier so current tier text can apply cleanly.
+	RemoveTierDisplayEffects = new class'X2Effect_RemoveEffects';
+	RemoveTierDisplayEffects.EffectNamesToRemove.AddItem('PsiPP_Proficiency_Display'); // legacy shared effect name
+	RemoveTierDisplayEffects.EffectNamesToRemove.AddItem('PsiPP_Proficiency_Display_T1');
+	RemoveTierDisplayEffects.EffectNamesToRemove.AddItem('PsiPP_Proficiency_Display_T2');
+	RemoveTierDisplayEffects.EffectNamesToRemove.AddItem('PsiPP_Proficiency_Display_T3');
+	Template.AddTargetEffect(RemoveTierDisplayEffects);
+
 	TierDisplayEffect1 = new class'X2Effect_Persistent';
+	TierDisplayEffect1.BuildPersistentEffect(1, true, false, false, eGameRule_PlayerTurnBegin);
 	TierDisplayEffect1.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier1Name, default.PsiPP_ProficiencyTier1Description, Template.IconImage, true, , Template.AbilitySourceName);
 	TierDisplayEffect1.TargetConditions.AddItem(RankCondition1Display); //Tier 1 display effect
-	TierDisplayEffect1.EffectName = 'PsiPP_Proficiency_Display';
-	TierDisplayEffect1.DuplicateResponse = eDupe_Ignore;
+	TierDisplayEffect1.EffectName = 'PsiPP_Proficiency_Display_T1';
+	TierDisplayEffect1.DuplicateResponse = eDupe_Refresh;
 	Template.AddTargetEffect(TierDisplayEffect1);
 
 	AbilityEffect2 = new class'X2Effect_WOTC_APA_AddAbilitiesToTarget';
@@ -375,10 +385,11 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	Template.AddShooterEffect(DamageModifier);
 
 	TierDisplayEffect2 = new class'X2Effect_Persistent';
+	TierDisplayEffect2.BuildPersistentEffect(1, true, false, false, eGameRule_PlayerTurnBegin);
 	TierDisplayEffect2.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier2Name, default.PsiPP_ProficiencyTier2Description, Template.IconImage, true,, Template.AbilitySourceName);
 	TierDisplayEffect2.TargetConditions.AddItem(RankCondition2); //Tier 2 display effect
-	TierDisplayEffect2.EffectName = 'PsiPP_Proficiency_Display';
-	TierDisplayEffect2.DuplicateResponse = eDupe_Ignore;
+	TierDisplayEffect2.EffectName = 'PsiPP_Proficiency_Display_T2';
+	TierDisplayEffect2.DuplicateResponse = eDupe_Refresh;
 	Template.AddTargetEffect(TierDisplayEffect2);
 
 	AbilityCooldownDecrease = new class'X2Effect_PsiPP_ProficiencyTier3';
@@ -387,10 +398,11 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	Template.AddShooterEffect(AbilityCooldownDecrease);
 
 	TierDisplayEffect3 = new class'X2Effect_Persistent';
+	TierDisplayEffect3.BuildPersistentEffect(1, true, false, false, eGameRule_PlayerTurnBegin);
 	TierDisplayEffect3.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier3Name, default.PsiPP_ProficiencyTier3Description, Template.IconImage, true,, Template.AbilitySourceName);
 	TierDisplayEffect3.TargetConditions.AddItem(RankCondition3); //Tier 3 display effect
-	TierDisplayEffect3.EffectName = 'PsiPP_Proficiency_Display';
-	TierDisplayEffect3.DuplicateResponse = eDupe_Ignore;
+	TierDisplayEffect3.EffectName = 'PsiPP_Proficiency_Display_T3';
+	TierDisplayEffect3.DuplicateResponse = eDupe_Refresh;
 	Template.AddTargetEffect(TierDisplayEffect3);
 
 	AbilityEffect3 = new class'X2Effect_WOTC_APA_AddAbilitiesToTarget';
