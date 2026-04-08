@@ -358,9 +358,7 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	NeuralNetworkEffect.TargetConditions.AddItem(RankCondition1); //Tier 2 and up ability, since it provide a buff to the Neural Network effect
 	Template.AddShooterEffect(NeuralNetworkEffect);
 
-	// Remove any previously applied proficiency display tier so current tier text can apply cleanly.
 	RemoveTierDisplayEffects = new class'X2Effect_RemoveEffects';
-	RemoveTierDisplayEffects.EffectNamesToRemove.AddItem('PsiPP_Proficiency_Display'); // legacy shared effect name
 	RemoveTierDisplayEffects.EffectNamesToRemove.AddItem('PsiPP_Proficiency_Display_T1');
 	RemoveTierDisplayEffects.EffectNamesToRemove.AddItem('PsiPP_Proficiency_Display_T2');
 	RemoveTierDisplayEffects.EffectNamesToRemove.AddItem('PsiPP_Proficiency_Display_T3');
