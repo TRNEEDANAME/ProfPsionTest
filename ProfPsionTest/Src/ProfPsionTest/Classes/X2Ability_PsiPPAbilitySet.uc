@@ -1136,17 +1136,18 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection_Passive()
 static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 {
 	local X2AbilityTemplate Template;
-	local X2Condition_UnitEffectsWithAbilitySource TargetEffectCondition;
-	local X2Condition_UnitEffectsApplying ApplyingEffectsCondition;
-	local X2Effect_RemoveEffects RemoveEffects;
-	local X2AbilityCost_ActionPoints        ActionPointCost;
-	local X2AbilityCooldown                 Cooldown;
+	local X2Condition_UnitEffectsWithAbilitySource 	TargetEffectCondition;
+	local X2Condition_UnitEffectsApplying 			ApplyingEffectsCondition;
+	local X2Effect_RemoveEffects 					RemoveEffects;
+	local X2AbilityCost_ActionPoints        		ActionPointCost;
+	local X2AbilityCooldown                			Cooldown;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, default.PsiPP_MindMerge_SeverConnectionName);
 	Template.bDontDisplayInAbilitySummary = true;
 	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_mindmerge";
 	Template.AbilitySourceName = 'eAbilitySource_Psionic';
 	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_ShowIfAvailable;
+	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_SQUADDIE_PRIORITY;
 	Template.Hostility = eHostility_Neutral;
 
 	ActionPointCost = new class'X2AbilityCost_ActionPoints';
@@ -1174,23 +1175,22 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 	TargetEffectCondition.AddRequireEffect(default.PsiPP_MindMerge_EffectName, 'AA_UnitIsImmune');
 	Template.AbilityMultiTargetConditions.AddItem(TargetEffectCondition);
 
+	RemoveEffects = new class'X2Effect_RemoveEffects';
+	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
+	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
+	Template.AddMultiTargetEffect(RemoveEffects);
+
 	if (default.PsiPP_MindMerge_SeverConnection_DoesDamage) {
 		AddPsiAmpTieredDamageEffects(
 			Template,
 			default.PsiPP_MindMerge_SeverConnection_Damage_CV,
 			default.PsiPP_MindMerge_SeverConnection_Damage_MG,
 			default.PsiPP_MindMerge_SeverConnection_Damage_BM,
-			false,
+			true,
 			true,
 			true);
 	}
-
-
-	RemoveEffects = new class'X2Effect_RemoveEffects';
-	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
-	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
-	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
-	Template.AddMultiTargetEffect(RemoveEffects);
 
 	Template.bShowActivation = false;
 	Template.CustomFireAnim = 'HL_Psi_MindControl';
@@ -1199,6 +1199,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 	Template.CinescriptCameraType = "Psionic_FireAtUnit";
 
 	Template.bSkipFireAction = true;
+	Template.DamagePreviewFn = TR_PsiPP_MindMerge_SeverConnection_DamagePreview;
 	Template.FrameAbilityCameraType = eCameraFraming_Never;
 
 	return Template;
