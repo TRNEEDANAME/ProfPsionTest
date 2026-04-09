@@ -1181,6 +1181,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
 	Template.AddMultiTargetEffect(RemoveEffects);
 
+
 	if (default.PsiPP_MindMerge_SeverConnection_DoesDamage) {
 		AddPsiAmpTieredDamageEffects(
 			Template,
@@ -1336,7 +1337,7 @@ static function X2DataTemplate TR_PsiPP_Immobilise()
 
 	ImmobiliseEffect = new class'X2Effect_PsiPP_Immobilise';
 	ImmobiliseEffect.EffectName = default.PsiPP_Immobilise_EffectName;
-	ImmobiliseEffect.DuplicateResponse = eDupe_Ignore;
+	//ImmobiliseEffect.DuplicateResponse = eDupe_Ignore;
 	ImmobiliseEffect.BuildPersistentEffect(1, true, false, true);
 	ImmobiliseEffect.bRemoveWhenTargetDies = true;
 	ImmobiliseEffect.SetDisplayInfo(ePerkBuff_Penalty, Template.LocFriendlyName, Template.GetMyLongDescription(), Template.IconImage);

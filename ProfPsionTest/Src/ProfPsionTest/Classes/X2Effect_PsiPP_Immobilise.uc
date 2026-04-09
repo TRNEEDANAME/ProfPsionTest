@@ -18,9 +18,13 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 		if (WeaponTemplate != none)
 		{
 			if (WeaponTemplate.WeaponTech == 'magnetic')
+			{
 				Change.StatAmount = MagneticAmount;
+			}
 			else if (WeaponTemplate.WeaponTech == 'beam')
+			{
 				Change.StatAmount = BeamAmount;
+			}
 		}
 	}
 	NewEffectState.StatChanges.AddItem(Change);
