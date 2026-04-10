@@ -302,12 +302,13 @@ static function array<X2DataTemplate> CreateTemplates()
 static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 {
 	local X2AbilityTemplate										Template;
-	local X2Condition_WOTC_APA_TargetRankRequirement			RankCondition1, RankCondition2, RankCondition2AndUp, RankCondition3;
+	local X2Condition_WOTC_APA_TargetRankRequirement			RankCondition1, RankCondition1Display, RankCondition2, RankCondition2AndUp, RankCondition3;
 	local X2Effect_WOTC_APA_AddAbilitiesToTarget				AbilityEffect1, AbilityEffect2, AbilityEffect3;
 	local X2Effect_PsiPP_ProficiencyTier2                       DamageModifier;
 	local X2Effect_PsiPP_ProficiencyTier3                       AbilityCooldownDecrease;
 	local X2Effect_PsiPP_NeuralNetwork_Buff						NeuralNetworkEffect;
 	local X2Effect_Persistent                                  TierDisplayEffect1, TierDisplayEffect2, TierDisplayEffect3;
+	local X2Effect_RemoveEffects                                RemoveTierDisplayEffects;
 
     `CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_ProfAbility'); //Start of your template, rename as above
 
@@ -323,6 +324,10 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	RankCondition1 = new class 'X2Condition_WOTC_APA_TargetRankRequirement';
 	RankCondition1.iMinRank = -1;	// No minimum rank for level 1 bonuses
 	RankCondition1.iMaxRank = -1;	// Max rank is 1 below minimum rank for level 2 bonuses
+
+	RankCondition1Display = new class 'X2Condition_WOTC_APA_TargetRankRequirement';
+	RankCondition1Display.iMinRank = -1;
+	RankCondition1Display.iMaxRank = 2;
 
 	RankCondition2 = new class 'X2Condition_WOTC_APA_TargetRankRequirement';
 	RankCondition2.iMinRank = 3;
@@ -353,11 +358,18 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	NeuralNetworkEffect.TargetConditions.AddItem(RankCondition1); //Tier 2 and up ability, since it provide a buff to the Neural Network effect
 	Template.AddShooterEffect(NeuralNetworkEffect);
 
+	RemoveTierDisplayEffects = new class'X2Effect_RemoveEffects';
+	RemoveTierDisplayEffects.EffectNamesToRemove.AddItem('PsiPP_Proficiency_Display_T1');
+	RemoveTierDisplayEffects.EffectNamesToRemove.AddItem('PsiPP_Proficiency_Display_T2');
+	RemoveTierDisplayEffects.EffectNamesToRemove.AddItem('PsiPP_Proficiency_Display_T3');
+	Template.AddTargetEffect(RemoveTierDisplayEffects);
+
 	TierDisplayEffect1 = new class'X2Effect_Persistent';
+	TierDisplayEffect1.BuildPersistentEffect(1, true, false, false, eGameRule_PlayerTurnBegin);
 	TierDisplayEffect1.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier1Name, default.PsiPP_ProficiencyTier1Description, Template.IconImage, true, , Template.AbilitySourceName);
-	TierDisplayEffect1.TargetConditions.AddItem(RankCondition1); //Tier 1 display effect
-	TierDisplayEffect1.EffectName = 'PsiPP_Proficiency_Display';
-	TierDisplayEffect1.DuplicateResponse = eDupe_Ignore;
+	TierDisplayEffect1.TargetConditions.AddItem(RankCondition1Display); //Tier 1 display effect
+	TierDisplayEffect1.EffectName = 'PsiPP_Proficiency_Display_T1';
+	TierDisplayEffect1.DuplicateResponse = eDupe_Refresh;
 	Template.AddTargetEffect(TierDisplayEffect1);
 
 	AbilityEffect2 = new class'X2Effect_WOTC_APA_AddAbilitiesToTarget';
@@ -371,10 +383,11 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	Template.AddShooterEffect(DamageModifier);
 
 	TierDisplayEffect2 = new class'X2Effect_Persistent';
+	TierDisplayEffect2.BuildPersistentEffect(1, true, false, false, eGameRule_PlayerTurnBegin);
 	TierDisplayEffect2.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier2Name, default.PsiPP_ProficiencyTier2Description, Template.IconImage, true,, Template.AbilitySourceName);
-	TierDisplayEffect2.TargetConditions.AddItem(RankCondition2AndUp); //Tier 2 display effect
-	TierDisplayEffect2.EffectName = 'PsiPP_Proficiency_Display';
-	TierDisplayEffect2.DuplicateResponse = eDupe_Ignore;
+	TierDisplayEffect2.TargetConditions.AddItem(RankCondition2); //Tier 2 display effect
+	TierDisplayEffect2.EffectName = 'PsiPP_Proficiency_Display_T2';
+	TierDisplayEffect2.DuplicateResponse = eDupe_Refresh;
 	Template.AddTargetEffect(TierDisplayEffect2);
 
 	AbilityCooldownDecrease = new class'X2Effect_PsiPP_ProficiencyTier3';
@@ -383,10 +396,11 @@ static function X2AbilityTemplate TR_PsiPP_ProfAbility() //Rename as above
 	Template.AddShooterEffect(AbilityCooldownDecrease);
 
 	TierDisplayEffect3 = new class'X2Effect_Persistent';
+	TierDisplayEffect3.BuildPersistentEffect(1, true, false, false, eGameRule_PlayerTurnBegin);
 	TierDisplayEffect3.SetDisplayInfo(ePerkBuff_Passive, default.PsiPP_ProficiencyTier3Name, default.PsiPP_ProficiencyTier3Description, Template.IconImage, true,, Template.AbilitySourceName);
 	TierDisplayEffect3.TargetConditions.AddItem(RankCondition3); //Tier 3 display effect
-	TierDisplayEffect3.EffectName = 'PsiPP_Proficiency_Display';
-	TierDisplayEffect3.DuplicateResponse = eDupe_Ignore;
+	TierDisplayEffect3.EffectName = 'PsiPP_Proficiency_Display_T3';
+	TierDisplayEffect3.DuplicateResponse = eDupe_Refresh;
 	Template.AddTargetEffect(TierDisplayEffect3);
 
 	AbilityEffect3 = new class'X2Effect_WOTC_APA_AddAbilitiesToTarget';
@@ -467,7 +481,7 @@ static function X2AbilityTemplate TR_PsiPP_ShieldedMind()
 
 
 	Template = PurePassive('PsiPP_ShieldedMind', "img:///UILibrary_MZChimeraIcons.Ability_PsionicSuplex",,'eAbilitySource_Psionic');
-	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
+	Template.bDontDisplayInAbilitySummary = false;
 	ShieldedMindEffect = new class'X2Effect_PsiPP_ShieldedMind_Buff';
 	//ShieldedMindEffect.BuildPersistentEffect(1, true, false, false);
 	//ShieldedMindEffect.SetDisplayInfo(ePerkBuff_Passive, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage, true,, Template.AbilitySourceName);
@@ -733,20 +747,11 @@ function name TR_PsiPP_VoidCall_StunChance(const out EffectAppliedData ApplyEffe
 {
 	//  this mimics the panic hit roll without actually BEING the panic hit roll
 	local XComGameState_Unit TargetUnit;
-	local name ImmuneName;
 	local int AttackVal, DefendVal, TargetRoll, RandRoll;
 
 	TargetUnit = XComGameState_Unit(kNewTargetState);
 	if( TargetUnit != none )
 	{
-		foreach class'X2AbilityToHitCalc_PanicCheck'.default.PanicImmunityAbilities(ImmuneName)
-		{
-			if( TargetUnit.FindAbility(ImmuneName).ObjectID != 0 )
-			{
-				return 'AA_UnitIsImmune';
-			}
-		}
-
 		AttackVal = TargetUnit.GetCurrentStat(eStat_PsiOffense);
 		DefendVal = TargetUnit.GetCurrentStat(eStat_Will);
 		DefendVal = DefendVal / 2;
@@ -1131,17 +1136,18 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection_Passive()
 static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 {
 	local X2AbilityTemplate Template;
-	local X2Condition_UnitEffectsWithAbilitySource TargetEffectCondition;
-	local X2Condition_UnitEffectsApplying ApplyingEffectsCondition;
-	local X2Effect_RemoveEffects RemoveEffects;
-	local X2AbilityCost_ActionPoints        ActionPointCost;
-	local X2AbilityCooldown                 Cooldown;
+	local X2Condition_UnitEffectsWithAbilitySource 	TargetEffectCondition;
+	local X2Condition_UnitEffectsApplying 			ApplyingEffectsCondition;
+	local X2Effect_RemoveEffects 					RemoveEffects;
+	local X2AbilityCost_ActionPoints        		ActionPointCost;
+	local X2AbilityCooldown                			Cooldown;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, default.PsiPP_MindMerge_SeverConnectionName);
 	Template.bDontDisplayInAbilitySummary = true;
 	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_mindmerge";
 	Template.AbilitySourceName = 'eAbilitySource_Psionic';
 	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_ShowIfAvailable;
+	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_SQUADDIE_PRIORITY;
 	Template.Hostility = eHostility_Neutral;
 
 	ActionPointCost = new class'X2AbilityCost_ActionPoints';
@@ -1169,23 +1175,23 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 	TargetEffectCondition.AddRequireEffect(default.PsiPP_MindMerge_EffectName, 'AA_UnitIsImmune');
 	Template.AbilityMultiTargetConditions.AddItem(TargetEffectCondition);
 
+	RemoveEffects = new class'X2Effect_RemoveEffects';
+	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
+	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
+	Template.AddMultiTargetEffect(RemoveEffects);
+
+
 	if (default.PsiPP_MindMerge_SeverConnection_DoesDamage) {
 		AddPsiAmpTieredDamageEffects(
 			Template,
 			default.PsiPP_MindMerge_SeverConnection_Damage_CV,
 			default.PsiPP_MindMerge_SeverConnection_Damage_MG,
 			default.PsiPP_MindMerge_SeverConnection_Damage_BM,
-			false,
+			true,
 			true,
 			true);
 	}
-
-
-	RemoveEffects = new class'X2Effect_RemoveEffects';
-	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
-	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
-	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
-	Template.AddMultiTargetEffect(RemoveEffects);
 
 	Template.bShowActivation = false;
 	Template.CustomFireAnim = 'HL_Psi_MindControl';
@@ -1194,6 +1200,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 	Template.CinescriptCameraType = "Psionic_FireAtUnit";
 
 	Template.bSkipFireAction = true;
+	Template.DamagePreviewFn = TR_PsiPP_MindMerge_SeverConnection_DamagePreview;
 	Template.FrameAbilityCameraType = eCameraFraming_Never;
 
 	return Template;
@@ -1330,7 +1337,7 @@ static function X2DataTemplate TR_PsiPP_Immobilise()
 
 	ImmobiliseEffect = new class'X2Effect_PsiPP_Immobilise';
 	ImmobiliseEffect.EffectName = default.PsiPP_Immobilise_EffectName;
-	ImmobiliseEffect.DuplicateResponse = eDupe_Ignore;
+	//ImmobiliseEffect.DuplicateResponse = eDupe_Ignore;
 	ImmobiliseEffect.BuildPersistentEffect(1, true, false, true);
 	ImmobiliseEffect.bRemoveWhenTargetDies = true;
 	ImmobiliseEffect.SetDisplayInfo(ePerkBuff_Penalty, Template.LocFriendlyName, Template.GetMyLongDescription(), Template.IconImage);
