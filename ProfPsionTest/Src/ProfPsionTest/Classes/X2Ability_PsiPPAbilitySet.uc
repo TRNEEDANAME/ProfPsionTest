@@ -101,7 +101,6 @@ var config array<name> PsiPP_Restoration_EffectToHeal;
 var config int PsiPP_Restoration_HealHP_Conv;
 var config int PsiPP_Restoration_HealHP_Mag;
 var config int PsiPP_Restoration_HealHP_Beam;
-var config int PsiPP_Restoration_HealPerUse_Empower;
 var config int PsiPP_Restoration_HealPerUse;
 
 var config int PsiPP_Restoration_NumTurnOfRegen;

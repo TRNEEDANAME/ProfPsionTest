@@ -2,7 +2,7 @@ class X2Effect_PsiPP_Restoration extends X2Effect_Persistent;
 
 var int PerUseHP;       //  amount of HP to heal for any application of the effect
 var localized string HealedMessage;
-var() int PsiPP_Restoration_Network_Prof2_Heal;
+var int PsiPP_Restoration_Network_Prof2_Heal;
 
 simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffectParameters, XComGameState_BaseObject kNewTargetState, XComGameState NewGameState, XComGameState_Effect NewEffectState)
 {
