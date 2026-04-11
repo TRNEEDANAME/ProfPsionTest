@@ -9,7 +9,7 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 	local XComGameState_Ability Ability;
 	local XComGameState_Unit TargetUnit, SourceUnit;
 	local int SourceObjectID, HealAmount;
-	local int NetworkedCount;
+	local int Tier2HealBonus;
 	local XComGameStateHistory History;
 
 	History = `XCOMHISTORY;
@@ -21,18 +21,14 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 	{
 		SourceObjectID = ApplyEffectParameters.SourceStateObjectRef.ObjectID;
 		SourceUnit = XComGameState_Unit(History.GetGameStateForObjectID(SourceObjectID));
-		NetworkedCount = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetNetworkedUnitCountForUnit(SourceUnit);
 
-		if (NetworkedCount >= 2 && SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2'))
-        {
-			PsiPP_Restoration_Network_Prof2_Heal = NetworkedCount / 2;
-			HealAmount = PerUseHP + NetworkedCount / 2;
-        }
-
-        else
-        {
-            HealAmount = PerUseHP;
-        }
+		HealAmount = PerUseHP;
+		if (SourceUnit != none && SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2'))
+		{
+			Tier2HealBonus = class'X2Effect_PsiPP_ProficiencyTier2'.static.GetNetworkDamageBonus(SourceUnit, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuff);
+			PsiPP_Restoration_Network_Prof2_Heal = Tier2HealBonus;
+			HealAmount += Tier2HealBonus;
+		}
 
 		TargetUnit.ModifyCurrentStat(eStat_HP, HealAmount);
 		`TRIGGERXP('XpHealDamage', ApplyEffectParameters.SourceStateObjectRef, kNewTargetState.GetReference(), NewGameState);

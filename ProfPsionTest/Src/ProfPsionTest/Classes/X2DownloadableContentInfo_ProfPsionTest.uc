@@ -219,7 +219,6 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_Restoration_RegenPerUse_Conv_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_RegenPerUse_Conv); return true;
 		case 'PsiPP_Restoration_RegenPerUse_Mag_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_RegenPerUse_Mag); return true;
 		case 'PsiPP_Restoration_RegenPerUse_Beam_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_RegenPerUse_Beam); return true;
-		case 'PsiPP_Restoration_Network_Prof2_Heal_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_HealPerUse_Empower); return true;
 		case 'PsiPP_Restoration_ConsumeAllPoints_ABH':
 			OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False;
 			return true;
@@ -647,8 +646,8 @@ static private function string GetDrawPowerWillNerfString(XComGameState_Unit Sou
 	local int PsiOffense;
 	local int WillNerf;
 
-	Divisor = Max(1, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_WillNerfDivisor);
-	Flat = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_WillNerfFlat;
+	Divisor = Max(1, 5);
+	Flat = 5;
 
 	if (SourceUnit == none)
 	{
@@ -667,8 +666,8 @@ static private function string GetDrawPowerPsiGainString(XComGameState_Unit Sour
 	local int PsiOffense;
 	local int WillNerf;
 
-	Divisor = Max(1, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_WillNerfDivisor);
-	Flat = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_WillNerfFlat;
+	Divisor = Max(1, 5);
+	Flat = 5;
 
 	if (SourceUnit == none)
 	{

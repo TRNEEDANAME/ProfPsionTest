@@ -37,8 +37,8 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 
 		if (TargetUnit != none)
 		{
-			NerfDivisor = Max(1, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_WillNerfDivisor);
-			NerfFlat = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_WillNerfFlat;
+			NerfDivisor = Max(1, 5);
+			NerfFlat = 5;
 
 			SourceUnit_Psi = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetEffectivePsiOffenseForUnit(SourceUnit);
 			TargetUnit_WillLowered = Min(TargetUnit.GetCurrentStat(eStat_Will), (SourceUnit_Psi / NerfDivisor) + NerfFlat);

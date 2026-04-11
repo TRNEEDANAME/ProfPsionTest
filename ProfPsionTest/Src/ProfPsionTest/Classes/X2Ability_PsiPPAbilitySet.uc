@@ -159,8 +159,6 @@ var config int PsiPP_DrawPower_AP_Cost;
 var config bool PsiPP_DrawPower_ConsumeAllPoints;
 var config int PsiPP_DrawPower_Cooldown;
 var config int PsiPP_DrawPower_AimNerf;
-var config int PsiPP_DrawPower_WillNerfDivisor;
-var config int PsiPP_DrawPower_WillNerfFlat;
 
 //? Come Back To Me
 var config int PsiPP_ComeBackToMe_AP_Cost;
@@ -1552,9 +1550,8 @@ static function X2AbilityTemplate TR_PsiPP_Restoration()
 
 	// Add Network effect
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
-	NetworkEffect.SetDisplayInfo(ePerkBuff_Penalty, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork", true, , Template.AbilitySourceName);
+	NetworkEffect.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_NeuralNetwork_Name, default.PsiPP_NeuralNetwork_Description, "img:///UILibrary_MZChimeraIcons.Ability_NeuralNetwork", true, , Template.AbilitySourceName);
 	NetworkEffect.BuildPersistentEffect(1, true, false, true);
-	//NetworkEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_NeuralNetwork_WillReduction);
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
 	NetworkEffect.bApplyOnHit = true;
 	NetworkEffect.bApplyOnMiss = true;
@@ -1577,7 +1574,8 @@ static function X2AbilityTemplate TR_PsiPP_Restoration()
 	WeaponTechCondition_BM = new class'X2Condition_PsiPP_WeaponTech';
 	WeaponTechCondition_BM.WeaponTech = 'beam';
 
-	// Tech check for the Healing, 1/2/3. If prof lvl 2, Heal = Heal + NetworkedUnit / 2
+	// Tech check for healing (CV/MG/BM). With Proficiency Tier2, bonus heal uses the same
+	// neural-network scaling config as the Tier2 damage bonus.
 	HealEffect_CV = new class'X2Effect_PsiPP_Restoration';
 	HealEffect_CV.PerUseHP = default.PsiPP_Restoration_HealHP_Conv;
 	HealEffect_CV.TargetConditions.AddItem(WeaponTechCondition_CV);
@@ -3524,7 +3522,7 @@ static function X2AbilityTemplate TR_PsiPP_PowerOfMany()
 	Template.AbilityCharges = Charges;
 
 	ChargeCost = new class'X2AbilityCost_Charges';
-	ChargeCost.NumCharges = default.PsiPP_PowerOfMany_Charge;
+	ChargeCost.NumCharges = 1;
 	Template.AbilityCosts.AddItem(ChargeCost);
 
 	Template.AbilityToHitCalc = default.DeadEye;
@@ -3655,7 +3653,7 @@ static function X2AbilityTemplate TR_PsiPP_EmbraceVoid()
 	Template.AbilityCharges = Charges;
 
 	ChargeCost = new class'X2AbilityCost_Charges';
-	ChargeCost.NumCharges = default.PsiPP_EmbraceVoid_Charge;
+	ChargeCost.NumCharges = 1;
 	Template.AbilityCosts.AddItem(ChargeCost);
 
 	Template.AbilityToHitCalc = default.DeadEye;
@@ -3743,7 +3741,7 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	Template.AbilityCharges = Charges;
 
 	ChargeCost = new class'X2AbilityCost_Charges';
-	ChargeCost.NumCharges = default.PsiPP_GreaterMindMerge_Charge;
+	ChargeCost.NumCharges = 1;
 	Template.AbilityCosts.AddItem(ChargeCost);
 
 	Template.AbilityToHitCalc = default.DeadEye;
