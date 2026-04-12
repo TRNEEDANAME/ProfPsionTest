@@ -1,24 +1,34 @@
 class X2Ability_PsiPP_AWC extends X2Ability config(PsiPPSkills_AWC);
 
-var config int PsiPP_Refocus_AimBuff, PsiPP_Refocus_WillBuff, PsiPP_Refocus_PsiBuff;
+var config int PsiPP_Refocus_AimBuff;
+var config int PsiPP_Refocus_WillBuff;
+var config int PsiPP_Refocus_PsiBuff;
 var localized string PsiPP_RefocusBonusDesc;
 
-var config int PsiPP_Recall_AP_Cost, PsiPP_Recall_Cooldown;
+var config bool PsiPP_Recall_ConsumeAllPoints;
+var config int PsiPP_Recall_AP_Cost;
+var config int PsiPP_Recall_Cooldown;
 
-var config int PsiPP_Fuse_AP_Cost, PsiPP_Fuse_Cooldown;
+var config bool PsiPP_Fuse_ConsumeAllPoints;
+var config int PsiPP_Fuse_AP_Cost;
+var config int PsiPP_Fuse_Cooldown;
+var config bool PsiPP_Fuse_BlindAllInAoE;
 
 var privatewrite name FuseEventName;
 var privatewrite name FusePostEventName;
 var privatewrite name RefocusTriggerEventName;
 
+var config bool PsiPP_Pillar_ConsumeAllPoints;
 var config int PsiPP_Pillar_AP_Cost;
 var config int PsiPP_Pillar_Cooldown;
 var config int PsiPP_Pillar_NumOfTurns;
 
+var config bool PsiPP_ControlledOutburst_ConsumeAllPoints;
 var config int PsiPP_ControlledOutburst_AP_Cost;
 var config int PsiPP_ControlledOutburst_Cooldown;
 var config int PsiPP_ControlledOutburst_Turn;
 
+var config bool PsiPP_Blink_ConsumeAllPoints;
 var config int PsiPP_Blink_AP_Cost;
 var config int PsiPP_Blink_Range;
 var config int PsiPP_Blink_Cooldown;
@@ -26,6 +36,10 @@ var config int PsiPP_Blink_Cooldown;
 var config int PsiPP_MindBurst_AP_Cost;
 var config int PsiPP_MindBurst_Cooldown;
 var config int PsiPP_MindBurst_DamageBuff;
+var config WeaponDamageValue PsiPP_MindBurst_Damage_CV;
+var config WeaponDamageValue PsiPP_MindBurst_Damage_MG;
+var config WeaponDamageValue PsiPP_MindBurst_Damage_BM;
+var config bool PsiPP_MindBurst_ConsumeAllPoints;
 
 var config int PsiPP_HuntersMark_AP_Cost;
 var config int PsiPP_HuntersMark_Cooldown;
@@ -33,10 +47,6 @@ var config bool PsiPP_HuntersMark_ConsumeAllPoints;
 var config int PsiPP_HuntersMark_CritBonus_CV;
 var config int PsiPP_HuntersMark_CritBonus_MG;
 var config int PsiPP_HuntersMark_CritBonus_BM;
-
-var config WeaponDamageValue PsiPP_MindBurst_Damage_CV;
-var config WeaponDamageValue PsiPP_MindBurst_Damage_MG;
-var config WeaponDamageValue PsiPP_MindBurst_Damage_BM;
 
 var config int PsiPP_MeltArmour_AP_Cost;
 var config int PsiPP_MeltArmour_Cooldown;
@@ -47,24 +57,22 @@ var config WeaponDamageValue PsiPP_MeltArmour_Damage_CV;
 var config WeaponDamageValue PsiPP_MeltArmour_Damage_MG;
 var config WeaponDamageValue PsiPP_MeltArmour_Damage_BM;
 
+var config bool PsiPP_Phoenix_ConsumeAllPoints;
 var config int PsiPP_Phoenix_AP_Cost;
 var config int PsiPP_Phoenix_Cooldown;
-var config int PsiPP_Phoenix_HealPerUse;
-
-var config bool PsiPP_KineticWave_ConsumeAllPoints;
-var config bool PsiPP_Pillar_ConsumeAllPoints;
-var config bool PsiPP_Blink_ConsumeAllPoints;
-var config bool PsiPP_Recall_ConsumeAllPoints;
-var config bool PsiPP_Fuse_ConsumeAllPoints;
-var config bool PsiPP_ControlledOutburst_ConsumeAllPoints;
-var config bool PsiPP_Phoenix_ConsumeAllPoints;
-var config bool PsiPP_MindBurst_ConsumeAllPoints;
+var config int PsiPP_Phoenix_NumTurnOfRegen;
+var config int PsiPP_Phoenix_HealHP_Beam;
+var config int PsiPP_Phoenix_HealHP_Mag;
+var config int PsiPP_Phoenix_HealHP_Conv;
+var config int PsiPP_Phoenix_RegenPerUse_Beam;
+var config int PsiPP_Phoenix_RegenPerUse_Mag;
+var config int PsiPP_Phoenix_RegenPerUse_Conv;
 
 var config int PsiPP_WitchHunter_BoltCasterPierce;
 var config int PsiPP_WitchHunter_BurningDamage;
 var config int PsiPP_WitchHunter_BurningDuration;
 
-
+var config bool PsiPP_KineticWave_ConsumeAllPoints;
 var config int PsiPP_KineticWave_ConeEndDiameter;
 var config int PsiPP_KineticWave_ConeLength;
 var config int PsiPP_KineticWave_KnockbackDistance;
@@ -72,7 +80,6 @@ var config int PsiPP_KineticWave_DesorientChance;
 var config int PsiPP_KineticWave_DesorientNumTurn;
 var config int PsiPP_KineticWave_AP_Cost;
 var config int PsiPP_KineticWave_Cooldown;
-
 
 static function array<X2DataTemplate> CreateTemplates()
 {
@@ -90,6 +97,7 @@ static function array<X2DataTemplate> CreateTemplates()
 	Templates.AddItem(PurePassive('PsiPP_WitchHunter_Passive', "img:///UILibrary_MZChimeraIcons.Ammo_Dragon", false, 'eAbilitySource_Psionic', true));
 	Templates.AddItem(TR_PsiPP_Recall());
 	Templates.AddItem(TR_PsiPP_Fuse());
+	Templates.AddItem(TR_PsiPP_FuseAoEBlind());
 	Templates.AddItem(TR_PsiPP_FusePostActivationConcealmentBreaker());
 	Templates.AddItem(TR_PsiPP_ControlledOutburst());
 
@@ -206,26 +214,26 @@ function name PsiPP_KineticWave_KnockbackChance(const out EffectAppliedData Appl
 	local XComGameState_Unit SourceUnit, TargetUnit;
 	local int AttackVal, DefendVal, TargetRoll, RandRoll;
 
-	`log("KineticWave : Calculating Knockback Chance for Kinetic Wave", class'X2Ability_PsiPPAbilitySet'.default.bLog, 'Psi-Specialist');
+	`log("KineticWave : Calculating Knockback Chance for Kinetic Wave", class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
 	SourceUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
 	TargetUnit = XComGameState_Unit(kNewTargetState);
 	if( TargetUnit != none )
 	{
 		AttackVal = SourceUnit.GetCurrentStat(eStat_PsiOffense);
 		DefendVal = TargetUnit.GetCurrentStat(eStat_Defense);
-		`log("KineticWave : Target Unit found for Knockback Chance Calculation. Attack:" @ AttackVal @ "Defense:" @ DefendVal, class'X2Ability_PsiPPAbilitySet'.default.bLog, 'Psi-Specialist');
+		`log("KineticWave : Target Unit found for Knockback Chance Calculation. Attack:" @ AttackVal @ "Defense:" @ DefendVal, class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
 		TargetRoll = AttackVal - DefendVal;
-		`log("KineticWave : Calculated Target Roll for Knockback Chance:" @ TargetRoll, class'X2Ability_PsiPPAbilitySet'.default.bLog, 'Psi-Specialist');
+		`log("KineticWave : Calculated Target Roll for Knockback Chance:" @ TargetRoll, class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
 		TargetRoll = Clamp(TargetRoll, 0, 100);
 		RandRoll = `SYNC_RAND_STATIC(100);
 		if( RandRoll < TargetRoll )
 		{
-			`log("KineticWave : Knockback successful for target:" @ kNewTargetState.ObjectID, class'X2Ability_PsiPPAbilitySet'.default.bLog, 'Psi-Specialist');
+			`log("KineticWave : Knockback successful for target:" @ kNewTargetState.ObjectID, class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
 			return 'AA_Success';
 		}
 		else
 		{
-			`log("KineticWave : Knockback failed for target:" @ kNewTargetState.ObjectID, class'X2Ability_PsiPPAbilitySet'.default.bLog, 'Psi-Specialist');
+			`log("KineticWave : Knockback failed for target:" @ kNewTargetState.ObjectID, class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
 		}
 	}
 
@@ -814,11 +822,65 @@ static function X2AbilityTemplate TR_PsiPP_Fuse()
 
 	//Retain concealment when activating Fuse - then break it after the explosions have occurred.
 	Template.ConcealmentRule = eConceal_Always;
+	if (default.PsiPP_Fuse_BlindAllInAoE)
+	{
+		Template.AdditionalAbilities.AddItem('PsiPP_Fuse_AoEBlind');
+	}
 	Template.AdditionalAbilities.AddItem('PsiPP_Fuse_PostActivationConcealmentBreaker');
 //BEGIN AUTOGENERATED CODE: Template Overrides 'Fuse'
 	Template.bFrameEvenWhenUnitIsHidden = true;
 	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";
 //END AUTOGENERATED CODE: Template Overrides 'Fuse'
+
+	return Template;
+}
+
+static function X2AbilityTemplate TR_PsiPP_FuseAoEBlind()
+{
+	local X2AbilityTemplate					Template;
+	local X2AbilityTrigger_EventListener	EventListener;
+	local X2Condition_AbilityProperty		SmotheringFogCondition;
+	local X2Condition_UnitProperty			TargetCondition;
+	local X2Effect_Blind					BlindEffect;
+
+	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Fuse_AoEBlind');
+
+	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_fuse";
+	Template.AbilitySourceName = 'eAbilitySource_Psionic';
+	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_NeverShow;
+	Template.bDontDisplayInAbilitySummary = true;
+	Template.Hostility = eHostility_Neutral;
+
+	Template.AbilityTargetStyle = default.SimpleSingleTarget;
+	Template.AbilityToHitCalc = default.DeadEye;
+	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
+
+	TargetCondition = new class'X2Condition_UnitProperty';
+	TargetCondition.ExcludeDead = true;
+	TargetCondition.FailOnNonUnits = true;
+	Template.AbilityTargetConditions.AddItem(TargetCondition);
+
+	EventListener = new class'X2AbilityTrigger_EventListener';
+	EventListener.ListenerData.Deferral = ELD_OnStateSubmitted;
+	EventListener.ListenerData.EventID = 'AbilityActivated';
+	EventListener.ListenerData.Filter = eFilter_Unit;
+	EventListener.ListenerData.EventFn = class'Help'.static.PsiPP_FuseAoEBlind_EventListener;
+	EventListener.ListenerData.Priority = 35;
+	Template.AbilityTriggers.AddItem(EventListener);
+
+	SmotheringFogCondition = new class'X2Condition_AbilityProperty';
+	SmotheringFogCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_SmotheringFog');
+
+	BlindEffect = class'X2Effect_Blind'.static.CreateBlindEffect(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_NumTurns, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_SightRadiusReduction);
+	BlindEffect.bRemoveWhenSourceDies = false;
+	BlindEffect.TargetConditions.AddItem(SmotheringFogCondition);
+	Template.AddTargetEffect(BlindEffect);
+
+	Template.bSkipExitCoverWhenFiring = true;
+	Template.bSkipFireAction = true;
+	Template.FrameAbilityCameraType = eCameraFraming_Never;
+	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
+	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
 
 	return Template;
 }
@@ -1016,8 +1078,10 @@ static function X2AbilityTemplate TR_PsiPP_Phoenix()
 
 	Template.AddShooterEffectExclusions();
 
+	Template.AddTargetEffect(new class'X2Effect_PsiPP_PhoenixBleeding');
+
 	PhoenixHeal = new class'X2Effect_PsiPP_PhoenixHeal';
-	PhoenixHeal.BuildPersistentEffect(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_NumTurnOfRegen, false, true, false, eGameRule_PlayerTurnBegin);
+	PhoenixHeal.BuildPersistentEffect(default.PsiPP_Phoenix_NumTurnOfRegen, false, true, false, eGameRule_PlayerTurnBegin);
 	Template.AddTargetEffect(PhoenixHeal);
 
 	RemoveEffects = class'X2Ability_SpecialistAbilitySet'.static.RemoveAdditionalEffectsForRevivalProtocolAndRestorativeMist();
@@ -1428,7 +1492,7 @@ static function X2AbilityTemplate TR_PsiPP_MeltArmour()
 
 DefaultProperties
 {
-	FuseEventName="PsiPP_FuseTriggered"
-	FusePostEventName="PsiPP_FusePostTriggered"
+	FuseEventName="FuseTriggered"
+	FusePostEventName="FusePostTriggered"
 	RefocusTriggerEventName="PsiPP_RefocusTriggered"
 }
