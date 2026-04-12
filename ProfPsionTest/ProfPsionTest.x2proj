@@ -127,5 +127,7 @@
     <Content Include="Src\ProfPsionTest\Classes\X2EventListener_PsiPP_StunAfterTurnEnd.uc" />
     <Content Include="Content\PsiPP_PsiSpecialist.upk" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_PowerOfManyBurst.uc" />
+    <Content Include="Config\XComPsiPPSkills_AWC.ini" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_PhoenixBleeding.uc" />
   </ItemGroup>
 </Project>
