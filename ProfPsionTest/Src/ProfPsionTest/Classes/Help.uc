@@ -647,6 +647,109 @@ final static function EventListenerReturn WitchHunt_EventListenerTrigger_Shot(Ob
 	return ELR_NoInterrupt;
 }
 
+final static function EventListenerReturn PsiPP_FuseAoEBlind_EventListener(Object EventData, Object EventSource, XComGameState GameState, Name EventID, Object CallbackData)
+{
+	local XComGameStateContext_Ability	AbilityContext;
+	local XComGameStateContext_Ability	ChainedAbilityContext;
+	local XComGameState_Ability			TriggeredAbilityState;
+	local XComGameState_Ability			FuseBlindAbilityState;
+	local XComGameStateHistory			History;
+	local XComGameStateContext			FindContext;
+	local array<StateObjectReference>	TargetsToBlind;
+	local StateObjectReference			TargetRef;
+	local int							TargetIndex;
+	local int							VisualizeIndex;
+	local EAbilityHitResult				TargetHitResult;
+	local bool							bTriggeredByPsiPPFuse;
+
+	if (!class'X2Ability_PsiPP_AWC'.default.PsiPP_Fuse_BlindAllInAoE)
+	{
+		return ELR_NoInterrupt;
+	}
+
+	AbilityContext = XComGameStateContext_Ability(GameState.GetContext());
+	if (AbilityContext == none || AbilityContext.InterruptionStatus == eInterruptionStatus_Interrupt)
+	{
+		return ELR_NoInterrupt;
+	}
+
+	TriggeredAbilityState = XComGameState_Ability(EventData);
+	FuseBlindAbilityState = XComGameState_Ability(CallbackData);
+	if (TriggeredAbilityState == none || FuseBlindAbilityState == none)
+	{
+		return ELR_NoInterrupt;
+	}
+
+	if (AbilityContext.InputContext.AbilityTemplateName == FuseBlindAbilityState.GetMyTemplateName())
+	{
+		return ELR_NoInterrupt;
+	}
+
+	History = `XCOMHISTORY;
+	FindContext = AbilityContext;
+	VisualizeIndex = GameState.HistoryIndex;
+
+	while (FindContext != none)
+	{
+		ChainedAbilityContext = XComGameStateContext_Ability(FindContext);
+
+		if (ChainedAbilityContext != none
+			&& ChainedAbilityContext.InputContext.AbilityTemplateName == 'PsiPP_Fuse'
+			&& ChainedAbilityContext.InputContext.SourceObject.ObjectID == FuseBlindAbilityState.OwnerStateObject.ObjectID)
+		{
+			bTriggeredByPsiPPFuse = true;
+			break;
+		}
+
+		if (FindContext.InterruptionHistoryIndex > -1)
+		{
+			FindContext = History.GetGameStateFromHistory(FindContext.InterruptionHistoryIndex).GetContext();
+			if (FindContext != none && FindContext.AssociatedState != none)
+			{
+				VisualizeIndex = FindContext.AssociatedState.HistoryIndex;
+			}
+		}
+		else
+		{
+			FindContext = none;
+		}
+	}
+
+	if (!bTriggeredByPsiPPFuse)
+	{
+		return ELR_NoInterrupt;
+	}
+
+	if (AbilityContext.InputContext.PrimaryTarget.ObjectID != 0)
+	{
+		TargetHitResult = AbilityContext.ResultContext.HitResult;
+		if (TargetHitResult == eHit_Success || TargetHitResult == eHit_Crit)
+		{
+			TargetsToBlind.AddItem(AbilityContext.InputContext.PrimaryTarget);
+		}
+	}
+
+	foreach AbilityContext.InputContext.MultiTargets(TargetRef, TargetIndex)
+	{
+		if (AbilityContext.ResultContext.MultiTargetHitResults.Length > TargetIndex)
+		{
+			TargetHitResult = AbilityContext.ResultContext.MultiTargetHitResults[TargetIndex];
+			if ((TargetHitResult == eHit_Success || TargetHitResult == eHit_Crit)
+				&& TargetsToBlind.Find('ObjectID', TargetRef.ObjectID) == INDEX_NONE)
+			{
+				TargetsToBlind.AddItem(TargetRef);
+			}
+		}
+	}
+
+	foreach TargetsToBlind(TargetRef)
+	{
+		FuseBlindAbilityState.AbilityTriggerAgainstSingleTarget(TargetRef, false, VisualizeIndex);
+	}
+
+	return ELR_NoInterrupt;
+}
+
 // Copied from Witch Hunter perk, for the Bounty Hunter mod by Iridar
 final static function WitchHunt_BuildVisualization(XComGameState VisualizeGameState)
 {	
