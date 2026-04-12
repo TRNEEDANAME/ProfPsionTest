@@ -41,18 +41,13 @@ simulated private function int GetPhoenixFlatHealAmount(XComGameState_Unit Sourc
 
 	if (WeaponTech == 'beam')
 	{
-		return class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_HealHP_Beam;
+		return class'X2Ability_PsiPP_AWC'.default.PsiPP_Phoenix_HealHP_Beam;
 	}
 	else if (WeaponTech == 'magnetic')
 	{
-		return class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_HealHP_Mag;
+		return class'X2Ability_PsiPP_AWC'.default.PsiPP_Phoenix_HealHP_Mag;
 	}
-	else if (WeaponTech == 'conventional')
-	{
-		return class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_HealHP_Conv;
-	}
-
-	return class'X2Ability_PsiPP_AWC'.default.PsiPP_Phoenix_HealPerUse;
+	return class'X2Ability_PsiPP_AWC'.default.PsiPP_Phoenix_HealHP_Conv;
 }
 
 simulated private function int GetPhoenixRegenAmount(XComGameState_Unit SourceUnit)
@@ -68,14 +63,14 @@ simulated private function int GetPhoenixRegenAmount(XComGameState_Unit SourceUn
 
 	if (WeaponTech == 'beam')
 	{
-		return class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_RegenPerUse_Beam;
+		return class'X2Ability_PsiPP_AWC'.default.PsiPP_Phoenix_RegenPerUse_Beam;
 	}
 	else if (WeaponTech == 'magnetic')
 	{
-		return class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_RegenPerUse_Mag;
+		return class'X2Ability_PsiPP_AWC'.default.PsiPP_Phoenix_RegenPerUse_Mag;
 	}
 
-	return class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_RegenPerUse_Conv;
+	return class'X2Ability_PsiPP_AWC'.default.PsiPP_Phoenix_RegenPerUse_Conv;
 }
 
 simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffectParameters, XComGameState_BaseObject kNewTargetState, XComGameState NewGameState, XComGameState_Effect NewEffectState)
