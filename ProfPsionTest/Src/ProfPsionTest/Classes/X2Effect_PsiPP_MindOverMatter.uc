@@ -5,19 +5,89 @@ var int PsiPP_MindOverMatter_RegenAmount;
 var int PsiPP_MindOverMatter_MaxRegenAmount;
 var name HealthRegeneratedName;
 var name EventToTriggerOnHeal;
+var array<name> AbilitiesToIgnoreForDamageReduction;
+var array<name> DamageTypesToIgnoreForDamageReduction;
 
 var localized string HealedMessage;
+
+function bool ShouldIgnoreDamageType(name DamageTypeToIgnore, const out EffectAppliedData AppliedData, X2Effect_ApplyWeaponDamage WeaponDamageEffect, optional XComGameState NewGameState)
+{
+	local X2Effect_ApplyWeaponDamage AppliedDamageEffect;
+	local array<name> AppliedDamageTypes;
+	local name AppliedDamageType;
+
+	if (DamageTypeToIgnore == '')
+	{
+		return false;
+	}
+
+	if (WeaponDamageEffect.EffectDamageValue.DamageType == DamageTypeToIgnore)
+	{
+		return true;
+	}
+
+	if (WeaponDamageEffect.DamageTypes.Find(DamageTypeToIgnore) != INDEX_NONE)
+	{
+		return true;
+	}
+
+	AppliedDamageEffect = X2Effect_ApplyWeaponDamage(class'X2Effect'.static.GetX2Effect(AppliedData.EffectRef));
+	if (AppliedDamageEffect != none)
+	{
+		AppliedDamageEffect.GetEffectDamageTypes(NewGameState, AppliedData, AppliedDamageTypes);
+		foreach AppliedDamageTypes(AppliedDamageType)
+		{
+			if (AppliedDamageType == DamageTypeToIgnore)
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
 
 function int GetDefendingDamageModifier(XComGameState_Effect EffectState, XComGameState_Unit Attacker, Damageable TargetDamageable, XComGameState_Ability AbilityState, const out EffectAppliedData AppliedData, const int CurrentDamage, X2Effect_ApplyWeaponDamage WeaponDamageEffect, optional XComGameState NewGameState)
 {
 	local XComGameState_Unit TargetState;
 	local int Reduction;
+	local array<name> IncomingAbilityNames;
+	local array<name> IncomingDamageTypes;
+	local name IncomingAbilityName;
+	local name IncomingDamageTag;
+	local name IncomingDamageType;
 
 	TargetState = XComGameState_Unit(TargetDamageable);
 
 	if (WeaponDamageEffect == None || TargetState == none)
 	{
 		return 0;
+	}
+
+	IncomingDamageTypes = DamageTypesToIgnoreForDamageReduction;
+	foreach IncomingDamageTypes(IncomingDamageType)
+	{
+		`LOG("MindOverMatter : Checking if damage type " @ IncomingDamageType @ " should be ignored for damage reduction.", class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
+		if (ShouldIgnoreDamageType(IncomingDamageType, AppliedData, WeaponDamageEffect, NewGameState))
+		{
+			`LOG("MindOverMatter : Damage type " @ IncomingDamageType @ " is ignored for damage reduction. No reduction will be applied.", class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
+			return 0;
+		}
+	}
+
+	if (AbilityState != none)
+	{
+		// If this damage is coming from an ability that should be ignored for damage reduction, do not apply the damage reduction
+		IncomingAbilityNames = AbilitiesToIgnoreForDamageReduction;
+		foreach IncomingAbilityNames(IncomingAbilityName)
+		{
+			`LOG("MindOverMatter : Checking if ability " @ IncomingAbilityName @ " should be ignored for damage reduction.", class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
+			 if (AbilityState.GetMyTemplateName() == IncomingAbilityName)
+			 {
+			 	`LOG("MindOverMatter : Ability " @ IncomingAbilityName @ " is ignored for damage reduction. No reduction will be applied.", class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
+			 	return 0;
+			 }
+		}
 	}
 
 	Reduction = PsiPP_MindOverMatter_DamageReduction_Effect;

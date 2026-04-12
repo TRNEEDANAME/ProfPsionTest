@@ -101,7 +101,6 @@ var config array<name> PsiPP_Restoration_EffectToHeal;
 var config int PsiPP_Restoration_HealHP_Conv;
 var config int PsiPP_Restoration_HealHP_Mag;
 var config int PsiPP_Restoration_HealHP_Beam;
-var config int PsiPP_Restoration_HealPerUse;
 
 var config int PsiPP_Restoration_NumTurnOfRegen;
 var config int PsiPP_Restoration_RegenPerUse_Conv;
@@ -134,9 +133,12 @@ var config array<name> PsiPP_Immobilise_ExcludeType;
 
 //! Sergeant : Overheat, Neural Inhibition, Mind Over Matter
 
-//? Mind Merge
+//? Mind Over Matter
 var config int PsiPP_MindOverMatter_DamageReduction;
 var config int PsiPP_MindOverMatter_RegenAmountPerTurn;
+var config int PsiPP_MindOverMatter_MaxRegenAmount;
+var config array<name> PsiPP_MindOverMatter_AbilitiesToIgnoreForDamageReduction;
+var config array<name> PsiPP_MindOverMatter_DamageTypesToIgnoreForDamageReduction;
 
 //! Lieutenant : Disconnect, Draw Power, Come Back To Me
 
@@ -186,8 +188,10 @@ var config bool PsiPP_MindControl_ExcludeRobotic;
 var config int PsiPP_MindControl_AmountMoveActionPointsGranted;
 
 //? Stasis
+var config bool PsiPP_Stasis_ConsumeAllPoints;
 var config int PsiPP_Stasis_AP_Cost;
 var config int PsiPP_Stasis_Cooldown;
+var config int PsiPP_Stasis_Duration;
 
 //! Major : Soulscorch, Mass Hysteria, Hive Mind
 
@@ -205,12 +209,11 @@ var config float PsiPP_MassHysteria_Radius;
 
 //! Colonel : Power of Many, Embrace Void, Greater Mind Merge
 
-
 //? Power of Many
 var config int PsiPP_PowerOfMany_AP_Cost;
 var config bool PsiPP_PowerOfMany_ConsumeAllPoints;
+var config int PsiPP_PowerOfMany_Cooldown;
 var config bool PsiPP_PowerOfMany_ExcludeRobotic;
-var config int PsiPP_PowerOfMany_Charge;
 var config int PsiPP_PowerOfMany_NumOfCharge;
 var config bool PsiPP_PowerOfMany_BypassSustain;
 var config WeaponDamageValue PsiPP_PowerOfMany_Damage;
@@ -220,15 +223,15 @@ var config int PsiPP_EmbraceVoid_Cooldown;
 var config int PsiPP_EmbraceVoid_AP_Cost;
 var config bool PsiPP_EmbraceVoid_ConsumeAllPoints;
 var config int PsiPP_EmbraceVoid_MaxRefundsPerTurn;
-var config int PsiPP_EmbraceVoid_Charge;
 var config int PsiPP_EmbraceVoid_NumOfCharge;
 var config array<name> PsiPP_EmbraceVoid_IncludedAbilities;
 
 //? Greater Mind Merge
 var config int PsiPP_GreaterMindMerge_AP_Cost;
 var config bool PsiPP_GreaterMindMerge_ConsumeAllPoints;
-var config int PsiPP_GreaterMindMerge_Charge;
 var config int PsiPP_GreaterMindMerge_NumOfCharge;
+var config int PsiPP_GreaterMindMerge_NumOfTargetsRequired;
+var config int PsiPP_GreaterMindMerge_Cooldown;
 
 var privatewrite name EventName;
 var privatewrite name PsiPP_TurnUndead_AttackName;
@@ -240,8 +243,7 @@ static function array<X2DataTemplate> CreateTemplates()
 	//! Tree name : Body, Mind, Soul
 
 	// Prof ability
-	Templates.AddItem(TR_PsiPP_ProfAbility()); //Perk included : Neural network, SoulBurn
-	//Templates.AddItem(TR_PsiPP_NeuralNetwork());
+	Templates.AddItem(TR_PsiPP_ProfAbility()); //Perk included : SoulBurn, Shilded Mind
 	Templates.AddItem(TR_PsiPP_ProficiencyTier2());
 	Templates.AddItem(TR_PsiPP_ProficiencyTier3());
 	Templates.AddItem(TR_PsiPP_ShieldedMind());
@@ -958,8 +960,10 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 	PsiPP_MindOverMatter = new class'X2Effect_PsiPP_MindOverMatter';
 	PsiPP_MindOverMatter.PsiPP_MindOverMatter_DamageReduction_Effect = default.PsiPP_MindOverMatter_DamageReduction;
 	PsiPP_MindOverMatter.PsiPP_MindOverMatter_RegenAmount = default.PsiPP_MindOverMatter_RegenAmountPerTurn;
+	PsiPP_MindOverMatter.AbilitiesToIgnoreForDamageReduction = default.PsiPP_MindOverMatter_AbilitiesToIgnoreForDamageReduction;
+	PsiPP_MindOverMatter.DamageTypesToIgnoreForDamageReduction = default.PsiPP_MindOverMatter_DamageTypesToIgnoreForDamageReduction;
 	PsiPP_MindOverMatter.HealthRegeneratedName = 'PsiPP_MindOverMatter_ShieldRegen';
-	PsiPP_MindOverMatter.PsiPP_MindOverMatter_MaxRegenAmount = 0; // unlimited regen over time
+	PsiPP_MindOverMatter.PsiPP_MindOverMatter_MaxRegenAmount = default.PsiPP_MindOverMatter_MaxRegenAmount; // regen over time
 	PsiPP_MindOverMatter.BuildPersistentEffect(1, true, true, false, eGameRule_PlayerTurnBegin);
 	PsiPP_MindOverMatter.SetDisplayInfo(ePerkBuff_Passive, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage,,,Template.AbilitySourceName);
 	MindOverMatterCondition = new class'X2Condition_AbilityProperty';
@@ -1961,10 +1965,10 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 	local name SourceAbilityTemplateName;
 	local int CurrentOverKillDamage;
 
-    `LOG("[DisconnectOverkill] Event:" @ EventID, default.bLog, 'PsiPP_PsiSpecialist');
+    `LOG("DisconnectOverkill : Event:" @ EventID, default.bLog, 'PsiPP_PsiSpecialist');
 	if (EventID == default.PsiPP_Disconnect_OverkillDamage_EventName)
 	{
-		`LOG("[DisconnectOverkill] Disconnect was activated; waiting for KillMail to resolve overkill detonation.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : Disconnect was activated; waiting for KillMail to resolve overkill detonation.", default.bLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
@@ -1972,7 +1976,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
     if (GameState.GetContext().InterruptionStatus == eInterruptionStatus_Interrupt)
     {
-        `LOG("[DisconnectOverkill] Ignored due to interruption status.", default.bLog, 'PsiPP_PsiSpecialist');
+        `LOG("DisconnectOverkill : Ignored due to interruption status.", default.bLog, 'PsiPP_PsiSpecialist');
         return ELR_NoInterrupt;
     }
 
@@ -1981,7 +1985,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 		DeadUnit = XComGameState_Unit(EventSource);
 		if (DeadUnit != none)
 		{
-			`LOG("[DisconnectOverkill] KillMail EventSource unit candidate:" @ DeadUnit.ObjectID @ DeadUnit.GetMyTemplateName() @ "IsDead:" @ DeadUnit.IsDead(), default.bLog, 'PsiPP_PsiSpecialist');
+			`LOG("DisconnectOverkill : KillMail EventSource unit candidate:" @ DeadUnit.ObjectID @ DeadUnit.GetMyTemplateName() @ "IsDead:" @ DeadUnit.IsDead(), default.bLog, 'PsiPP_PsiSpecialist');
 		}
 
 		if (DeadUnit == none || !DeadUnit.IsDead())
@@ -1989,7 +1993,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 			ResolvedDeadUnit = XComGameState_Unit(EventData);
 			if (ResolvedDeadUnit != none)
 			{
-				`LOG("[DisconnectOverkill] KillMail EventData unit candidate:" @ ResolvedDeadUnit.ObjectID @ ResolvedDeadUnit.GetMyTemplateName() @ "IsDead:" @ ResolvedDeadUnit.IsDead(), default.bLog, 'PsiPP_PsiSpecialist');
+				`LOG("DisconnectOverkill : KillMail EventData unit candidate:" @ ResolvedDeadUnit.ObjectID @ ResolvedDeadUnit.GetMyTemplateName() @ "IsDead:" @ ResolvedDeadUnit.IsDead(), default.bLog, 'PsiPP_PsiSpecialist');
 				DeadUnit = ResolvedDeadUnit;
 			}
 		}
@@ -2017,7 +2021,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
 	if (DeadUnit == none || !DeadUnit.IsDead())
     {
-		`LOG("[DisconnectOverkill] Ignored because dead unit could not be resolved from KillMail EventSource/EventData.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : Ignored because dead unit could not be resolved from KillMail EventSource/EventData.", default.bLog, 'PsiPP_PsiSpecialist');
         return ELR_NoInterrupt;
     }
 
@@ -2075,25 +2079,25 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 	}
 
 	KillingAbilityTemplateName = SourceAbilityTemplateName;
-	`LOG("[DisconnectOverkill] Killing ability template:" @ KillingAbilityTemplateName, default.bLog, 'PsiPP_PsiSpecialist');
+	`LOG("DisconnectOverkill : Killing ability template:" @ KillingAbilityTemplateName, default.bLog, 'PsiPP_PsiSpecialist');
 	if (KillingAbilityTemplateName != 'PsiPP_Disconnect')
 	{
-		`LOG("[DisconnectOverkill] Ignored because kill was not caused by PsiPP_Disconnect.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : Ignored because kill was not caused by PsiPP_Disconnect.", default.bLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
 	if (SourceAbilityState == none)
 	{
-		`LOG("[DisconnectOverkill] Ignored because killing ability could not be resolved from ability context.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : Ignored because killing ability could not be resolved from ability context.", default.bLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
     DeadUnit.GetUnitValue('OverKillDamage', OverKillValue);
 	OverKillDamage = int(OverKillValue.fValue);
-	`LOG("[DisconnectOverkill] DeadUnit:" @ DeadUnit.ObjectID @ "OverKillDamageRaw:" @ OverKillValue.fValue @ "OverKillDamageInt:" @ OverKillDamage @ "AoERadiusTiles:" @ default.PsiPP_Disconnect_AoERadius, default.bLog, 'PsiPP_PsiSpecialist');
+	`LOG("DisconnectOverkill : DeadUnit:" @ DeadUnit.ObjectID @ "OverKillDamageRaw:" @ OverKillValue.fValue @ "OverKillDamageInt:" @ OverKillDamage @ "AoERadiusTiles:" @ default.PsiPP_Disconnect_AoERadius, default.bLog, 'PsiPP_PsiSpecialist');
 	if (OverKillDamage <= 0)
     {
-        `LOG("[DisconnectOverkill] Ignored because OverKillDamage <= 0.", default.bLog, 'PsiPP_PsiSpecialist');
+        `LOG("DisconnectOverkill : Ignored because OverKillDamage <= 0.", default.bLog, 'PsiPP_PsiSpecialist');
         return ELR_NoInterrupt;
     }
 
@@ -2123,11 +2127,11 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 			bAppliedAoEDamage = true;
 		}
 
-		`LOG("[DisconnectOverkill] AoE unit" @ CandidateCount @ "UnitID:" @ MutableAoECandidateUnit.ObjectID @ "Template:" @ MutableAoECandidateUnit.GetMyTemplateName() @ "TileDistance:" @ TileDistance @ "CurrentHP:" @ CandidateCurrentHP @ "ProjectedHP:" @ CandidateProjectedHP, default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : AoE unit" @ CandidateCount @ "UnitID:" @ MutableAoECandidateUnit.ObjectID @ "Template:" @ MutableAoECandidateUnit.GetMyTemplateName() @ "TileDistance:" @ TileDistance @ "CurrentHP:" @ CandidateCurrentHP @ "ProjectedHP:" @ CandidateProjectedHP, default.bLog, 'PsiPP_PsiSpecialist');
 		AoETargetRefs.AddItem(MutableAoECandidateUnit.GetReference());
 	}
 
-	`LOG("[DisconnectOverkill] AoE scan complete. UnitsInRadius:" @ CandidateCount @ "RadiusTiles:" @ AoERadiusTiles @ "AnyProjectedKills:" @ bAppliedAoEDamage, default.bLog, 'PsiPP_PsiSpecialist');
+	`LOG("DisconnectOverkill : AoE scan complete. UnitsInRadius:" @ CandidateCount @ "RadiusTiles:" @ AoERadiusTiles @ "AnyProjectedKills:" @ bAppliedAoEDamage, default.bLog, 'PsiPP_PsiSpecialist');
 
 	AbilityState = XComGameState_Ability(CallbackData);
 	if (AbilityState == none || AbilityState.GetMyTemplateName() != 'PsiPP_Disconnect_OverkillDamage')
@@ -2155,7 +2159,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
 	if (AbilityState == none)
 	{
-		`LOG("[DisconnectOverkill] Ignored because overkill ability state could not be resolved.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : Ignored because overkill ability state could not be resolved.", default.bLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
@@ -2174,17 +2178,17 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
 	if (SourceUnit == none)
 	{
-		`LOG("[DisconnectOverkill] Ignored because source unit could not be resolved for pending damage setup.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : Ignored because source unit could not be resolved for pending damage setup.", default.bLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
 	if (AoETargetRefs.Length == 0)
 	{
-		`LOG("[DisconnectOverkill] No valid living AoE targets found; skipping overkill trigger.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : No valid living AoE targets found; skipping overkill trigger.", default.bLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
-	`LOG("[DisconnectOverkill] Triggering overkill ability state:" @ AbilityState.ObjectID @ "Template:" @ AbilityState.GetMyTemplateName() @ "AoETargetCount:" @ AoETargetRefs.Length, default.bLog, 'PsiPP_PsiSpecialist');
+	`LOG("DisconnectOverkill : Triggering overkill ability state:" @ AbilityState.ObjectID @ "Template:" @ AbilityState.GetMyTemplateName() @ "AoETargetCount:" @ AoETargetRefs.Length, default.bLog, 'PsiPP_PsiSpecialist');
 	CurrentOverKillDamage = OverKillDamage;
 	for (AoETargetIndex = 0; AoETargetIndex < AoETargetRefs.Length && CurrentOverKillDamage >= 1; ++AoETargetIndex)
 	{
@@ -2195,7 +2199,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
 		AoETargetRef = AoETargetRefs[AoETargetIndex];
 		bTriggerSucceeded = AbilityState.AbilityTriggerAgainstSingleTarget(AoETargetRef, false);
-		`LOG("[DisconnectOverkill] Trigger target index:" @ AoETargetIndex @ "TargetObjectID:" @ AoETargetRef.ObjectID @ "PendingDamage:" @ CurrentOverKillDamage @ "AbilityTriggerAgainstSingleTarget result:" @ bTriggerSucceeded, default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : Trigger target index:" @ AoETargetIndex @ "TargetObjectID:" @ AoETargetRef.ObjectID @ "PendingDamage:" @ CurrentOverKillDamage @ "AbilityTriggerAgainstSingleTarget result:" @ bTriggerSucceeded, default.bLog, 'PsiPP_PsiSpecialist');
 	}
 
 	NewGameState = class'XComGameStateContext_ChangeContainer'.static.CreateChangeState("PsiPP_Disconnect_ClearOverkillPendingDamage");
@@ -3075,6 +3079,7 @@ static function X2AbilityTemplate TR_PsiPP_Stasis()
 
 	ActionPointCost = new class'X2AbilityCost_ActionPoints';
 	ActionPointCost.iNumPoints = default.PsiPP_Stasis_AP_Cost;
+	ActionPointCost.bConsumeAllPoints = default.PsiPP_Stasis_ConsumeAllPoints;
 	Template.AbilityCosts.AddItem(ActionPointCost);
 
 	Cooldown = new class'X2AbilityCooldown';
@@ -3094,7 +3099,7 @@ static function X2AbilityTemplate TR_PsiPP_Stasis()
 	Template.AddTargetEffect(RemoveEffects);
 
 	StasisEffect = new class'X2Effect_Stasis';
-	StasisEffect.BuildPersistentEffect(1, false, false, false, eGameRule_PlayerTurnBegin);
+	StasisEffect.BuildPersistentEffect(default.PsiPP_Stasis_Duration, false, false, false, eGameRule_PlayerTurnBegin);
 	StasisEffect.bUseSourcePlayerState = true;
 	StasisEffect.bRemoveWhenTargetDies = true;          //  probably shouldn't be possible for them to die while in stasis, but just in case
 	StasisEffect.SetDisplayInfo(ePerkBuff_Penalty, Template.LocFriendlyName, Template.GetMyHelpText(), Template.IconImage);
@@ -3500,6 +3505,7 @@ static function X2AbilityTemplate TR_PsiPP_PowerOfMany()
 	local X2AbilityCost_ActionPoints		ActionPointCost;
 	local X2AbilityCharges					Charges;
 	local X2AbilityCost_Charges				ChargeCost;
+	local X2AbilityCooldown					Cooldown;
 	local X2Effect_ApplyWeaponDamage		PowerDamageEffect;
 	local X2AbilityMultiTarget_PowerOfMany	BurstFireMultiTarget;
 	local X2Effect_PsiPP_PowerOfManyBurst	PowerOfManyBurstEffect;
@@ -3524,6 +3530,10 @@ static function X2AbilityTemplate TR_PsiPP_PowerOfMany()
 	ChargeCost = new class'X2AbilityCost_Charges';
 	ChargeCost.NumCharges = 1;
 	Template.AbilityCosts.AddItem(ChargeCost);
+
+	Cooldown = new class'X2AbilityCooldown';
+	Cooldown.iNumTurns = default.PsiPP_PowerOfMany_Cooldown;
+	Template.AbilityCooldown = Cooldown;
 
 	Template.AbilityToHitCalc = default.DeadEye;
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;
@@ -3705,6 +3715,7 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 {
 	local X2AbilityTemplate                 			Template;
 	local X2AbilityCost_ActionPoints        			ActionPointCost;
+	local X2AbilityCooldown                    			Cooldown;
 	local X2AbilityCharges                  			Charges;
 	local X2AbilityCost_Charges             			ChargeCost;
 	local X2AbilityMultiTarget_AllUnits     			MultiTargetStyle;
@@ -3724,7 +3735,7 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	local X2Condition_UnitEffectsWithAbilitySource		EffectCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_GreaterMindMerge');
-	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_CORPORAL_PRIORITY;
+	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_COLONEL_PRIORITY;
 
 	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_mindmerge";
 	Template.AbilitySourceName = 'eAbilitySource_Psionic';
@@ -3744,6 +3755,10 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	ChargeCost.NumCharges = 1;
 	Template.AbilityCosts.AddItem(ChargeCost);
 
+	Cooldown = new class'X2AbilityCooldown';
+	Cooldown.iNumTurns = default.PsiPP_GreaterMindMerge_Cooldown;
+	Template.AbilityCooldown = Cooldown;
+
 	Template.AbilityToHitCalc = default.DeadEye;
 	Template.AbilityTargetStyle = default.SelfTarget;
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
@@ -3751,7 +3766,7 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	Template.AddShooterEffectExclusions();
 
 	MultiTargetStyle = new class'X2AbilityMultiTarget_AllUnits';
-	MultiTargetStyle.NumTargetsRequired = 1;
+	MultiTargetStyle.NumTargetsRequired = default.PsiPP_GreaterMindMerge_NumOfTargetsRequired;
 	Template.AbilityMultiTargetStyle = MultiTargetStyle;
 
 	EffectCondition = new class'X2Condition_UnitEffectsWithAbilitySource';
@@ -3829,8 +3844,10 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	PsiPP_MindOverMatter = new class'X2Effect_PsiPP_MindOverMatter';
 	PsiPP_MindOverMatter.PsiPP_MindOverMatter_DamageReduction_Effect = default.PsiPP_MindOverMatter_DamageReduction;
 	PsiPP_MindOverMatter.PsiPP_MindOverMatter_RegenAmount = default.PsiPP_MindOverMatter_RegenAmountPerTurn;
+	PsiPP_MindOverMatter.AbilitiesToIgnoreForDamageReduction = default.PsiPP_MindOverMatter_AbilitiesToIgnoreForDamageReduction;
+	PsiPP_MindOverMatter.DamageTypesToIgnoreForDamageReduction = default.PsiPP_MindOverMatter_DamageTypesToIgnoreForDamageReduction;
 	PsiPP_MindOverMatter.HealthRegeneratedName = 'PsiPP_MindOverMatter_ShieldRegen';
-	PsiPP_MindOverMatter.PsiPP_MindOverMatter_MaxRegenAmount = 0;
+	PsiPP_MindOverMatter.PsiPP_MindOverMatter_MaxRegenAmount = default.PsiPP_MindOverMatter_MaxRegenAmount;
 	PsiPP_MindOverMatter.BuildPersistentEffect(1, true, true, false, eGameRule_PlayerTurnBegin);
 	PsiPP_MindOverMatter.SetDisplayInfo(ePerkBuff_Passive, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage,,,Template.AbilitySourceName);
 	MindOverMatterCondition = new class'X2Condition_AbilityProperty';
