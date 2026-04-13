@@ -275,7 +275,6 @@ LocFriendlyName = "Witch Hunter"
 LocHelpText = "Attacks against Psionic enemies set them on fire, also improves the Boltcaster"
 LocLongDescription = "Using the Primary weapon against Psionic enemies sets them on fire as long as they aren't immune. Additionally grants <font color='#8ce616'><Ability:PsiPP_WitchHunter_BoltCasterPierce_ABH/></font> Armour Pierce with the Boltcaster."
 LocPromotionPopupText = "Set fire to psionic enemies as well as making the boltcaster pierce armour<br/>The fire does <font color='#8ce616'><Ability:PsiPP_WitchHunter_BurningDamage_ABH/></font> damage per turn for <font color='#8ce616'><Ability:PsiPP_WitchHunter_BurningDuration_ABH/></font> turns"
-"
 
 [PsiPP_HuntersMark X2AbilityTemplate]
 LocFriendlyName = "Hunter's Mark"
