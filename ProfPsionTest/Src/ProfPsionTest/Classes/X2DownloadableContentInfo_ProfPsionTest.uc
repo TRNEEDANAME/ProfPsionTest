@@ -91,16 +91,17 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		case 'PsiPP_NeuralNetworkTier2_TotalDamage_ABH': OutString = GetNeuralNetworkTier2TotalDamageString(SourceUnit); return true;
 		case 'PsiPP_NeuralNetworkTier2_DamageBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuff); return true;
 		case 'PsiPP_NeuralNetworkTier2_Line_ABH':
-		case 'PsiPP_NeuralNetworkTier3_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_PsiBuff); return true;
 			if (bUnitHasAbility_ProfT2)
 			{
 				OutString = class'X2Effect_PsiPP_NeuralNetwork_Buff'.default.NeuralNetworkBuffTier2Description;
 				OutString = Repl(OutString, "{TIER2}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff), false);
 				OutString = Repl(OutString, "{TIER2_DAMAGE}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuff), false);
+				OutString = Repl(OutString, "{TIER2_UNITS}", string(GetDeadNeuralNetworkUnitCount(SourceUnit)), false);
 				return true;
 			}
 			OutString = "";
 			return true;
+		case 'PsiPP_NeuralNetworkTier3_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_PsiBuff); return true;
 		case 'PsiPP_NeuralNetworkTier3_Line_ABH':
 			if (bUnitHasAbility_ProfT3)
 			{
@@ -111,6 +112,7 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 			}
 			OutString = "";
 			return true;
+
 
 			case 'PsiPP_ProfTier2_BonusDamage_ABH':
 				OutString = GetProficiencyTier2BonusDamageString(SourceUnit);
@@ -550,6 +552,8 @@ static private function XComGameState_Unit ResolveAbilityTargetUnit(Object Parse
 	return TargetUnit;
 }
 
+//! I love counting, these functions do so. They gather unit counts, total damage bonuses and such
+
 static private function int GetNeuralNetworkUnitCount(XComGameState_Unit SourceUnit)
 {
 	local StateObjectReference SourceRef;
@@ -583,6 +587,19 @@ static private function string GetProficiencyTier2BonusDamageString(XComGameStat
 
 	NetworkCount = GetNeuralNetworkUnitCount(SourceUnit);
 	return string((NetworkCount / 2) * PerTwoUnitsBonus);
+}
+
+static private function int GetDeadNeuralNetworkUnitCount(XComGameState_Unit SourceUnit)
+{
+	local int DeadNetworkBonus;
+
+	if (SourceUnit == none)
+	{
+		return 0;
+	}
+	DeadNetworkBonus = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetDeadNetworkedUnitCountForRef(SourceUnit.GetReference());
+
+	return DeadNetworkBonus;
 }
 
 static private function string GetNeuralNetworkTier2TotalDamageString(XComGameState_Unit SourceUnit)

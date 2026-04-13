@@ -8,7 +8,7 @@ var localized string NeuralNetworkBuffDynamicDescription;
 var localized string NeuralNetworkBuffTier2Description;
 var localized string NeuralNetworkBuffTier3Description;
 
-simulated private function UpdateDynamicDisplayInfo(XComGameState_Unit SourceUnit, int NumNetworkedUnits, int PerUnitBonus, int TotalPsiBonus, int Tier2Bonus, int Tier3Bonus)
+simulated private function UpdateDynamicDisplayInfo(XComGameState_Unit SourceUnit, int NumNetworkedUnits, int PerUnitBonus, int TotalPsiBonus, int Tier2Bonus, int Tier3Bonus, int NumDeadNetworkedUnits)
 {
     local string AbilityName;
 	local string DescriptionText;
@@ -23,8 +23,10 @@ simulated private function UpdateDynamicDisplayInfo(XComGameState_Unit SourceUni
 
 	Tier2LineText = default.NeuralNetworkBuffTier2Description;
 	Tier2LineText = Repl(Tier2LineText, "{TIER2}", "<Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/>", false);
-	Tier2LineText = Repl(Tier2LineText, "{TOTAL_TIER2_DAMAGE}", "<Ability:PsiPP_NeuralNetworkTier2_TotalDamage_ABH/>", false);
-	`LOG("NeuralNetworkBuff Tier2 Display: NumNetworkedUnits=" @ NumNetworkedUnits @ " DamageBuffAmountUnits=" @ class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits @ " DamageBuff=" @ class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuff @ " Using ABH total damage tag", class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
+	Tier2LineText = Repl(Tier2LineText, "{TIER2_TOTAL_DAMAGE}", "<Ability:PsiPP_NeuralNetworkTier2_TotalDamage_ABH/>", false);
+	Tier2LineText = Repl(Tier2LineText, "{TIER2_DAMAGE}", "<Ability:PsiPP_NeuralNetworkTier2_TotalDamage_ABH/>", false);
+	Tier2LineText = Repl(Tier2LineText, "{TIER2_UNITS}", string(NumDeadNetworkedUnits), false);
+	Tier2LineText = Repl(Tier2LineText, "{TIER2_UNITS_TOTAL}", string(NumDeadNetworkedUnits * Tier2Bonus), false);
 
 	Tier3LineText = default.NeuralNetworkBuffTier3Description;
 	Tier3LineText = Repl(Tier3LineText, "{TIER3}", "<Ability:PsiPP_NeuralNetworkTier3_PsiBuff_ABH/>", false);
@@ -162,7 +164,6 @@ static function int GetPerUnitPsiBonusForUnit(XComGameState_Unit SourceUnit)
 static function int GetConnectedPsiBonusForUnit(XComGameState_Unit SourceUnit)
 {
 	local int ConnectedBonus;
-	local int DeadNetworkBonus;
 
 	if (SourceUnit == none)
 	{
@@ -171,13 +172,26 @@ static function int GetConnectedPsiBonusForUnit(XComGameState_Unit SourceUnit)
 
 	ConnectedBonus = GetNetworkedUnitCountForUnit(SourceUnit) * GetPerUnitPsiBonusForUnit(SourceUnit);
 
+	return ConnectedBonus;
+}
+
+static function int GetDeadConnectedPsiBonusForUnit(XComGameState_Unit SourceUnit)
+{
+	local int DeadNetworkBonus;
+
+	if (SourceUnit == none)
+	{
+		return 0;
+	}
+
 	if (SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2') || SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier3'))
 	{
 		DeadNetworkBonus = GetDeadNetworkedUnitCountForRef(SourceUnit.GetReference()) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff;
 	}
 
-	return ConnectedBonus + DeadNetworkBonus;
+	return DeadNetworkBonus;
 }
+
 
 static function int GetEffectivePsiOffenseForUnit(XComGameState_Unit SourceUnit)
 {
@@ -266,7 +280,8 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 		PerUnitBonus,
 		DesiredConnectedBonus,
 		class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff,
-		class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_PsiBuff);
+		class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_PsiBuff,
+		NumDeadNetworkedUnits);
 
 	DeltaBonus = DesiredConnectedBonus - int(ExistingBonusValue.fValue);
 
@@ -282,8 +297,7 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 	if (DeltaBonus > 0)
 	{
 		EffectivePsi = SourceUnit.GetCurrentStat(eStat_PsiOffense) + DesiredConnectedBonus;
-		`log("NeuralNetworkBuff: Unit=" $ SourceUnit.ObjectID $
-			" EffectivePsi=" $ EffectivePsi, class'X2Ability_PsiPPAbilitySet'.default.bLog);
+		`log("NeuralNetworkBuff: Unit=" $ SourceUnit.ObjectID $	" EffectivePsi=" $ EffectivePsi, class'X2Ability_PsiPPAbilitySet'.default.bLog);
 		SourceUnit.SetCurrentStat(eStat_PsiOffense, EffectivePsi );
 		`log("Unit=" $ SourceUnit.ObjectID $ " PostSetEffectivePsi=" $ SourceUnit.GetCurrentStat(eStat_PsiOffense), class'X2Ability_PsiPPAbilitySet'.default.bLog);
 	}
