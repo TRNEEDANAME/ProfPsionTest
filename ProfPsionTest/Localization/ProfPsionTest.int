@@ -4,7 +4,10 @@ bConsumeAllPoints_True = "is not turn ending."
 bConsumeAllPoints_False = "ends the turn."
 
 bPreventTargetToTeleport_True = " Prevents units from teleporting upon taking damage."
-bPreventTargetToTeleport_False = "."
+bPreventTargetToTeleport_False = ""
+
+bBlindAoE_True = "The blinding effect is applied to all units in the targeted area of effect."
+bBlindAoE_False = ""
 
 ; Now we are doing some Localisation shenanigans.
 ; These aren't the "proper" way to do it, but take a look at the entire bloody thing and ask yourself "how", because I need to know.
@@ -31,7 +34,7 @@ NeuralNetworkEffectAcquiredString = "<XGParam:StrValue0/!UnitName/> is now part 
 [X2Effect_PsiPP_NeuralNetwork_Buff]
 NeuralNetworkName = "Neural Network"
 NeuralNetworkBuffDynamicDescription = "Number of Networked units: <font color='#932EAA'>{COUNT}</font>.<br/>Each Networked unit grants <font color='#932EAA'>{PER_UNIT}</font> Psi Offense for a total bonus of <font color='#08861d'>{TOTAL}</font>."
-NeuralNetworkBuffTier2Description = "Tier II: Dead Networked units provide +<font color='#932EAA'>{TIER2}</font> Psi Offense, psionic abilities deal +<font color='#FF8800'>{TOTAL_TIER2_DAMAGE}</font> bonus damage."
+NeuralNetworkBuffTier2Description = "Tier II: Dead Networked units provide +<font color='#932EAA'>{TIER2}</font> Psi Offense, psionic abilities deal +<font color='#FF8800'>{TIER2_TOTAL_DAMAGE}</font> bonus damage.<br/>Number of dead units <font color='#932EAA'>{TIER2_UNITS}</font> for a total bonus of <font color='#08861d'>{TIER2_UNITS_TOTAL}</font>."
 NeuralNetworkBuffTier3Description = "Tier III: Each Networked unit provides reduce the cooldown of abilities by <font color='#932EAA'>{TIER3_COOLDOWN}</font>."
 
 [X2Effect_PsiPP_HiveMind]
