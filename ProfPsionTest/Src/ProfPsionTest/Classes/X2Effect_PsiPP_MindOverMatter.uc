@@ -54,7 +54,6 @@ function int GetDefendingDamageModifier(XComGameState_Effect EffectState, XComGa
 	local array<name> IncomingAbilityNames;
 	local array<name> IncomingDamageTypes;
 	local name IncomingAbilityName;
-	local name IncomingDamageTag;
 	local name IncomingDamageType;
 
 	TargetState = XComGameState_Unit(TargetDamageable);
