@@ -226,6 +226,7 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 			return true;
 
 		//! SERGEANT ABILITIES
+		case 'PsiPP_NeuralInhibition_Chance_ABH': OutString = GetNeuralInhibitionChanceString(SourceUnit); return true;
 		case 'PsiPP_MindOverMatter_DamageReduction_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindOverMatter_DamageReduction); return true;
 		case 'PsiPP_MindOverMatter_RegenAmountPerTurn_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindOverMatter_RegenAmountPerTurn); return true;
 
@@ -655,6 +656,18 @@ static private function string GetShieldedMindPsiAsWillString(XComGameState_Unit
 	return string(PsiAsWill);
 }
 
+static private function string GetNeuralInhibitionChanceString(XComGameState_Unit SourceUnit)
+{
+	local int PsiOffense;
+
+	if (SourceUnit == none)
+	{
+		return "(SourcePsi * 1.5) - TargetPsi";
+	}
+
+	PsiOffense = int(SourceUnit.GetCurrentStat(eStat_PsiOffense));
+	return string(PsiOffense) $ " * 1.5) - TargetPsi";
+}
 
 static private function string GetDrawPowerWillNerfString(XComGameState_Unit SourceUnit)
 {
