@@ -1,7 +1,10 @@
 class X2Ability_PsiPPAbilitySet extends X2Ability config(PsiPPSkills);
 
 // log
-var config bool bLog;
+var config bool EnableLog;
+
+// Enable cinematic camera
+var config bool EnableCinematicCamera;
 
 //! Squaddie : Soul Burn, Void Call, MindMerge
 
@@ -487,20 +490,15 @@ static function X2AbilityTemplate TR_PsiPP_ShieldedMind()
 	Template.AddShooterEffect(ShieldedMindEffect);
 	
 	AnimSetEffect = new class'X2Effect_AdditionalAnimSets';
-	AnimSetEffect.AddAnimSetWithPath("Soldier_ANIM.AS_PsiAmp");
-	AnimSetEffect.AddAnimSetWithPath("TR_PsiPP.AS_PsiAmp");
+	AnimSetEffect.AddAnimSetWithPath("PsiPPAnims.ProficiencyAnims");
+	AnimSetEffect.AddAnimSetWithPath("PsiPP_Teleport.ProficiencyAnims_Teleport");
 	AnimSetEffect.AddAnimSetWithPath("Templar_Pillar_ANIM.Anims.AS_Pillar");
-	//AnimSetEffect.AddAnimSetWithPath("Templar_GainingFocus_ANIM.AS_GainingFocus");
+	AnimSetEffect.AddAnimSetWithPath("Templar_Exchange_ANIM.AS_Exchange");
 	AnimSetEffect.BuildPersistentEffect(1, true, false, false);
 	AnimSetEffect.EffectName = 'PsiPP_AdditionalAnimSets';
 	Template.AddTargetEffect(AnimSetEffect);
 
 	Template.AbilityTriggers.AddItem(default.UnitPostBeginPlayTrigger);
-
-	//* Anim is broken, to fix
-	//Template.CustomSelfFireAnim = 'Untitled';
-	//Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-	//Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 
 	return Template;
 }
@@ -612,10 +610,12 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn()
 	Template.AbilityMultiTargetConditions.AddItem(UnitTypeCondition);
 
 	Template.bShowActivation = false;
-	Template.CustomFireAnim = 'HL_Psi_MindControl';
+	Template.CustomFireAnim = 'PsiPP_MindControl';
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-	Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 
 	Template.bFrameEvenWhenUnitIsHidden = true;
 	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";
@@ -712,10 +712,12 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 
 	// Fire anim
 	Template.bShowActivation = false;
-	Template.CustomFireAnim = 'HL_Psi_MindControl';
+	Template.CustomFireAnim = 'PsiPP_ProjectileLow';
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-	Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 
 	Template.ActivationSpeech = 'Insanity';
 
@@ -965,17 +967,19 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 	PsiPP_MindOverMatter.HealthRegeneratedName = 'PsiPP_MindOverMatter_ShieldRegen';
 	PsiPP_MindOverMatter.PsiPP_MindOverMatter_MaxRegenAmount = default.PsiPP_MindOverMatter_MaxRegenAmount; // regen over time
 	PsiPP_MindOverMatter.BuildPersistentEffect(1, true, true, false, eGameRule_PlayerTurnBegin);
-	PsiPP_MindOverMatter.SetDisplayInfo(ePerkBuff_Passive, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage,,,Template.AbilitySourceName);
+	PsiPP_MindOverMatter.SetDisplayInfo(ePerkBuff_Bonus, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage,,,Template.AbilitySourceName);
 	MindOverMatterCondition = new class'X2Condition_AbilityProperty';
 	MindOverMatterCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_MindOverMatter');
 	PsiPP_MindOverMatter.TargetConditions.AddItem(MindOverMatterCondition);
 	Template.AddTargetEffect(PsiPP_MindOverMatter);
 
 	Template.bShowActivation = false;
-	Template.CustomFireAnim = 'HL_Psi_MindControl';
+	Template.CustomFireAnim = 'PsiPP_MindControl';
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-	Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 
 	return Template;
 }
@@ -1043,7 +1047,9 @@ static function X2DataTemplate TR_PsiPP_MindMerge_Death()
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
 	Template.MergeVisualizationFn = TR_PsiPP_MindMerge_Death_MergeVisualization;
 
-	Template.CinescriptCameraType = "HolyWarrior_Death";
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "HolyWarrior_Death";
+	}
 
 	Template.bSkipFireAction = true;
 	Template.FrameAbilityCameraType = eCameraFraming_Never;
@@ -1194,13 +1200,15 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 			true);
 	}
 
-	Template.bShowActivation = false;
-	Template.CustomFireAnim = 'HL_Psi_MindControl';
+	Template.bShowActivation = true;
+	Template.CustomFireAnim = 'PsiPP_MindControl';
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-	Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 
-	Template.bSkipFireAction = true;
+	//Template.bSkipFireAction = true;
 	Template.DamagePreviewFn = TR_PsiPP_MindMerge_SeverConnection_DamagePreview;
 	Template.FrameAbilityCameraType = eCameraFraming_Never;
 
@@ -1369,11 +1377,12 @@ static function X2DataTemplate TR_PsiPP_Immobilise()
 	Template.AddTargetEffect(NetworkEffect);
 
 	Template.bShowActivation = false;
-	Template.CustomFireAnim = 'HL_Psi_SelfCast';
+	Template.CustomFireAnim = 'PsiPP_ProjectileMedium';
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-	//Template.CinescriptCameraType = "Psionic_FireAtUnit";
-
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 	return Template;
 }
 
@@ -1452,11 +1461,12 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog()
 	Template.ActivationSpeech = 'Insanity';
 
 	Template.bShowActivation = false;
-	Template.CustomFireAnim = 'HL_Psi_MindControl';
+	Template.CustomFireAnim = 'PsiPP_MindControl';
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-	//Template.CinescriptCameraType = "Psionic_FireAtUnit";
-
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 	Template.PostActivationEvents.AddItem(default.EventName);
 
 	// Add Network effect
@@ -1620,11 +1630,12 @@ static function X2AbilityTemplate TR_PsiPP_Restoration()
 	Template.bLimitTargetIcons = true;
 	Template.ActivationSpeech = 'HealingAlly';
 	Template.bShowActivation = false;
-	Template.CustomFireAnim = 'HL_Psi_MindControl';
+	Template.CustomFireAnim = 'PsiPP_MindControl';
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-	//Template.CinescriptCameraType = "Psionic_FireAtUnit";
-
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 	return Template;
 }
 
@@ -1762,11 +1773,13 @@ static function X2AbilityTemplate TR_PsiPP_Disconnect()
 	Template.AddTargetEffect(RemoveEffects);
 
 	Template.bShowActivation = true;
-	Template.CustomFireAnim = 'HL_Psi_SelfCast';
+	Template.CustomFireAnim = 'PsiPP_SelfCast';
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
 	Template.TargetingMethod = class'X2TargetingMethod_PsiPP_Overkill';
-	Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 	Template.DamagePreviewFn = PsiPP_Disconnect_DamagePreview;
 
 //BEGIN AUTOGENERATED CODE: Template Overrides 'Fuse'
@@ -1807,17 +1820,17 @@ function bool PsiPP_Disconnect_DamagePreview(XComGameState_Ability AbilityState,
 	if (WeaponTemplate.WeaponTech == 'beam')
 	{
 		TierDamage = default.PsiPP_Disconnect_Damage_BM;
-		`LOG("Disconnect Damage Preview: Beam weapon detected, using BM damage values.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("Disconnect Damage Preview: Beam weapon detected, using BM damage values.", default.EnableLog, 'PsiPP_PsiSpecialist');
 	}
 	else if (WeaponTemplate.WeaponTech == 'magnetic')
 	{
 		TierDamage = default.PsiPP_Disconnect_Damage_MG;
-		`LOG("Disconnect Damage Preview: Magnetic weapon detected, using MG damage values.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("Disconnect Damage Preview: Magnetic weapon detected, using MG damage values.", default.EnableLog, 'PsiPP_PsiSpecialist');
 	}
 	else
 	{
 		TierDamage = default.PsiPP_Disconnect_Damage_CV;
-		`LOG("Disconnect Damage Preview: Conventional weapon detected, using CV damage values.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("Disconnect Damage Preview: Conventional weapon detected, using CV damage values.", default.EnableLog, 'PsiPP_PsiSpecialist');
 	}
 
 	MinDamagePreview = TierDamage;
@@ -1827,35 +1840,35 @@ function bool PsiPP_Disconnect_DamagePreview(XComGameState_Ability AbilityState,
 	if (TierDamage.Spread > 0)
 	{
 		MaxDamagePreview.Damage = TierDamage.Damage + TierDamage.Spread;
-		`LOG("Disconnect Damage Preview: Spread detected, MaxDamagePreview set to " @ MaxDamagePreview.Damage, default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("Disconnect Damage Preview: Spread detected, MaxDamagePreview set to " @ MaxDamagePreview.Damage, default.EnableLog, 'PsiPP_PsiSpecialist');
 	}
 	MaxDamagePreview.Spread = 0;
 	
 	// Apply Tier2 proficiency bonus using the current UnitState which already has network information
-	`LOG("Disconnect Damage Preview: Checking for Proficiency Tier 2 on unit " @ UnitState.GetFullName(), default.bLog, 'PsiPP_PsiSpecialist');
+	`LOG("Disconnect Damage Preview: Checking for Proficiency Tier 2 on unit " @ UnitState.GetFullName(), default.EnableLog, 'PsiPP_PsiSpecialist');
 	if (UnitState.HasSoldierAbility('PsiPP_ProficiencyTier2'))
 	{
-		`LOG("Disconnect Damage Preview: Unit has PsiPP_ProficiencyTier2", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("Disconnect Damage Preview: Unit has PsiPP_ProficiencyTier2", default.EnableLog, 'PsiPP_PsiSpecialist');
 		if (class'X2Effect_PsiPP_ProficiencyTier2'.static.PsiPP_IsEligibleDamageAbility(AbilityState))
 		{
-			`LOG("Disconnect Damage Preview: Disconnect is eligible for Tier2 bonus", default.bLog, 'PsiPP_PsiSpecialist');
+			`LOG("Disconnect Damage Preview: Disconnect is eligible for Tier2 bonus", default.EnableLog, 'PsiPP_PsiSpecialist');
 			TierDamage.Damage = class'X2Effect_PsiPP_ProficiencyTier2'.static.GetNetworkDamageBonus(UnitState, default.PsiPP_NeuralNetworkTier2_DamageBuff);
-			`LOG("Disconnect Damage Preview: Network damage bonus is " @ TierDamage.Damage, default.bLog, 'PsiPP_PsiSpecialist');
+			`LOG("Disconnect Damage Preview: Network damage bonus is " @ TierDamage.Damage, default.EnableLog, 'PsiPP_PsiSpecialist');
 			if (TierDamage.Damage > 0)
 			{
 				MinDamagePreview.Damage += TierDamage.Damage;
 				MaxDamagePreview.Damage += TierDamage.Damage;
-				`LOG("Disconnect Damage Preview: Tier2 bonus added: " @ TierDamage.Damage, default.bLog, 'PsiPP_PsiSpecialist');
+				`LOG("Disconnect Damage Preview: Tier2 bonus added: " @ TierDamage.Damage, default.EnableLog, 'PsiPP_PsiSpecialist');
 			}
 		}
 		else
 		{
-			`LOG("Disconnect Damage Preview: Disconnect is NOT eligible - check config", default.bLog, 'PsiPP_PsiSpecialist');
+			`LOG("Disconnect Damage Preview: Disconnect is NOT eligible - check config", default.EnableLog, 'PsiPP_PsiSpecialist');
 		}
 	}
 	else
 	{
-		`LOG("Disconnect Damage Preview: Unit does NOT have PsiPP_ProficiencyTier2", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("Disconnect Damage Preview: Unit does NOT have PsiPP_ProficiencyTier2", default.EnableLog, 'PsiPP_PsiSpecialist');
 	}
 
 	AllowsShield = 0;
@@ -1922,7 +1935,6 @@ static function X2AbilityTemplate TR_PsiPP_Disconnect_OverkillDamage()
 	Template.bSkipFireAction = true;
 	Template.bSkipPerkActivationActions = true;
 	Template.bSkipPerkActivationActionsSync = true;
-	Template.CinescriptCameraType = "";
 
 	Template.bShowActivation = false;
 
@@ -1965,10 +1977,10 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 	local name SourceAbilityTemplateName;
 	local int CurrentOverKillDamage;
 
-    `LOG("DisconnectOverkill : Event:" @ EventID, default.bLog, 'PsiPP_PsiSpecialist');
+    `LOG("DisconnectOverkill : Event:" @ EventID, default.EnableLog, 'PsiPP_PsiSpecialist');
 	if (EventID == default.PsiPP_Disconnect_OverkillDamage_EventName)
 	{
-		`LOG("DisconnectOverkill : Disconnect was activated; waiting for KillMail to resolve overkill detonation.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : Disconnect was activated; waiting for KillMail to resolve overkill detonation.", default.EnableLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
@@ -1976,7 +1988,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
     if (GameState.GetContext().InterruptionStatus == eInterruptionStatus_Interrupt)
     {
-        `LOG("DisconnectOverkill : Ignored due to interruption status.", default.bLog, 'PsiPP_PsiSpecialist');
+        `LOG("DisconnectOverkill : Ignored due to interruption status.", default.EnableLog, 'PsiPP_PsiSpecialist');
         return ELR_NoInterrupt;
     }
 
@@ -1985,7 +1997,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 		DeadUnit = XComGameState_Unit(EventSource);
 		if (DeadUnit != none)
 		{
-			`LOG("DisconnectOverkill : KillMail EventSource unit candidate:" @ DeadUnit.ObjectID @ DeadUnit.GetMyTemplateName() @ "IsDead:" @ DeadUnit.IsDead(), default.bLog, 'PsiPP_PsiSpecialist');
+			`LOG("DisconnectOverkill : KillMail EventSource unit candidate:" @ DeadUnit.ObjectID @ DeadUnit.GetMyTemplateName() @ "IsDead:" @ DeadUnit.IsDead(), default.EnableLog, 'PsiPP_PsiSpecialist');
 		}
 
 		if (DeadUnit == none || !DeadUnit.IsDead())
@@ -1993,7 +2005,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 			ResolvedDeadUnit = XComGameState_Unit(EventData);
 			if (ResolvedDeadUnit != none)
 			{
-				`LOG("DisconnectOverkill : KillMail EventData unit candidate:" @ ResolvedDeadUnit.ObjectID @ ResolvedDeadUnit.GetMyTemplateName() @ "IsDead:" @ ResolvedDeadUnit.IsDead(), default.bLog, 'PsiPP_PsiSpecialist');
+				`LOG("DisconnectOverkill : KillMail EventData unit candidate:" @ ResolvedDeadUnit.ObjectID @ ResolvedDeadUnit.GetMyTemplateName() @ "IsDead:" @ ResolvedDeadUnit.IsDead(), default.EnableLog, 'PsiPP_PsiSpecialist');
 				DeadUnit = ResolvedDeadUnit;
 			}
 		}
@@ -2021,7 +2033,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
 	if (DeadUnit == none || !DeadUnit.IsDead())
     {
-		`LOG("DisconnectOverkill : Ignored because dead unit could not be resolved from KillMail EventSource/EventData.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : Ignored because dead unit could not be resolved from KillMail EventSource/EventData.", default.EnableLog, 'PsiPP_PsiSpecialist');
         return ELR_NoInterrupt;
     }
 
@@ -2079,25 +2091,25 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 	}
 
 	KillingAbilityTemplateName = SourceAbilityTemplateName;
-	`LOG("DisconnectOverkill : Killing ability template:" @ KillingAbilityTemplateName, default.bLog, 'PsiPP_PsiSpecialist');
+	`LOG("DisconnectOverkill : Killing ability template:" @ KillingAbilityTemplateName, default.EnableLog, 'PsiPP_PsiSpecialist');
 	if (KillingAbilityTemplateName != 'PsiPP_Disconnect')
 	{
-		`LOG("DisconnectOverkill : Ignored because kill was not caused by PsiPP_Disconnect.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : Ignored because kill was not caused by PsiPP_Disconnect.", default.EnableLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
 	if (SourceAbilityState == none)
 	{
-		`LOG("DisconnectOverkill : Ignored because killing ability could not be resolved from ability context.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : Ignored because killing ability could not be resolved from ability context.", default.EnableLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
     DeadUnit.GetUnitValue('OverKillDamage', OverKillValue);
 	OverKillDamage = int(OverKillValue.fValue);
-	`LOG("DisconnectOverkill : DeadUnit:" @ DeadUnit.ObjectID @ "OverKillDamageRaw:" @ OverKillValue.fValue @ "OverKillDamageInt:" @ OverKillDamage @ "AoERadiusTiles:" @ default.PsiPP_Disconnect_AoERadius, default.bLog, 'PsiPP_PsiSpecialist');
+	`LOG("DisconnectOverkill : DeadUnit:" @ DeadUnit.ObjectID @ "OverKillDamageRaw:" @ OverKillValue.fValue @ "OverKillDamageInt:" @ OverKillDamage @ "AoERadiusTiles:" @ default.PsiPP_Disconnect_AoERadius, default.EnableLog, 'PsiPP_PsiSpecialist');
 	if (OverKillDamage <= 0)
     {
-        `LOG("DisconnectOverkill : Ignored because OverKillDamage <= 0.", default.bLog, 'PsiPP_PsiSpecialist');
+        `LOG("DisconnectOverkill : Ignored because OverKillDamage <= 0.", default.EnableLog, 'PsiPP_PsiSpecialist');
         return ELR_NoInterrupt;
     }
 
@@ -2127,11 +2139,11 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 			bAppliedAoEDamage = true;
 		}
 
-		`LOG("DisconnectOverkill : AoE unit" @ CandidateCount @ "UnitID:" @ MutableAoECandidateUnit.ObjectID @ "Template:" @ MutableAoECandidateUnit.GetMyTemplateName() @ "TileDistance:" @ TileDistance @ "CurrentHP:" @ CandidateCurrentHP @ "ProjectedHP:" @ CandidateProjectedHP, default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : AoE unit" @ CandidateCount @ "UnitID:" @ MutableAoECandidateUnit.ObjectID @ "Template:" @ MutableAoECandidateUnit.GetMyTemplateName() @ "TileDistance:" @ TileDistance @ "CurrentHP:" @ CandidateCurrentHP @ "ProjectedHP:" @ CandidateProjectedHP, default.EnableLog, 'PsiPP_PsiSpecialist');
 		AoETargetRefs.AddItem(MutableAoECandidateUnit.GetReference());
 	}
 
-	`LOG("DisconnectOverkill : AoE scan complete. UnitsInRadius:" @ CandidateCount @ "RadiusTiles:" @ AoERadiusTiles @ "AnyProjectedKills:" @ bAppliedAoEDamage, default.bLog, 'PsiPP_PsiSpecialist');
+	`LOG("DisconnectOverkill : AoE scan complete. UnitsInRadius:" @ CandidateCount @ "RadiusTiles:" @ AoERadiusTiles @ "AnyProjectedKills:" @ bAppliedAoEDamage, default.EnableLog, 'PsiPP_PsiSpecialist');
 
 	AbilityState = XComGameState_Ability(CallbackData);
 	if (AbilityState == none || AbilityState.GetMyTemplateName() != 'PsiPP_Disconnect_OverkillDamage')
@@ -2159,7 +2171,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
 	if (AbilityState == none)
 	{
-		`LOG("DisconnectOverkill : Ignored because overkill ability state could not be resolved.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : Ignored because overkill ability state could not be resolved.", default.EnableLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
@@ -2178,17 +2190,17 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
 	if (SourceUnit == none)
 	{
-		`LOG("DisconnectOverkill : Ignored because source unit could not be resolved for pending damage setup.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : Ignored because source unit could not be resolved for pending damage setup.", default.EnableLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
 	if (AoETargetRefs.Length == 0)
 	{
-		`LOG("DisconnectOverkill : No valid living AoE targets found; skipping overkill trigger.", default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : No valid living AoE targets found; skipping overkill trigger.", default.EnableLog, 'PsiPP_PsiSpecialist');
 		return ELR_NoInterrupt;
 	}
 
-	`LOG("DisconnectOverkill : Triggering overkill ability state:" @ AbilityState.ObjectID @ "Template:" @ AbilityState.GetMyTemplateName() @ "AoETargetCount:" @ AoETargetRefs.Length, default.bLog, 'PsiPP_PsiSpecialist');
+	`LOG("DisconnectOverkill : Triggering overkill ability state:" @ AbilityState.ObjectID @ "Template:" @ AbilityState.GetMyTemplateName() @ "AoETargetCount:" @ AoETargetRefs.Length, default.EnableLog, 'PsiPP_PsiSpecialist');
 	CurrentOverKillDamage = OverKillDamage;
 	for (AoETargetIndex = 0; AoETargetIndex < AoETargetRefs.Length && CurrentOverKillDamage >= 1; ++AoETargetIndex)
 	{
@@ -2199,7 +2211,7 @@ static protected function EventListenerReturn PsiPP_Disconnect_Overkill_EL(Objec
 
 		AoETargetRef = AoETargetRefs[AoETargetIndex];
 		bTriggerSucceeded = AbilityState.AbilityTriggerAgainstSingleTarget(AoETargetRef, false);
-		`LOG("DisconnectOverkill : Trigger target index:" @ AoETargetIndex @ "TargetObjectID:" @ AoETargetRef.ObjectID @ "PendingDamage:" @ CurrentOverKillDamage @ "AbilityTriggerAgainstSingleTarget result:" @ bTriggerSucceeded, default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("DisconnectOverkill : Trigger target index:" @ AoETargetIndex @ "TargetObjectID:" @ AoETargetRef.ObjectID @ "PendingDamage:" @ CurrentOverKillDamage @ "AbilityTriggerAgainstSingleTarget result:" @ bTriggerSucceeded, default.EnableLog, 'PsiPP_PsiSpecialist');
 	}
 
 	NewGameState = class'XComGameStateContext_ChangeContainer'.static.CreateChangeState("PsiPP_Disconnect_ClearOverkillPendingDamage");
@@ -2285,12 +2297,14 @@ static function X2AbilityTemplate TR_PsiPP_DrawPower()
     //Visualisation, build and stuff
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-	Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 
 	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";
 	Template.ActivationSpeech = 'Mindblast';
 	Template.bShowActivation = true;
-	Template.CustomFireAnim = 'HL_Psi_ProjectileMedium';
+	Template.CustomFireAnim = 'PsiPP_ProjectileMedium';
 	Template.bCrossClassEligible = false;
 	Template.bFrameEvenWhenUnitIsHidden = true;
 
@@ -2387,10 +2401,12 @@ static function X2AbilityTemplate TR_PsiPP_ComeBackToMe()
 
     Template.ActivationSpeech = 'Inspire';
     Template.bShowActivation = true;
-    Template.CustomFireAnim = 'HL_Psi_ProjectileMedium';
+    Template.CustomFireAnim = 'PsiPP_ProjectileMedium';
     Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
     Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-    Template.CinescriptCameraType = "Psionic_FireAtUnit";
+    if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 
 	Template.ChosenActivationIncreasePerUse = class'X2AbilityTemplateManager'.default.NonAggressiveChosenActivationIncreasePerUse;
 
@@ -2437,7 +2453,7 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
     local X2AbilityTemplate                 Template;
 	local X2AbilityCost_ActionPoints        ActionPointCost;
 	local X2Condition_UnitProperty 			TargetPropertyCondition;
-	local X2Effect_PsiPP_TurnUndead 		SpawnLostZombieEffect;
+	local X2Effect_PsiPP_TurnUndead 		SpawnPsiZombieEffect;
 	local X2Condition_UnitValue 			UnitValue;
 	local X2AbilityCooldown					Cooldown;
 	local X2Effect_PsiPP_SharedCooldown		SharedCooldown;
@@ -2501,9 +2517,9 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
 
 	// DO NOT CHANGE THE ORDER OF THE DAMAGE AND THIS EFFECT
 	// Apply this effect to the target if it died
-	SpawnLostZombieEffect = new class'X2Effect_PsiPP_TurnUndead';
-	SpawnLostZombieEffect.BuildPersistentEffect(1);
-	SpawnLostZombieEffect.DamageTypes.AddItem('psi');
+	SpawnPsiZombieEffect = new class'X2Effect_PsiPP_TurnUndead';
+	SpawnPsiZombieEffect.BuildPersistentEffect(1);
+	SpawnPsiZombieEffect.DamageTypes.AddItem('psi');
 
 	// The unit must be organic, dead, and not an alien
 	TargetPropertyCondition = new class'X2Condition_UnitProperty';
@@ -2517,21 +2533,24 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
 	TargetPropertyCondition.ExcludeFriendlyToSource = true;
 	TargetPropertyCondition.ExcludeHostileToSource = false;
 	TargetPropertyCondition.FailOnNonUnits = true;
-	SpawnLostZombieEffect.TargetConditions.AddItem(TargetPropertyCondition);
+	SpawnPsiZombieEffect.TargetConditions.AddItem(TargetPropertyCondition);
+	Template.AbilityTargetConditions.AddItem(TargetPropertyCondition);
 
 	// This effect is only valid if the target has not yet been turned into a zombie
 	UnitValue = new class'X2Condition_UnitValue';
 	UnitValue.AddCheckValue(class'X2Effect_PsiPP_TurnUndead'.default.TurnedZombieName, 1, eCheck_LessThan);
-	SpawnLostZombieEffect.TargetConditions.AddItem(UnitValue);
+	SpawnPsiZombieEffect.TargetConditions.AddItem(UnitValue);
 
-	Template.AddTargetEffect(SpawnLostZombieEffect);
+	Template.AddTargetEffect(SpawnPsiZombieEffect);
 	// DO NOT CHANGE THE ORDER OF THE DAMAGE AND THIS EFFECT
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
 	Template.BuildVisualizationFn = TurnUndead_BuildVisualization;
 
-	Template.CustomFireAnim = 'HL_Psi_ProjectileMedium';
-	Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	Template.CustomFireAnim = 'PsiPP_ProjectileMedium';
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 
 	return Template;
 }
@@ -2653,7 +2672,7 @@ simulated function TurnUndead_BuildVisualization(XComGameState VisualizeGameStat
 	local X2Effect_PsiPP_TurnUndead TurnUndeadEffect;
 	local X2Action ExitCoverAction;
 	local int j;
-	local name SpawnLostZombieEffectResult;
+	local name SpawnPsiZombieEffectResult;
 	local X2VisualizerInterface TargetVisualizerInterface;
 
 	History = `XCOMHISTORY;
@@ -2692,11 +2711,11 @@ simulated function TurnUndead_BuildVisualization(XComGameState VisualizeGameStat
 	for( j = 0; j < Context.ResultContext.TargetEffectResults.Effects.Length; ++j )
 	{
 		TurnUndeadEffect = X2Effect_PsiPP_TurnUndead(Context.ResultContext.TargetEffectResults.Effects[j]);
-		SpawnLostZombieEffectResult = 'AA_UnknownError';
+		SpawnPsiZombieEffectResult = 'AA_UnknownError';
 
 		if( TurnUndeadEffect != none )
 		{
-			SpawnLostZombieEffectResult = Context.ResultContext.TargetEffectResults.ApplyResults[j];
+			SpawnPsiZombieEffectResult = Context.ResultContext.TargetEffectResults.ApplyResults[j];
 		}
 		else
 		{
@@ -2715,7 +2734,7 @@ simulated function TurnUndead_BuildVisualization(XComGameState VisualizeGameStat
 		TargetVisualizerInterface.BuildAbilityEffectsVisualization(VisualizeGameState, ActionMetadata);
 	}
 
-	if( SpawnLostZombieEffectResult == 'AA_Success' )
+	if( SpawnPsiZombieEffectResult == 'AA_Success' )
 	{
 		DeadUnit = XComGameState_Unit(VisualizeGameState.GetGameStateForObjectID(InteractingUnitRef.ObjectID));
 		`assert(DeadUnit != none);
@@ -2847,7 +2866,10 @@ static function X2AbilityTemplate TR_PsiPP_TurnUndead_Corpse()
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
 	Template.BuildVisualizationFn = TurnUndeadCorpse_BuildVisualization;
-	Template.CinescriptCameraType = "Sectoid_PsiReanimation";
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Sectoid_PsiReanimation";
+	}
+	Template.CustomFireAnim = 'PsiPP_ProjectileMedium';
 
 //BEGIN AUTOGENERATED CODE: Template Overrides 'PsiReanimation'
 	Template.bFrameEvenWhenUnitIsHidden = true;
@@ -3043,11 +3065,13 @@ static function X2AbilityTemplate TR_PsiPP_MindControl()
 	Template.ActivationSpeech = 'Domination';
 	Template.SourceMissSpeech = 'SoldierFailsControl';
 
-	Template.CustomFireAnim = 'HL_Psi_MindControl';
+	Template.CustomFireAnim = 'PsiPP_MindControl';
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
-	Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 //BEGIN AUTOGENERATED CODE: Template Overrides 'Domination'
 	Template.bFrameEvenWhenUnitIsHidden = true;
 	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";
@@ -3104,16 +3128,18 @@ static function X2AbilityTemplate TR_PsiPP_Stasis()
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
 		
 	Template.bShowActivation = true;
-	Template.CustomFireAnim = 'HL_Psi_SelfCast';
+	Template.CustomFireAnim = 'PsiPP_SelfCast';
 	Template.ActivationSpeech = 'NullShield';
 
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = class'X2Ability_PsiOperativeAbilitySet'.static.Stasis_BuildVisualization;
-	Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 
 	return Template;
 }
-	
+
 //? ----------------------------------------------------
 //? ---------------- MAJOR ABILITIES -------------------
 //? ----------------------------------------------------
@@ -3268,12 +3294,14 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch()
 	DisableWeapon.TargetConditions.AddItem(OverHeatCondition);
 
 	Template.bShowActivation = false;
-	Template.CustomFireAnim = 'HL_Psi_MindControl';
+	Template.CustomFireAnim = 'PsiPP_MindControl';
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
 	Template.TargetingMethod = class'X2TargetingMethod_PsiPP_MassHysteria';
-	Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 	//Template.DamagePreviewFn = PsiPP_SoulScorch_DamagePreview;
 	Template.ActivationSpeech = 'Insanity';
 	Template.bFrameEvenWhenUnitIsHidden = true;
@@ -3456,11 +3484,13 @@ static function X2AbilityTemplate TR_PsiPP_MassHysteria()
 	Template.AddMultiTargetEffect(NetworkEffect);
 
 	Template.bShowActivation = false;
-	Template.CustomFireAnim = 'HL_Psi_MindControl';
+	Template.CustomFireAnim = 'PsiPP_ProjectileLow';
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
-	Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 	Template.TargetingMethod = class'X2TargetingMethod_PsiPP_MassHysteria';
 	Template.ActivationSpeech = 'Insanity';
 	Template.bFrameEvenWhenUnitIsHidden = true;
@@ -3570,9 +3600,10 @@ static function X2AbilityTemplate TR_PsiPP_PowerOfMany()
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
 	Template.SuperConcealmentLoss = 0;
 	Template.DamagePreviewFn = PsiPP_PowerOfMany_DamagePreview;
+	Template.DefaultSourceItemSlot = eInvSlot_SecondaryWeapon;
 
 	Template.ActivationSpeech = 'Banish';
-	//Template.CustomFireAnim = 'HL_Psi_ProjectileMedium';
+	//Template.CustomFireAnim = 'PsiPP_ProjectileMedium';
 
 	return Template;
 }
@@ -3587,15 +3618,15 @@ function bool PsiPP_PowerOfMany_DamagePreview(XComGameState_Ability AbilityState
 
 	BaseDamage = default.PsiPP_PowerOfMany_Damage;
 	NumExtraShots = class'X2Effect_PsiPP_PowerOfManyBurst'.static.GetNumExtraShots(AbilityState.OwnerStateObject);
-	`log("PowerOfMany_DamagePreview : NumExtraShots: " $ NumExtraShots, default.bLog, 'PsiPP_PsiSpecialist');
+	`log("PowerOfMany_DamagePreview : NumExtraShots: " $ NumExtraShots, default.EnableLog, 'PsiPP_PsiSpecialist');
 
 	// Total multiplier = 1 primary shot + NumExtraShots
 	TotalMultiplier = 1 + NumExtraShots;
 	Tier2PreviewBonus = GetProficiencyTier2PreviewBonus(AbilityState);
 	TotalTier2Bonus = Tier2PreviewBonus * TotalMultiplier;
 
-	`log("PowerOfMany_DamagePreview : TotalMultiplier: " $ TotalMultiplier, default.bLog, 'PsiPP_PsiSpecialist');
-	`log("PowerOfMany_DamagePreview : TotalTier2Bonus: " $ TotalTier2Bonus, default.bLog, 'PsiPP_PsiSpecialist');
+	`log("PowerOfMany_DamagePreview : TotalMultiplier: " $ TotalMultiplier, default.EnableLog, 'PsiPP_PsiSpecialist');
+	`log("PowerOfMany_DamagePreview : TotalTier2Bonus: " $ TotalTier2Bonus, default.EnableLog, 'PsiPP_PsiSpecialist');
 
 	MinDamagePreview = BaseDamage;
 	MinDamagePreview.Damage = (BaseDamage.Damage * TotalMultiplier) + TotalTier2Bonus;
@@ -3696,7 +3727,7 @@ static function X2AbilityTemplate TR_PsiPP_EmbraceVoid()
 	Template.AddShooterEffect(SetPendingEndTurnStun);
 
 	Template.bShowActivation = false;
-	Template.CustomFireAnim = 'HL_Psi_SelfCast';
+	Template.CustomFireAnim = 'PsiPP_SelfCast';
 	Template.AbilityConfirmSound = "Manual_Override_Activate";
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
@@ -3731,7 +3762,7 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_GreaterMindMerge');
 	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_COLONEL_PRIORITY;
 
-	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_mindmerge";
+	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_mindmerge2";
 	Template.AbilitySourceName = 'eAbilitySource_Psionic';
 	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
 	Template.Hostility = eHostility_Offensive;
@@ -3840,7 +3871,7 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	PsiPP_MindOverMatter.HealthRegeneratedName = 'PsiPP_MindOverMatter_ShieldRegen';
 	PsiPP_MindOverMatter.PsiPP_MindOverMatter_MaxRegenAmount = default.PsiPP_MindOverMatter_MaxRegenAmount;
 	PsiPP_MindOverMatter.BuildPersistentEffect(1, true, true, false, eGameRule_PlayerTurnBegin);
-	PsiPP_MindOverMatter.SetDisplayInfo(ePerkBuff_Passive, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage,,,Template.AbilitySourceName);
+	PsiPP_MindOverMatter.SetDisplayInfo(ePerkBuff_Bonus, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage,,,Template.AbilitySourceName);
 	MindOverMatterCondition = new class'X2Condition_AbilityProperty';
 	MindOverMatterCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_MindOverMatter');
 	PsiPP_MindOverMatter.TargetConditions.AddItem(MindOverMatterCondition);
@@ -3855,10 +3886,12 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	Template.bShowActivation = false;
 	Template.ActivationSpeech = 'Inspire';
 	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";
-	Template.CustomFireAnim = 'HL_Psi_SelfCast';
+	Template.CustomFireAnim = 'PsiPP_ProjectileMedium';
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-	Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	if (default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
 
 	return Template;
 }
