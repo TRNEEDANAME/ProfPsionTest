@@ -62,7 +62,7 @@ function bool PostAbilityCostPaid(XComGameState_Effect EffectState, XComGameStat
 	SourceUnit.GetUnitValue('EmbraceVoid_Uses', CountUnitValue);
 	if (MaxRefundsPerTurn > 0 && CountUnitValue.fValue >= MaxRefundsPerTurn)
 	{
-   		`LOG("Embrace Void FAIL Max Refunds Breached :: " $kAbility.GetMyTemplateName() ,class'X2Ability_PsiPPAbilitySet'.default.bLog,'EmbraceVoid_ERROR');
+   		`LOG("Embrace Void FAIL Max Refunds Breached :: " $kAbility.GetMyTemplateName() ,class'X2Ability_PsiPPAbilitySet'.default.EnableLog,'EmbraceVoid_ERROR');
         return false;
     }
 
@@ -73,13 +73,13 @@ function bool PostAbilityCostPaid(XComGameState_Effect EffectState, XComGameStat
    		AbilityState = XComGameState_Ability(`XCOMHISTORY.GetGameStateForObjectID(EffectState.ApplyEffectParameters.AbilityStateObjectRef.ObjectID));
         if (kAbility.GetMyTemplateName() == AbilityState.GetMyTemplateName())
         {
-            `LOG("Embrace Void INIT Validate :: " $kAbility.GetMyTemplateName() ,class'X2Ability_PsiPPAbilitySet'.default.bLog,'EmbraceVoid_INIT');
+            `LOG("Embrace Void INIT Validate :: " $kAbility.GetMyTemplateName() ,class'X2Ability_PsiPPAbilitySet'.default.EnableLog,'EmbraceVoid_INIT');
             return false;
         }
 		//if they are different then it's an ability failing to be validated against the 'psi-list' that all GEM abilities add to in x2item_pexm and associated config
         else 
         {
-   		    `LOG("Embrace Void FAIL Validate :: " $kAbility.GetMyTemplateName() ,class'X2Ability_PsiPPAbilitySet'.default.bLog,'EmbraceVoid');
+   		    `LOG("Embrace Void FAIL Validate :: " $kAbility.GetMyTemplateName() ,class'X2Ability_PsiPPAbilitySet'.default.EnableLog,'EmbraceVoid');
             return false;
         }
     }
@@ -92,7 +92,7 @@ function bool PostAbilityCostPaid(XComGameState_Effect EffectState, XComGameStat
 		if (AbilityState != none)
 		{
 			SourceUnit.ActionPoints = PreCostActionPoints;
-            `LOG("Embrace Void PASS Refund AP :: " $kAbility.GetMyTemplateName(),class'X2Ability_PsiPPAbilitySet'.default.bLog,'EmbraceVoid');
+            `LOG("Embrace Void PASS Refund AP :: " $kAbility.GetMyTemplateName(),class'X2Ability_PsiPPAbilitySet'.default.EnableLog,'EmbraceVoid');
 
 			SourceUnit.SetUnitFloatValue('EmbraceVoid_Uses', CountUnitValue.fValue + 1, eCleanup_BeginTurn);
 
@@ -100,14 +100,14 @@ function bool PostAbilityCostPaid(XComGameState_Effect EffectState, XComGameStat
             if (kAbility.GetMyTemplate().AbilityCharges != none)
             {
                 kAbility.iCharges = kAbility.iCharges +1;
-                `LOG("Embrace Void PASS Refund CHARGE :: " $kAbility.GetMyTemplateName() @" :: SET at :: " $kAbility.iCharges,class'X2Ability_PsiPPAbilitySet'.default.bLog,'EmbraceVoid');
+                `LOG("Embrace Void PASS Refund CHARGE :: " $kAbility.GetMyTemplateName() @" :: SET at :: " $kAbility.iCharges,class'X2Ability_PsiPPAbilitySet'.default.EnableLog,'EmbraceVoid');
             }
 
             //if the ability has a cooldown assume it activated so reset it to 0, it must have been at 0 to be able to use !?
             if (kAbility.GetMyTemplate().AbilityCooldown != none)
             {
                 kAbility.iCooldown = 0;
-                `LOG("Embrace Void PASS Refund COOLDOWN :: " $kAbility.GetMyTemplateName() @" :: SET at :: " $kAbility.iCooldown,class'X2Ability_PsiPPAbilitySet'.default.bLog,'EmbraceVoid');
+                `LOG("Embrace Void PASS Refund COOLDOWN :: " $kAbility.GetMyTemplateName() @" :: SET at :: " $kAbility.iCooldown,class'X2Ability_PsiPPAbilitySet'.default.EnableLog,'EmbraceVoid');
             }
 
             //if the ability has a focus component give it back
@@ -121,7 +121,7 @@ function bool PostAbilityCostPaid(XComGameState_Effect EffectState, XComGameStat
 					FocusState.SetFocusLevel(FocusState.FocusLevel + kAbility.GetFocusCost(SourceUnit), SourceUnit, NewGameState);		
 				}
 
-                `LOG("Embrace Void PASS Refund FOCUS :: " $kAbility.GetMyTemplateName() @" :: SET at :: " $FocusState.FocusLevel,class'X2Ability_PsiPPAbilitySet'.default.bLog,'EmbraceVoid');
+                `LOG("Embrace Void PASS Refund FOCUS :: " $kAbility.GetMyTemplateName() @" :: SET at :: " $FocusState.FocusLevel,class'X2Ability_PsiPPAbilitySet'.default.EnableLog,'EmbraceVoid');
             }
 
             //signal the event manager to ping the listener
@@ -131,7 +131,7 @@ function bool PostAbilityCostPaid(XComGameState_Effect EffectState, XComGameStat
             //we was a success, remove the buff effect, hardcoded 1 max refunds limit
        		EffectState.RemoveEffect(NewGameState, NewGameState);
 
-            `LOG("Embrace Void PASS Refund COMPLETE :: " $AbilityState.GetMyTemplateName() @" == " $kAbility.GetMyTemplateName() @" :: EFFECT REMOVED ",class'X2Ability_PsiPPAbilitySet'.default.bLog,'EmbraceVoid_COMPLETE');
+            `LOG("Embrace Void PASS Refund COMPLETE :: " $AbilityState.GetMyTemplateName() @" == " $kAbility.GetMyTemplateName() @" :: EFFECT REMOVED ",class'X2Ability_PsiPPAbilitySet'.default.EnableLog,'EmbraceVoid_COMPLETE');
             return false; // true; //-- ShireMct says this function should always return false, for compatibility with other mods
 		}
 	}
@@ -155,21 +155,21 @@ private function name ValidateAttack(XComGameState_Effect EffectState, XComGameS
     if (PsiPP_EmbraceVoid_IncludedAbilities.Find(AbilityState.GetMyTemplateName()) != INDEX_NONE)
     {
         AvailableCode = 'AA_Success';
-   		`LOG("Embrace Void PASS Valid Ability Found :: " $AbilityState.GetMyTemplateName() ,class'X2Ability_PsiPPAbilitySet'.default.bLog,'EmbraceVoid');
+   		`LOG("Embrace Void PASS Valid Ability Found :: " $AbilityState.GetMyTemplateName() ,class'X2Ability_PsiPPAbilitySet'.default.EnableLog,'EmbraceVoid');
 		return AvailableCode;
     }
 
 	AvailableCode = CheckTargetConditions(AbilityTargetConditions, EffectState, Attacker, Target, AbilityState);
 	if (AvailableCode != 'AA_Success')
 	{
-   		`LOG("Embrace Void FAIL Valid CheckTargetCondition :: " $AbilityState.GetMyTemplateName() @" :: " $AvailableCode,class'X2Ability_PsiPPAbilitySet'.default.bLog,'EmbraceVoid');
+   		`LOG("Embrace Void FAIL Valid CheckTargetCondition :: " $AbilityState.GetMyTemplateName() @" :: " $AvailableCode,class'X2Ability_PsiPPAbilitySet'.default.EnableLog,'EmbraceVoid');
 		return AvailableCode;
     }
 		
 	AvailableCode = CheckShooterConditions(AbilityShooterConditions, EffectState, Attacker, Target, AbilityState);
 	if (AvailableCode != 'AA_Success')
 	{
-   		`LOG("Embrace Void FAIL Valid CheckShooterCondition :: " $AbilityState.GetMyTemplateName() @" :: " $AvailableCode,class'X2Ability_PsiPPAbilitySet'.default.bLog,'EmbraceVoid');
+   		`LOG("Embrace Void FAIL Valid CheckShooterCondition :: " $AbilityState.GetMyTemplateName() @" :: " $AvailableCode,class'X2Ability_PsiPPAbilitySet'.default.EnableLog,'EmbraceVoid');
 		return AvailableCode;
 	}
 

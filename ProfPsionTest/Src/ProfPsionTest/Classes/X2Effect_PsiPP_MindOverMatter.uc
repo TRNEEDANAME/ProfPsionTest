@@ -66,10 +66,10 @@ function int GetDefendingDamageModifier(XComGameState_Effect EffectState, XComGa
 	IncomingDamageTypes = DamageTypesToIgnoreForDamageReduction;
 	foreach IncomingDamageTypes(IncomingDamageType)
 	{
-		`LOG("MindOverMatter : Checking if damage type " @ IncomingDamageType @ " should be ignored for damage reduction.", class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
+		`LOG("MindOverMatter : Checking if damage type " @ IncomingDamageType @ " should be ignored for damage reduction.", class'X2Ability_PsiPPAbilitySet'.default.EnableLog, 'PsiPP_PsiSpecialist');
 		if (ShouldIgnoreDamageType(IncomingDamageType, AppliedData, WeaponDamageEffect, NewGameState))
 		{
-			`LOG("MindOverMatter : Damage type " @ IncomingDamageType @ " is ignored for damage reduction. No reduction will be applied.", class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
+			`LOG("MindOverMatter : Damage type " @ IncomingDamageType @ " is ignored for damage reduction. No reduction will be applied.", class'X2Ability_PsiPPAbilitySet'.default.EnableLog, 'PsiPP_PsiSpecialist');
 			return 0;
 		}
 	}
@@ -80,10 +80,10 @@ function int GetDefendingDamageModifier(XComGameState_Effect EffectState, XComGa
 		IncomingAbilityNames = AbilitiesToIgnoreForDamageReduction;
 		foreach IncomingAbilityNames(IncomingAbilityName)
 		{
-			`LOG("MindOverMatter : Checking if ability " @ IncomingAbilityName @ " should be ignored for damage reduction.", class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
+			`LOG("MindOverMatter : Checking if ability " @ IncomingAbilityName @ " should be ignored for damage reduction.", class'X2Ability_PsiPPAbilitySet'.default.EnableLog, 'PsiPP_PsiSpecialist');
 			 if (AbilityState.GetMyTemplateName() == IncomingAbilityName)
 			 {
-			 	`LOG("MindOverMatter : Ability " @ IncomingAbilityName @ " is ignored for damage reduction. No reduction will be applied.", class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_PsiSpecialist');
+			 	`LOG("MindOverMatter : Ability " @ IncomingAbilityName @ " is ignored for damage reduction. No reduction will be applied.", class'X2Ability_PsiPPAbilitySet'.default.EnableLog, 'PsiPP_PsiSpecialist');
 			 	return 0;
 			 }
 		}

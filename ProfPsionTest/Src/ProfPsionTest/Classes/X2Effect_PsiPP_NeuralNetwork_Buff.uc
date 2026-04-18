@@ -238,7 +238,7 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 
 	if (SourceUnit == none)
 	{
-		`log("NeuralNetworkBuff: SourceUnit not found during recalc", class'X2Ability_PsiPPAbilitySet'.default.bLog);
+		`log("NeuralNetworkBuff: SourceUnit not found during recalc", class'X2Ability_PsiPPAbilitySet'.default.EnableLog);
 		return false;
 	}
 
@@ -268,7 +268,7 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 		{
 			`log("NeuralNetworkBuff: Rejecting stale network count=0 for unit=" $ SourceUnit.ObjectID $ 
 				" existing=" $ int(ExistingBonusValue.fValue) $ " inferred=" $ InferredNetworkCount, 
-				class'X2Ability_PsiPPAbilitySet'.default.bLog);
+				class'X2Ability_PsiPPAbilitySet'.default.EnableLog);
 			return false;
 		}
 	}
@@ -292,24 +292,24 @@ simulated private function bool RecalculateCasterConnectedPsiBonus(const out Eff
 		" DeadBonus=" $ DeadNetworkBonus $
 		" Existing=" $ int(ExistingBonusValue.fValue) $
 		" Desired=" $ DesiredConnectedBonus $
-		" Delta=" $ DeltaBonus, class'X2Ability_PsiPPAbilitySet'.default.bLog);
+		" Delta=" $ DeltaBonus, class'X2Ability_PsiPPAbilitySet'.default.EnableLog);
 
 	if (DeltaBonus > 0)
 	{
 		EffectivePsi = SourceUnit.GetCurrentStat(eStat_PsiOffense) + DesiredConnectedBonus;
-		`log("NeuralNetworkBuff: Unit=" $ SourceUnit.ObjectID $	" EffectivePsi=" $ EffectivePsi, class'X2Ability_PsiPPAbilitySet'.default.bLog);
+		`log("NeuralNetworkBuff: Unit=" $ SourceUnit.ObjectID $	" EffectivePsi=" $ EffectivePsi, class'X2Ability_PsiPPAbilitySet'.default.EnableLog);
 		SourceUnit.SetCurrentStat(eStat_PsiOffense, EffectivePsi );
-		`log("Unit=" $ SourceUnit.ObjectID $ " PostSetEffectivePsi=" $ SourceUnit.GetCurrentStat(eStat_PsiOffense), class'X2Ability_PsiPPAbilitySet'.default.bLog);
+		`log("Unit=" $ SourceUnit.ObjectID $ " PostSetEffectivePsi=" $ SourceUnit.GetCurrentStat(eStat_PsiOffense), class'X2Ability_PsiPPAbilitySet'.default.EnableLog);
 	}
 	else if (DeltaBonus < 0)
 	{
 		// Handle decrease in bonus (e.g., networkcount dropped)
 		EffectivePsi = SourceUnit.GetCurrentStat(eStat_PsiOffense) + DeltaBonus;
 		`log("NeuralNetworkBuff: Unit=" $ SourceUnit.ObjectID $
-			" Reducing EffectivePsi=" $ EffectivePsi, class'X2Ability_PsiPPAbilitySet'.default.bLog);
+			" Reducing EffectivePsi=" $ EffectivePsi, class'X2Ability_PsiPPAbilitySet'.default.EnableLog);
 		SourceUnit.SetCurrentStat(eStat_PsiOffense, EffectivePsi);
 	}
-	`log("Unit=" $ SourceUnit.ObjectID $ " Unit base psi=" $ SourceUnit.GetCurrentStat(eStat_PsiOffense) $ " Desired psi=" $ EffectivePsi, class'X2Ability_PsiPPAbilitySet'.default.bLog);
+	`log("Unit=" $ SourceUnit.ObjectID $ " Unit base psi=" $ SourceUnit.GetCurrentStat(eStat_PsiOffense) $ " Desired psi=" $ EffectivePsi, class'X2Ability_PsiPPAbilitySet'.default.EnableLog);
 
 	// Update the unit value to track current bonus, so it only return true for actual changes
 	SourceUnit.SetUnitFloatValue(default.ConnectedPsiBonusUnitValueName, DesiredConnectedBonus, eCleanup_BeginTactical);
@@ -348,7 +348,7 @@ static function EventListenerReturn RefreshNeuralNetworkPsiBonus(Object EventDat
 	SourceUnit = XComGameState_Unit(EventSource);
 	if (SourceUnit != none)
 	{
-		`log("NeuralNetworkBuff: Refresh event for unit=" $ SourceUnit.ObjectID, class'X2Ability_PsiPPAbilitySet'.default.bLog);
+		`log("NeuralNetworkBuff: Refresh event for unit=" $ SourceUnit.ObjectID, class'X2Ability_PsiPPAbilitySet'.default.EnableLog);
 	}
 
 	// Use NewGameState directly to ensure consistent network state visibility

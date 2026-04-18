@@ -72,5 +72,5 @@ simulated function GetMultiTargetOptions(const XComGameState_Ability Ability, ou
 		}
 	}
 
-	`LOG("[SoulScorchMultiTarget] Template=" @ TemplateName @ "Targets=" @ Targets.Length @ "RadiusTiles=" @ RadiusTiles @ "CenterTile=" @ CenterTile.X @ CenterTile.Y @ CenterTile.Z, class'X2Ability_PsiPPAbilitySet'.default.bLog, 'PsiPP_Psion');
+	`LOG("[SoulScorchMultiTarget] Template=" @ TemplateName @ "Targets=" @ Targets.Length @ "RadiusTiles=" @ RadiusTiles @ "CenterTile=" @ CenterTile.X @ CenterTile.Y @ CenterTile.Z, class'X2Ability_PsiPPAbilitySet'.default.EnableLog, 'PsiPP_Psion');
 }

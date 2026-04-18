@@ -93,7 +93,7 @@ function WeaponDamageValue GetBonusEffectDamageValue(XComGameState_Ability Abili
 		" BaseDamage=" @ BaseDamage.Damage @
 		" Spread=" @ BaseDamage.Spread @
 		" FinalDamage=" @ BonusDamage.Damage,
-		class'X2Ability_PsiPPAbilitySet'.default.bLog,
+		class'X2Ability_PsiPPAbilitySet'.default.EnableLog,
 		'PsiPP_Psion');
 
 	return BonusDamage;

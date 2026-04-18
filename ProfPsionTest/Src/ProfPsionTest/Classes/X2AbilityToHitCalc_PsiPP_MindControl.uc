@@ -34,7 +34,7 @@ protected function int GetHitChance(XComGameState_Ability kAbility, AvailableTar
 	FinalAttackVal = (AttackVal_Psi + AttackVal_Will) * 2;
 	`log("MindControl ToHit: Source=" $ SourceUnit.ObjectID $
 		" Psi=" $ AttackVal_Psi $
-		" Will=" $ AttackVal_Will, class'X2Ability_PsiPPAbilitySet'.default.bLog);
+		" Will=" $ AttackVal_Will, class'X2Ability_PsiPPAbilitySet'.default.EnableLog);
 
 	DefendVal_Will = TargetUnit.GetCurrentStat(eStat_Will) / 10;
 	FinalDefendVal = Max(1, DefendVal_Will);
@@ -50,9 +50,9 @@ protected function int GetHitChance(XComGameState_Ability kAbility, AvailableTar
 		" Will=" $ TargetUnit.GetCurrentStat(eStat_Will) $
 		" WillDiv10=" $ DefendVal_Will $
 		" Psi=" $ TargetPsi $
-		" PsiDiv5=" $ DefendVal_Psi, class'X2Ability_PsiPPAbilitySet'.default.bLog);
+		" PsiDiv5=" $ DefendVal_Psi, class'X2Ability_PsiPPAbilitySet'.default.EnableLog);
 	`log("MindControl ToHit: AttackTerm=" $ AttackTerm $
-		" TargetRoll=" $ TargetRoll, class'X2Ability_PsiPPAbilitySet'.default.bLog);
+		" TargetRoll=" $ TargetRoll, class'X2Ability_PsiPPAbilitySet'.default.EnableLog);
 
 	AddModifier(AttackTerm, "Psi Offense", m_ShotBreakdown, eHit_Success, bDebugLog);
 	AddModifier(-DefendVal_Psi, "Psi Defense", m_ShotBreakdown, eHit_Success, bDebugLog);
@@ -87,5 +87,5 @@ function RollForAbilityHit(XComGameState_Ability kAbility, AvailableTarget kTarg
 
 	`log("MindControl ToHit Roll: TargetRoll=" $ TargetRoll $
 		" RandRoll=" $ RandRoll $
-		" Result=" $ ResultContext.HitResult, class'X2Ability_PsiPPAbilitySet'.default.bLog);
+		" Result=" $ ResultContext.HitResult, class'X2Ability_PsiPPAbilitySet'.default.EnableLog);
 }

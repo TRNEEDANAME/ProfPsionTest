@@ -81,7 +81,7 @@ function name NeuralInhibition_ApplyChance(const out EffectAppliedData ApplyEffe
 	SourcePsi = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetEffectivePsiOffenseForUnit(SourceUnit);
 	TargetPsi = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetEffectivePsiOffenseForUnit(TargetUnit);
 
-	TargetRoll = ((SourcePsi * 3) / 2) - TargetPsi;
+	TargetRoll = ((SourcePsi * 1.5) - TargetPsi);
 	TargetRoll = Clamp(TargetRoll, 0, 100);
 
 	RandRoll = `SYNC_RAND_STATIC(100);

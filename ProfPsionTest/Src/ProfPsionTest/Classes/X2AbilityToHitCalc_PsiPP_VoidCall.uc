@@ -28,7 +28,7 @@ protected function int GetHitChance(XComGameState_Ability kAbility, AvailableTar
 	TargetRoll = Clamp(AttackVal - DefendVal, 0, 100);
 	`log("VoidCall ToHit: Source=" $ SourceUnit.ObjectID $
 		" Psi=" $ AttackVal $
-		" TargetWillHalf=" $ DefendVal, class'X2Ability_PsiPPAbilitySet'.default.bLog);
+		" TargetWillHalf=" $ DefendVal, class'X2Ability_PsiPPAbilitySet'.default.EnableLog);
 
 	AddModifier(AttackVal, class'X2TacticalGameRulesetDataStructures'.default.m_aCharStatLabels[eStat_PsiOffense], m_ShotBreakdown, eHit_Success, bDebugLog);
 	AddModifier(-DefendVal, class'X2TacticalGameRulesetDataStructures'.default.m_aCharStatLabels[eStat_Will], m_ShotBreakdown, eHit_Success, bDebugLog);
