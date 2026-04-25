@@ -64,6 +64,7 @@ var localized string PsiPP_MindMerge_Name, PsiPP_MindMerge_Desc;
 var config int PsiPP_MindMerge_AP_Cost;
 var config bool PsiPP_MindMerge_ConsumeAllPoints;
 var config int PsiPP_MindMerge_Cooldown;
+var config bool PsiPP_MindMerge_ExcludeRobotic;
 
 var config int PsiPP_MindMerge_CritBoost_CV;
 var config int PsiPP_MindMerge_OffenseBoost_CV;
@@ -97,6 +98,7 @@ var config int PsiPP_Restoration_AP_Cost;
 var config bool PsiPP_Restoration_ConsumeAllPoints;
 var config bool PsiPP_Restoration_IncludeSelf;
 var config bool PsiPP_Restoration_ExcludeUnableToAct;
+var config bool PsiPP_Restoration_ExcludeRobotic;
 
 var config int PsiPP_Restoration_Range;
 
@@ -152,6 +154,7 @@ var config int PsiPP_Disconnect_Cooldown;
 var config bool PsiPP_Disconnect_BypassSustain;
 var config bool PsiPP_DisconnectAoE_BypassSustain;
 var config float PsiPP_Disconnect_AoERadius;
+var config bool PsiPP_Disconnect_ExcludeRobotic;
 var config WeaponDamageValue PsiPP_Disconnect_Damage_CV;
 var config WeaponDamageValue PsiPP_Disconnect_Damage_MG;
 var config WeaponDamageValue PsiPP_Disconnect_Damage_BM;
@@ -164,6 +167,7 @@ var config int PsiPP_DrawPower_AP_Cost;
 var config bool PsiPP_DrawPower_ConsumeAllPoints;
 var config int PsiPP_DrawPower_Cooldown;
 var config int PsiPP_DrawPower_AimNerf;
+var config bool PsiPP_DrawPower_ExcludeRobotic;
 
 //? Come Back To Me
 var config int PsiPP_ComeBackToMe_AP_Cost;
@@ -181,7 +185,8 @@ var config array<name> PsiPP_TurnUndead_ExcludeType;
 var config WeaponDamageValue PsiPP_TurnUndead_Attack_Damage_CV;
 var config WeaponDamageValue PsiPP_TurnUndead_Attack_Damage_MG;
 var config WeaponDamageValue PsiPP_TurnUndead_Attack_Damage_BM;
-var name PsiPP_TurnUndead_UnitToSpawn_CV, PsiPP_TurnUndead_UnitToSpawn_MG, PsiPP_TurnUndead_UnitToSpawn_BM;
+var config bool PsiPP_TurnUndead_Attack_ExcludeRobotic;
+var config bool PsiPP_TurnUndead_Corpse_ExcludeRobotic;
 
 //? Mind Control
 var config int PsiPP_MindControl_AP_Cost;
@@ -235,6 +240,7 @@ var config bool PsiPP_GreaterMindMerge_ConsumeAllPoints;
 var config int PsiPP_GreaterMindMerge_NumOfCharge;
 var config int PsiPP_GreaterMindMerge_NumOfTargetsRequired;
 var config int PsiPP_GreaterMindMerge_Cooldown;
+var config bool PsiPP_GreaterMindMerge_ExcludeRobotic;
 
 var privatewrite name EventName;
 var privatewrite name PsiPP_TurnUndead_AttackName;
@@ -277,6 +283,7 @@ static function array<X2DataTemplate> CreateTemplates()
 	Templates.AddItem(TR_PsiPP_ComeBackToMe());
 
 	// Captain : Turn Undead, Mind Control, Stasis
+	Templates.AddItem(TR_PsiPP_ReleaseZombie());
 	Templates.AddItem(TR_PsiPP_TurnUndead_Passive());
 	Templates.AddItem(TR_PsiPP_TurnUndead_Attack());
 	Templates.AddItem(TR_PsiPP_TurnUndead_Corpse());
@@ -531,6 +538,7 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn()
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Soulburn');
 	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_SQUADDIE_PRIORITY;
+	Template.DisplayTargetHitChance = false;
 
 	Template.IconImage = "img:///UILibrary_XPACK_Common.PerkIcons.UIPerk_mindscorch";
 	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
@@ -877,7 +885,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 	UnitPropertyCondition.ExcludeDead = true;
 	UnitPropertyCondition.ExcludeHostileToSource = true;
 	UnitPropertyCondition.ExcludeFriendlyToSource = false;
-	UnitPropertyCondition.ExcludeRobotic = false;
+	UnitPropertyCondition.ExcludeRobotic = default.PsiPP_MindMerge_ExcludeRobotic;
 	UnitPropertyCondition.FailOnNonUnits = true;
 	UnitPropertyCondition.ExcludeCivilian = true;
 	UnitPropertyCondition.ExcludeStunned = true;
@@ -1169,7 +1177,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
 
 	Template.AbilityToHitCalc = default.DeadEye;
-	Template.AbilityTargetStyle = default.SelfTarget;
+	Template.AbilityTargetStyle = default.SimpleSingleTarget;
 	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
 
 	ApplyingEffectsCondition = new class'X2Condition_UnitEffectsApplying';
@@ -1186,8 +1194,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
 	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
 	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
-	Template.AddMultiTargetEffect(RemoveEffects);
-
+	Template.AddTargetEffect(RemoveEffects);
 
 	if (default.PsiPP_MindMerge_SeverConnection_DoesDamage) {
 		AddPsiAmpTieredDamageEffects(
@@ -1553,7 +1560,7 @@ static function X2AbilityTemplate TR_PsiPP_Restoration()
 	UnitProperty.RequireSquadmates = false;
 	UnitProperty.FailOnNonUnits = true;
 	UnitProperty.ExcludeDead = true;
-	UnitProperty.ExcludeRobotic = true;
+	UnitProperty.ExcludeRobotic = default.PsiPP_Restoration_ExcludeRobotic;
 	UnitProperty.ExcludeFullHealth = true;
 	UnitProperty.ExcludeUnableToAct = default.PsiPP_Restoration_ExcludeUnableToAct;
 	UnitProperty.TreatMindControlledSquadmateAsHostile = true;
@@ -1735,7 +1742,7 @@ static function X2AbilityTemplate TR_PsiPP_Disconnect()
 	UnitPropertyCondition = new class'X2Condition_UnitProperty';
 	UnitPropertyCondition.ExcludeDead = true;
 	UnitPropertyCondition.ExcludeFriendlyToSource = true;
-	UnitPropertyCondition.ExcludeRobotic = false;
+	UnitPropertyCondition.ExcludeRobotic = default.PsiPP_Disconnect_ExcludeRobotic;
 	UnitPropertyCondition.FailOnNonUnits = true;
 	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 
@@ -2278,7 +2285,7 @@ static function X2AbilityTemplate TR_PsiPP_DrawPower()
 	//not dead, robotic, not unit, any team
 	TargetProperty = new class'X2Condition_UnitProperty';
 	TargetProperty.ExcludeDead = true;
-	TargetProperty.ExcludeRobotic = true;
+	TargetProperty.ExcludeRobotic = default.PsiPP_DrawPower_ExcludeRobotic;
 	TargetProperty.FailOnNonUnits = true;
 	TargetProperty.ExcludeLargeUnits = true;
 	TargetProperty.ExcludeFriendlyToSource = false;
@@ -2458,7 +2465,6 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
 	local X2AbilityCooldown					Cooldown;
 	local X2Effect_PsiPP_SharedCooldown		SharedCooldown;
 
-
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_TurnUndead_Attack');
 	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_CAPTAIN_PRIORITY;
 
@@ -2525,7 +2531,7 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
 	TargetPropertyCondition = new class'X2Condition_UnitProperty';
 	TargetPropertyCondition.ExcludeDead = false;
 	TargetPropertyCondition.ExcludeAlive = true;
-	TargetPropertyCondition.ExcludeRobotic = true;
+	TargetPropertyCondition.ExcludeRobotic = default.PsiPP_TurnUndead_Attack_ExcludeRobotic;
 	TargetPropertyCondition.ExcludeOrganic = false;
 	TargetPropertyCondition.ExcludeAlien = true;
 	TargetPropertyCondition.ExcludeCivilian = false;
@@ -2547,7 +2553,7 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
 	Template.BuildVisualizationFn = TurnUndead_BuildVisualization;
 
-	Template.CustomFireAnim = 'PsiPP_ProjectileMedium';
+	Template.CustomFireAnim = 'PsiPP_ProjectileLow';
 	if (default.EnableCinematicCamera) {
 		Template.CinescriptCameraType = "Psionic_FireAtUnit";
 	}
@@ -2829,7 +2835,7 @@ static function X2AbilityTemplate TR_PsiPP_TurnUndead_Corpse()
 	UnitPropertyCondition = new class'X2Condition_UnitProperty';
 	UnitPropertyCondition.ExcludeDead = false;
 	UnitPropertyCondition.ExcludeAlive = true;
-	UnitPropertyCondition.ExcludeRobotic = false;
+	UnitPropertyCondition.ExcludeRobotic = default.PsiPP_TurnUndead_Corpse_ExcludeRobotic;
 	UnitPropertyCondition.ExcludeOrganic = false;
 	UnitPropertyCondition.ExcludeAlien = true;
 	UnitPropertyCondition.ExcludeCivilian = false;
@@ -2869,7 +2875,7 @@ static function X2AbilityTemplate TR_PsiPP_TurnUndead_Corpse()
 	if (default.EnableCinematicCamera) {
 		Template.CinescriptCameraType = "Sectoid_PsiReanimation";
 	}
-	Template.CustomFireAnim = 'PsiPP_ProjectileMedium';
+	Template.CustomFireAnim = 'PsiPP_ProjectileLow';
 
 //BEGIN AUTOGENERATED CODE: Template Overrides 'PsiReanimation'
 	Template.bFrameEvenWhenUnitIsHidden = true;
@@ -2943,6 +2949,48 @@ simulated function TurnUndeadCorpse_BuildVisualization(XComGameState VisualizeGa
 		class'X2Action_EnterCover'.static.AddToVisualizationTree(ActionMetadata, Context, false, ActionMetadata.LastActionAdded);
 	}
 }
+
+static function X2AbilityTemplate TR_PsiPP_ReleaseZombie()
+{
+	local X2AbilityTemplate				Template;
+	local X2AbilityCost_ActionPoints    ActionPointCost;
+	local X2Effect_RemoveEffects		PerkEffect;
+
+	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_ReleaseZombie');
+
+	// Icon Properties
+	Template.DisplayTargetHitChance = false;
+	Template.AbilitySourceName = 'eAbilitySource_Psionic';
+	Template.IconImage = "img:///UILibrary_XPACK_Common.PerkIcons.UIPerk_deathshead";
+	Template.ShotHUDPriority = 10000;
+	Template.Hostility = eHostility_Neutral;
+	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
+	
+	ActionPointCost = new class'X2AbilityCost_ActionPoints';
+	ActionPointCost.iNumPoints = 1;
+	ActionPointCost.bFreeCost = true;
+	Template.AbilityCosts.AddItem(ActionPointCost);
+
+	Template.AbilityToHitCalc = default.DeadEye;
+
+	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
+
+	PerkEffect = new class'X2Effect_RemoveEffects';
+	PerkEffect.EffectNamesToRemove.AddItem(class'X2Ability_Sectoid'.default.SireZombieLinkName);
+	Template.AddTargetEffect(PerkEffect);
+
+	Template.AbilityTargetStyle = default.SelfTarget;
+	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
+
+	Template.bShowActivation = true;
+	Template.bSkipFireAction = true;
+		
+	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
+	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
+
+	return Template;
+}
+
 
 static function X2AbilityTemplate TR_PsiPP_MindControl()
 {
@@ -3798,7 +3846,7 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	UnitPropertyCondition.ExcludeDead = true;
 	UnitPropertyCondition.ExcludeFriendlyToSource = false;
 	UnitPropertyCondition.ExcludeHostileToSource = true;
-	UnitPropertyCondition.ExcludeRobotic = false;
+	UnitPropertyCondition.ExcludeRobotic = default.PsiPP_GreaterMindMerge_ExcludeRobotic;
 	UnitPropertyCondition.ExcludeCivilian = true;
 	UnitPropertyCondition.ExcludeStunned = true;
 	UnitPropertyCondition.FailOnNonUnits = true;
@@ -3886,7 +3934,7 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	Template.bShowActivation = false;
 	Template.ActivationSpeech = 'Inspire';
 	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";
-	Template.CustomFireAnim = 'PsiPP_ProjectileMedium';
+	Template.CustomFireAnim = 'PsiPP_ProjectileLow';
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
 	if (default.EnableCinematicCamera) {

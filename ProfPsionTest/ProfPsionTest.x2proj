@@ -129,5 +129,25 @@
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_PowerOfManyBurst.uc" />
     <Content Include="Config\XComPsiPPSkills_AWC.ini" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_PhoenixBleeding.uc" />
+    <Content Include="Content\PsiPPAnims.upk" />
+    <Content Include="Content\PsiPP_Teleport.upk" />
+    <Content Include="Content\TR_PsiPP_Content_Blink.upk" />
+    <Content Include="Content\TR_PsiPP_Content_ControlledOutburst.upk" />
+    <Content Include="Content\TR_PsiPP_Content_DrawPower.upk" />
+    <Content Include="Content\TR_PsiPP_Content_EmbraceTheVoid.upk" />
+    <Content Include="Content\TR_PsiPP_Content_GreaterMindMerge.upk" />
+    <Content Include="Content\TR_PsiPP_Content_KineticWave.upk" />
+    <Content Include="Content\TR_PsiPP_Content_MassHysteria.upk" />
+    <Content Include="Content\TR_PsiPP_Content_MindBurst.upk" />
+    <Content Include="Content\TR_PsiPP_Content_MindControl.upk" />
+    <Content Include="Content\TR_PsiPP_Content_MindMerge.upk" />
+    <Content Include="Content\TR_PsiPP_Content_Phoenix.upk" />
+    <Content Include="Content\TR_PsiPP_Content_Pillar.upk" />
+    <Content Include="Content\TR_PsiPP_Content_Recall.upk" />
+    <Content Include="Content\TR_PsiPP_Content_Refocus.upk" />
+    <Content Include="Content\TR_PsiPP_Content_Restoration.upk" />
+    <Content Include="Content\TR_PsiPP_Content_SmotheringFog.upk" />
+    <Content Include="Content\TR_PsiPP_Content_SoulScorch.upk" />
+    <Content Include="Content\TR_PsiPP_Content_TurnUndead.upk" />
   </ItemGroup>
 </Project>

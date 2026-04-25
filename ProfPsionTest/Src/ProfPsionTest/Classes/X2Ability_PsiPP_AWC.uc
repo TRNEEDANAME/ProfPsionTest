@@ -8,6 +8,7 @@ var localized string PsiPP_RefocusBonusDesc;
 var config bool PsiPP_Recall_ConsumeAllPoints;
 var config int PsiPP_Recall_AP_Cost;
 var config int PsiPP_Recall_Cooldown;
+var config bool PsiPP_Recall_ExcludeRoboticTargets;
 
 var config bool PsiPP_Fuse_ConsumeAllPoints;
 var config int PsiPP_Fuse_AP_Cost;
@@ -27,6 +28,7 @@ var config bool PsiPP_ControlledOutburst_ConsumeAllPoints;
 var config int PsiPP_ControlledOutburst_AP_Cost;
 var config int PsiPP_ControlledOutburst_Cooldown;
 var config int PsiPP_ControlledOutburst_Turn;
+var config bool PsiPP_ControlledOutburst_ExcludeRoboticTargets;
 
 var config bool PsiPP_Blink_ConsumeAllPoints;
 var config int PsiPP_Blink_AP_Cost;
@@ -40,6 +42,7 @@ var config WeaponDamageValue PsiPP_MindBurst_Damage_CV;
 var config WeaponDamageValue PsiPP_MindBurst_Damage_MG;
 var config WeaponDamageValue PsiPP_MindBurst_Damage_BM;
 var config bool PsiPP_MindBurst_ConsumeAllPoints;
+var config bool PsiPP_MindBurst_ExcludeRoboticTargets;
 
 var config int PsiPP_HuntersMark_AP_Cost;
 var config int PsiPP_HuntersMark_Cooldown;
@@ -47,6 +50,7 @@ var config bool PsiPP_HuntersMark_ConsumeAllPoints;
 var config int PsiPP_HuntersMark_CritBonus_CV;
 var config int PsiPP_HuntersMark_CritBonus_MG;
 var config int PsiPP_HuntersMark_CritBonus_BM;
+var config bool PsiPP_HuntersMark_ExcludeRoboticTargets;
 
 var config int PsiPP_MeltArmour_AP_Cost;
 var config int PsiPP_MeltArmour_Cooldown;
@@ -56,6 +60,8 @@ var config bool PsiPP_MeltArmour_ConsumeAllPoints;
 var config WeaponDamageValue PsiPP_MeltArmour_Damage_CV;
 var config WeaponDamageValue PsiPP_MeltArmour_Damage_MG;
 var config WeaponDamageValue PsiPP_MeltArmour_Damage_BM;
+var config bool PsiPP_MeltArmour_ExcludeRoboticTargets;
+var config bool PsiPP_MeltArmour_ExcludeRoboticNetworkTargets;
 
 var config bool PsiPP_Phoenix_ConsumeAllPoints;
 var config int PsiPP_Phoenix_AP_Cost;
@@ -791,14 +797,19 @@ final static function WitchHunt_MergeVisualization(X2Action BuildTree, out X2Act
 static function X2AbilityTemplate TR_PsiPP_Recall()
 {
 	local X2AbilityTemplate                 Template;
-	local X2Condition_UnitProperty          UnitPropertyCondition;
-	local X2Condition_UnblockedNeighborTile UnblockedNeighborTileCondition;
-	local X2Effect_PsiPP_Recall		        GetOverHereEffect;
-	local X2Effect_RemoveEffects			RemoveEffects;
 	local X2AbilityCost_ActionPoints        ActionPointCost;
 	local X2AbilityCooldown                 Cooldown;
+	local X2Condition_UnitProperty          UnitPropertyCondition;
+	local X2Condition_UnblockedNeighborTile UnblockedNeighborTileCondition;
+	local X2Effect_GetOverHere              GetOverHereEffect;
+	local X2Effect_RemoveEffects			RemoveEffects;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Recall');
+	Template.IconImage = "img:///UILibrary_MPP.UIPerk_MZKineticRescue";
+
+	Template.AbilitySourceName = 'eAbilitySource_Standard';
+	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
+	Template.Hostility = eHostility_Offensive;
 	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_CORPORAL_PRIORITY;
 
 	ActionPointCost = new class'X2AbilityCost_ActionPoints';
@@ -810,17 +821,6 @@ static function X2AbilityTemplate TR_PsiPP_Recall()
 	Cooldown.iNumTurns = default.PsiPP_Recall_Cooldown;
 	Template.AbilityCooldown = Cooldown;
 
-	//	Icon Setup
-	Template.IconImage = "img:///gfxXComIcons.Evasion";
-	Template.AbilitySourceName = 'eAbilitySource_Psionic';
-	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
-
-	//	Targeting and Triggering
-	Template.AbilityTargetStyle = default.SimpleSingleTarget;
-	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
-	Template.AbilityToHitCalc = default.DeadEye;
-
-	//	Shooter Conditions
 	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
 	Template.AddShooterEffectExclusions();
 
@@ -829,76 +829,68 @@ static function X2AbilityTemplate TR_PsiPP_Recall()
 	UnblockedNeighborTileCondition.RequireVisible = true;
 	Template.AbilityShooterConditions.AddItem(UnblockedNeighborTileCondition);
 
-	//	Target Conditions
+	// The Target must be alive and a humanoid
 	UnitPropertyCondition = new class'X2Condition_UnitProperty';
 	UnitPropertyCondition.ExcludeDead = true;
 	UnitPropertyCondition.ExcludeRobotic = true;
-	UnitPropertyCondition.ExcludeLargeUnits = true;
-	UnitPropertyCondition.ExcludeUnableToAct = true;
-	UnitPropertyCondition.FailOnNonUnits = true;
-	UnitPropertyCondition.ExcludeCivilian = true;
-	UnitPropertyCondition.ExcludeTurret = true;
-	UnitPropertyCondition.TreatMindControlledSquadmateAsHostile = true;
-	UnitPropertyCondition.ExcludeHostileToSource = true;
+	UnitPropertyCondition.ExcludeNonHumanoidAliens = true;
 	UnitPropertyCondition.ExcludeFriendlyToSource = false;
+	UnitPropertyCondition.ExcludeHostileToSource = true;
+	UnitPropertyCondition.RequireWithinMinRange = true;
 	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
 	//	prevent various stationary units from being pulled inappropriately
 	Template.AbilityTargetConditions.AddItem(class'X2Ability_TemplarAbilitySet'.static.InvertAndExchangeEffectsCondition());
 
-	//	Effects
-	GetOverHereEffect = new class'X2Effect_PsiPP_Recall';
- 	//GetOverHereEffect.OverrideStartAnimName = 'NO_KeeperGetPulled';
- 	//GetOverHereEffect.OverrideStopAnimName = 'NO_GrappleStop';
+	Template.AbilityTargetStyle = new class'X2AbilityTarget_Single';
+	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
+
+	Template.AbilityToHitCalc = default.DeadEye;
+
+	GetOverHereEffect = new class'X2Effect_GetOverHere';
+ 	GetOverHereEffect.OverrideStartAnimName = 'NO_GrapplePullStart';
+ 	GetOverHereEffect.OverrideStopAnimName = 'NO_GrapplePullStop';
+	GetOverHereEffect.RequireVisibleTile = true;
 	Template.AddTargetEffect(GetOverHereEffect);
 
 	RemoveEffects = new class'X2Effect_RemoveEffects';
 	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_Suppression'.default.EffectName);
+	RemoveEffects.EffectNamesToRemove.AddItem('Rooted');
+	RemoveEffects.EffectNamesToRemove.AddItem('Jail');
 	Template.AddTargetEffect(RemoveEffects);
 
 	Template.bForceProjectileTouchEvents = true;
+
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = PsiPP_Recall_BuildVisualization;
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
 	Template.Hostility = eHostility_Defensive;
 	Template.bFrameEvenWhenUnitIsHidden = true;
-
-	// Custom fire action that doesn't use idle state machine to turn the target towards the shooter.
-	Template.ActionFireClass = class'X2Action_PsiPP_Recall';
-	//Template.ActivationSpeech = 'Justice';
-
+	Template.ActionFireClass = class'XComGame.X2Action_ViperGetOverHere';
+	Template.ActivationSpeech = 'Justice';
+		
 	return Template;
 }
 
-simulated function PsiPP_Recall_BuildVisualization(XComGameState VisualizeGameState)
+static function PsiPP_Recall_BuildVisualization(XComGameState VisualizeGameState)
 {
 	local XComGameStateVisualizationMgr VisMgr;
-	local X2Action_ExitCover			ExitCoverAction;
-	local X2Action_PsiPP_Recall         NewExitCoverAction;
-	local XComGameStateContext_Ability  Context;
-	local X2Action_ViperGetOverHere		GetOverHereAction;
-	local X2Action						TargetGetPulledAction;
+	local X2Action_ViperGetOverHere GetOverHereAction;
+	local X2Action_ExitCover ExitCover;
+
+	VisMgr = `XCOMVISUALIZATIONMGR;
 
 	TypicalAbility_BuildVisualization(VisualizeGameState);
 
-	VisMgr = `XCOMVISUALIZATIONMGR;
-	Context = XComGameStateContext_Ability(VisualizeGameState.GetContext());
-	ExitCoverAction = X2Action_ExitCover(VisMgr.GetNodeOfType(VisMgr.BuildVisTree, class'X2Action_ExitCover'));
-	TargetGetPulledAction = VisMgr.GetNodeOfType(VisMgr.BuildVisTree, class'X2Action_ViperGetOverHereTarget');
-	// This is the fire action for this ability.
+	ExitCover = X2Action_ExitCover(VisMgr.GetNodeOfType(VisMgr.BuildVisTree, class'X2Action_ExitCover'));
+	ExitCover.bUsePreviousGameState = true;
+
 	GetOverHereAction = X2Action_ViperGetOverHere(VisMgr.GetNodeOfType(VisMgr.BuildVisTree, class'X2Action_ViperGetOverHere'));
-
-	if (ExitCoverAction != none && GetOverHereAction != none && TargetGetPulledAction != none && Context != none)
-	{
-		GetOverHereAction.StartAnimName = 'HL_Psi_MindControl';
-		GetOverHereAction.StopAnimName = 'HL_ExchangeStart';
-
-		// Replace the Exit Cover Action with a custom one that doesn't make the target duck.
-		NewExitCoverAction = X2Action_PsiPP_Recall(class'X2Action'.static.CreateVisualizationActionClass(class'X2Action_PsiPP_Recall', Context));
-		VisMgr.ReplaceNode(NewExitCoverAction, ExitCoverAction);
-	}
+	GetOverHereAction.StartAnimName = 'MZ_StranglePullStart';
+	GetOverHereAction.StopAnimName = 'MZ_StranglePullStop';
 }
+
 
 // ABILITY NAME : PsiPP_Fuse
 // ABILITY DESC : Detonate explosives carried by an enemy
@@ -1069,7 +1061,7 @@ static function X2AbilityTemplate TR_PsiPP_ControlledOutburst()
 	Template.AddShooterEffectExclusions();
 
 	TargetProperty = new class'X2Condition_UnitProperty';
-	TargetProperty.ExcludeRobotic = true;
+	TargetProperty.ExcludeRobotic = default.PsiPP_ControlledOutburst_ExcludeRoboticTargets;
 	TargetProperty.FailOnNonUnits = true;
 	TargetProperty.TreatMindControlledSquadmateAsHostile = true;
 	Template.AbilityTargetConditions.AddItem(TargetProperty);
@@ -1225,7 +1217,7 @@ static function X2AbilityTemplate TR_PsiPP_Phoenix()
 	Template.AddShooterEffectExclusions();
 
 	TargetProperty = new class'X2Condition_UnitProperty';
-	TargetProperty.ExcludeRobotic = true;
+	TargetProperty.ExcludeRobotic = default.PsiPP_MindBurst_ExcludeRoboticTargets;
 	TargetProperty.FailOnNonUnits = true;
 	TargetProperty.TreatMindControlledSquadmateAsHostile = true;
 	Template.AbilityTargetConditions.AddItem(TargetProperty);
@@ -1422,7 +1414,7 @@ static function X2AbilityTemplate TR_PsiPP_HuntersMark()
 	TargetProperty = new class'X2Condition_UnitProperty';
 	TargetProperty.ExcludeDead = true;
 	TargetProperty.ExcludeFriendlyToSource = true;
-	TargetProperty.ExcludeRobotic = true;
+	TargetProperty.ExcludeRobotic = default.PsiPP_HuntersMark_ExcludeRoboticTargets;
 	TargetProperty.FailOnNonUnits = true;
 	TargetProperty.TreatMindControlledSquadmateAsHostile = true;
 	Template.AbilityTargetConditions.AddItem(TargetProperty);
@@ -1546,6 +1538,7 @@ static function X2AbilityTemplate TR_PsiPP_MeltArmour()
 	TargetProperty = new class'X2Condition_UnitProperty';
 	TargetProperty.ExcludeDead = true;
 	TargetProperty.ExcludeFriendlyToSource = true;
+	TargetProperty.ExcludeRobotic = default.PsiPP_MeltArmour_ExcludeRoboticTargets;
 	TargetProperty.FailOnNonUnits = true;
 	TargetProperty.TreatMindControlledSquadmateAsHostile = true;
 	Template.AbilityTargetConditions.AddItem(TargetProperty);
