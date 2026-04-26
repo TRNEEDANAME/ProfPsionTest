@@ -1,7 +1,7 @@
 [X2DownloadableContentInfo_ProfPsionTest]
 
-bConsumeAllPoints_True = "is not turn ending."
-bConsumeAllPoints_False = "ends the turn."
+bConsumeAllPoints_True = "is not turn ending"
+bConsumeAllPoints_False = "ends the turn"
 
 bPreventTargetToTeleport_True = " Prevents units from teleporting upon taking damage."
 bPreventTargetToTeleport_False = ""

@@ -180,44 +180,42 @@ static function array<X2DataTemplate> CreateTemplates()
 
 	//! Tree name : Body, Mind, Soul
 
-	Templates.AddItem(TR_PsiPP_ShieldedMind_PEXM());
+	if (class'X2DownloadableContentInfo_ProfPsionTest'.default.bPexMActive)
+	{
+		Templates.AddItem(TR_PsiPP_ShieldedMind_PEXM());
 
-	// Squaddie : Soul Burn, Void Call, MindMerge
-	Templates.AddItem(TR_PsiPP_Soulburn_PEXM());
-	Templates.AddItem(TR_PsiPP_VoidCall_PEXM());
-	Templates.AddItem(TR_PsiPP_MindMerge_PEXM());
+		Templates.AddItem(TR_PsiPP_Soulburn_PEXM());
+		Templates.AddItem(TR_PsiPP_VoidCall_PEXM());
+		Templates.AddItem(TR_PsiPP_MindMerge_PEXM());
 
-	Templates.AddItem(TR_PsiPP_MindMerge_Death_PEXM());
-	Templates.AddItem(TR_PsiPP_MindMerge_SeverConnection_Passive_PEXM());
-	Templates.AddItem(TR_PsiPP_MindMerge_SeverConnection_PEXM());
+		Templates.AddItem(TR_PsiPP_MindMerge_Death_PEXM());
+		Templates.AddItem(TR_PsiPP_MindMerge_SeverConnection_Passive_PEXM());
+		Templates.AddItem(TR_PsiPP_MindMerge_SeverConnection_PEXM());
 
-	// Corporal : Immobilise, Smothering Fog, Restoration
-	Templates.AddItem(TR_PsiPP_Immobilise_PEXM());
-	Templates.AddItem(TR_PsiPP_SmotheringFog_PEXM());
-	Templates.AddItem(TR_PsiPP_Restoration_PEXM());
+		Templates.AddItem(TR_PsiPP_Immobilise_PEXM());
+		Templates.AddItem(TR_PsiPP_SmotheringFog_PEXM());
+		Templates.AddItem(TR_PsiPP_Restoration_PEXM());
 
-	// Sergeant : Overheat, Neural Inhibition, Mind Over Matter
-	Templates.AddItem(TR_PsiPP_OverHeat_PEXM());
-	Templates.AddItem(TR_PsiPP_NeuralInhibition_PEXM());
-	Templates.AddItem(TR_PsiPP_MindOverMatter_PEXM());
+		Templates.AddItem(TR_PsiPP_OverHeat_PEXM());
+		Templates.AddItem(TR_PsiPP_NeuralInhibition_PEXM());
+		Templates.AddItem(TR_PsiPP_MindOverMatter_PEXM());
 
-	Templates.AddItem(TR_PsiPP_ComeBackToMe_PEXM());
+		Templates.AddItem(TR_PsiPP_ComeBackToMe_PEXM());
 
-	// Captain : Turn Undead, Mind Control, Stasis
-	Templates.AddItem(TR_PsiPP_ReleaseZombie_PEXM());
-	Templates.AddItem(TR_PsiPP_TurnUndead_Passive_PEXM());
-	Templates.AddItem(TR_PsiPP_TurnUndead_Attack_PEXM());
-	Templates.AddItem(TR_PsiPP_TurnUndead_Corpse_PEXM());
-	Templates.AddItem(TR_PsiPP_MindControl_PEXM());
-	Templates.AddItem(TR_PsiPP_Stasis_PEXM());
+		Templates.AddItem(TR_PsiPP_ReleaseZombie_PEXM());
+		Templates.AddItem(TR_PsiPP_TurnUndead_Passive_PEXM());
+		Templates.AddItem(TR_PsiPP_TurnUndead_Attack_PEXM());
+		Templates.AddItem(TR_PsiPP_TurnUndead_Corpse_PEXM());
+		Templates.AddItem(TR_PsiPP_MindControl_PEXM());
+		Templates.AddItem(TR_PsiPP_Stasis_PEXM());
 
-	// Major : Soulscorch, Mass Hysteria, Hive Mind
-	Templates.AddItem(TR_PsiPP_SoulScorch_PEXM());
-	Templates.AddItem(TR_PsiPP_MassHysteria_PEXM());
+		Templates.AddItem(TR_PsiPP_SoulScorch_PEXM());
+		Templates.AddItem(TR_PsiPP_MassHysteria_PEXM());
 
-	// Colonel : Power of Many, Embrace Void, Greater Mind Merge
-	Templates.AddItem(TR_PsiPP_EmbraceVoid_PEXM());
-	Templates.AddItem(TR_PsiPP_GreaterMindMerge_PEXM());
+		Templates.AddItem(TR_PsiPP_EmbraceVoid_PEXM());
+		Templates.AddItem(TR_PsiPP_GreaterMindMerge_PEXM());
+
+	}
 
 	return Templates;
 }

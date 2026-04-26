@@ -2529,8 +2529,8 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
 
 	// The unit must be organic, dead, and not an alien
 	TargetPropertyCondition = new class'X2Condition_UnitProperty';
-	TargetPropertyCondition.ExcludeDead = false;
-	TargetPropertyCondition.ExcludeAlive = true;
+	TargetPropertyCondition.ExcludeDead = true;
+	TargetPropertyCondition.ExcludeAlive = false;
 	TargetPropertyCondition.ExcludeRobotic = default.PsiPP_TurnUndead_Attack_ExcludeRobotic;
 	TargetPropertyCondition.ExcludeOrganic = false;
 	TargetPropertyCondition.ExcludeAlien = true;
