@@ -21,6 +21,7 @@
 ## Ability
 
 Sever connection can select all units, the effects are properly removed & damage applied (allows to "select" an enemy unit, otherwise works as intended)
+Turn Undead doesn't turn undead (attack version) : Copy old version and check again
 
 ## Localisation
 

@@ -1156,6 +1156,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 	local X2Effect_RemoveEffects 					RemoveEffects;
 	local X2AbilityCost_ActionPoints        		ActionPointCost;
 	local X2AbilityCooldown                			Cooldown;
+	local X2Condition_UnitProperty					UnitPropertyCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, default.PsiPP_MindMerge_SeverConnectionName);
 	Template.bDontDisplayInAbilitySummary = true;
@@ -1180,15 +1181,18 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;
 	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
 
-	ApplyingEffectsCondition = new class'X2Condition_UnitEffectsApplying';
-	ApplyingEffectsCondition.AddRequireEffect(default.PsiPP_MindMerge_EffectName, 'AA_MissingRequiredEffect');
-	Template.AbilityShooterConditions.AddItem(ApplyingEffectsCondition);
-
-	Template.AbilityMultiTargetStyle = new class'X2AbilityMultiTarget_AllUnits';
-
 	TargetEffectCondition = new class'X2Condition_UnitEffectsWithAbilitySource';
-	TargetEffectCondition.AddRequireEffect(default.PsiPP_MindMerge_EffectName, 'AA_UnitIsImmune');
+	TargetEffectCondition.AddRequireEffect(default.PsiPP_MindMerge_EffectName, 'AA_MissingRequiredEffect');
 	Template.AbilityMultiTargetConditions.AddItem(TargetEffectCondition);
+
+	UnitPropertyCondition = new class'X2Condition_UnitProperty';
+	UnitPropertyCondition.ExcludeDead = true;
+	UnitPropertyCondition.ExcludeHostileToSource = true;
+	UnitPropertyCondition.ExcludeFriendlyToSource = false;
+	UnitPropertyCondition.ExcludeRobotic = true;
+	UnitPropertyCondition.FailOnNonUnits = true;
+	UnitPropertyCondition.ExcludeCivilian = true;
+	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 
 	RemoveEffects = new class'X2Effect_RemoveEffects';
 	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
@@ -1221,6 +1225,62 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 
 	return Template;
 }
+
+/*static function X2AbilityTemplate ReleaseSoulMerge()
+{
+	local X2AbilityTemplate				Template;
+	local X2AbilityCost_ActionPoints    ActionPointCost;
+	local X2Condition_UnitEffectsWithAbilitySource		UnitEffects;
+	local X2Condition_UnitProperty		UnitPropertyCondition;
+	local X2Effect_RemoveEffects		PerkEffect;
+
+	`CREATE_X2ABILITY_TEMPLATE(Template, 'IRI_ReleaseSoulMerge');
+
+	// Icon Properties
+	Template.DisplayTargetHitChance = false;
+	Template.AbilitySourceName = 'eAbilitySource_Psionic';                                    // color of the icon
+	Template.IconImage = "img:///IRI_PsiOverhaul.SoulMerge_release";
+	Template.ShotHUDPriority = 10000;
+	Template.Hostility = eHostility_Neutral;
+	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_ShowIfAvailable;
+	
+	ActionPointCost = new class'X2AbilityCost_ActionPoints';
+	ActionPointCost.iNumPoints = 1;
+	ActionPointCost.bFreeCost = true;
+	Template.AbilityCosts.AddItem(ActionPointCost);
+
+	Template.AbilityToHitCalc = default.DeadEye;
+	Template.AbilityTargetStyle = default.SimpleSingleTarget;
+	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
+
+	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
+
+	UnitEffects = new class'X2Condition_UnitEffectsWithAbilitySource';
+	UnitEffects.AddRequireEffect(class'X2Ability_AdvPriest'.default.HolyWarriorEffectName, 'AA_MissingRequiredEffect');
+	Template.AbilityTargetConditions.AddItem(UnitEffects);
+
+	UnitPropertyCondition = new class'X2Condition_UnitProperty';
+	UnitPropertyCondition.ExcludeDead = true;
+	UnitPropertyCondition.ExcludeHostileToSource = true;
+	UnitPropertyCondition.ExcludeFriendlyToSource = false;
+	UnitPropertyCondition.ExcludeRobotic = true;
+	UnitPropertyCondition.FailOnNonUnits = true;
+	UnitPropertyCondition.ExcludeCivilian = true;
+	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
+
+	PerkEffect = new class'X2Effect_RemoveEffects';
+	PerkEffect.EffectNamesToRemove.AddItem(class'X2Ability_AdvPriest'.default.HolyWarriorEffectName);
+	Template.AddTargetEffect(PerkEffect);
+
+	Template.bShowActivation = true;
+	Template.bSkipFireAction = true;
+		
+	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
+	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
+
+	return Template;
+}*/
+
 
 function bool TR_PsiPP_MindMerge_SeverConnection_DamagePreview(XComGameState_Ability AbilityState, StateObjectReference TargetRef, out WeaponDamageValue MinDamagePreview, out WeaponDamageValue MaxDamagePreview, out int AllowsShield)
 {
