@@ -172,6 +172,6 @@ simulated function AddX2ActionsForVisualization_Tick(XComGameState VisualizeGame
 
 DefaultProperties
 {
-	EffectName="Regeneration"
+	EffectName="PsiPP_MindOverMatterRegen"
 	EffectTickedFn=RegenerationTicked
 }

@@ -80,14 +80,12 @@ var config int PsiPP_MindMerge_ShieldHPBoost_BM;
 
 var config int PsiPP_MindMerge_SeverConnection_AP_Cost;
 var config bool PsiPP_MindMerge_SeverConnection_ConsumeAllPoints;
+var config bool PsiPP_MindMerge_SeverConnection_RemoveNeuralNetwork;
 var config int PsiPP_MindMerge_SeverConnection_Cooldown;
 var config bool PsiPP_MindMerge_SeverConnection_DoesDamage;
 var config WeaponDamageValue PsiPP_MindMerge_SeverConnection_Damage_CV;
 var config WeaponDamageValue PsiPP_MindMerge_SeverConnection_Damage_MG;
 var config WeaponDamageValue PsiPP_MindMerge_SeverConnection_Damage_BM;
-
-var privatewrite name PsiPP_MindMerge_SeverConnectionName;
-var name PsiPP_MindMerge_EffectName;
 
 //! Corporal : Immobilise, Smothering Fog, Restoration
 
@@ -144,6 +142,8 @@ var config int PsiPP_MindOverMatter_RegenAmountPerTurn;
 var config int PsiPP_MindOverMatter_MaxRegenAmount;
 var config array<name> PsiPP_MindOverMatter_AbilitiesToIgnoreForDamageReduction;
 var config array<name> PsiPP_MindOverMatter_DamageTypesToIgnoreForDamageReduction;
+var localized string PsiPP_MindOverMatter_Name;
+var localized string PsiPP_MindOverMatter_Desc;
 
 //! Lieutenant : Disconnect, Draw Power, Come Back To Me
 
@@ -241,6 +241,11 @@ var config int PsiPP_GreaterMindMerge_NumOfCharge;
 var config int PsiPP_GreaterMindMerge_NumOfTargetsRequired;
 var config int PsiPP_GreaterMindMerge_Cooldown;
 var config bool PsiPP_GreaterMindMerge_ExcludeRobotic;
+
+var int PsiPP_GreaterMindMerge_MindMergeDuration_CV;
+var int PsiPP_GreaterMindMerge_MindMergeDuration_MG;
+var int PsiPP_GreaterMindMerge_MindMergeDuration_BM;
+var int PsiPP_GreaterMindMerge_MindMergeDuration_HiveMind;
 
 var privatewrite name EventName;
 var privatewrite name PsiPP_TurnUndead_AttackName;
@@ -615,7 +620,6 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn()
 	UnitTypeCondition = new class'X2Condition_UnitType';
 	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
 	Template.AbilityTargetConditions.AddItem(UnitTypeCondition);
-	Template.AbilityMultiTargetConditions.AddItem(UnitTypeCondition);
 
 	Template.bShowActivation = false;
 	Template.CustomFireAnim = 'PsiPP_MindControl';
@@ -687,7 +691,6 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 	UnitTypeCondition = new class'X2Condition_UnitType';
 	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
 	Template.AbilityTargetConditions.AddItem(UnitTypeCondition);
-	Template.AbilityMultiTargetConditions.AddItem(UnitTypeCondition);
 
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
@@ -813,7 +816,7 @@ function name TR_PsiPP_VoidCall_PanicChance(const out EffectAppliedData ApplyEff
 // COOLDOWN : PsiPP_MindMerge_AP_Cooldown = 4
 // CHARGES : NONE
 // DAMAGE : NONE
-// VAR : PsiPP_MindMerge_AP_Cost, PsiPP_MindMerge_ConsumeAllPoints, PsiPP_MindMerge_AP_Cooldown, PsiPP_MindMerge_EffectName, PsiPP_MindMerge_Name, PsiPP_MindMerge_Desc, CritBoostChange, AimChange, ShieldHPChange
+// VAR : PsiPP_MindMerge_AP_Cost, PsiPP_MindMerge_ConsumeAllPoints, PsiPP_MindMerge_AP_Cooldown, 'PsiPP_MindMergeEffect_Tether', PsiPP_MindMerge_Name, PsiPP_MindMerge_Desc, CritBoostChange, AimChange, ShieldHPChange
 // NOTE : This ability trigger the real Mind merge that change with tech tier
 static function X2DataTemplate TR_PsiPP_MindMerge()
 {
@@ -826,7 +829,6 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 	local X2Effect_PersistentStatChange     MindMergeEffect_BM;
 	local X2Condition_UnitType              UnitTypeCondition;
 	local X2Condition_UnitEffectsApplying 	ApplyingEffectsCondition;
-	local X2Effect_Persistent 				TetherEffect;
 	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_CV;
 	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_MG;
 	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_BM;
@@ -866,12 +868,12 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 	Template.AddShooterEffectExclusions();
 
 	ApplyingEffectsCondition = new class'X2Condition_UnitEffectsApplying';
-	ApplyingEffectsCondition.AddExcludeEffect(default.PsiPP_MindMerge_EffectName, 'AA_AbilityUnavailable');
+	ApplyingEffectsCondition.AddExcludeEffect('PsiPP_MindMergeEffect_Tether', 'AA_AbilityUnavailable');
 	ApplyingEffectsCondition.AddExcludeEffect(class'X2Effect_MindControl'.default.EffectName, 'AA_UnitIsMindControlling');
 	Template.AbilityShooterConditions.AddItem(ApplyingEffectsCondition);
 
 	ExcludeEffects = new class'X2Condition_UnitEffects';
-	ExcludeEffects.AddExcludeEffect(default.PsiPP_MindMerge_EffectName, 'AA_AbilityUnavailable');
+	ExcludeEffects.AddExcludeEffect('PsiPP_MindMergeEffect_Tether', 'AA_AbilityUnavailable');
 	Template.AbilityTargetConditions.AddItem(ExcludeEffects);
 
 	// Target Conditions
@@ -901,8 +903,8 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 	WeaponTechCondition_BM.WeaponTech = 'beam';
 
 	MindMergeEffect_CV = new class'X2Effect_PersistentStatChange';
-	MindMergeEffect_CV.EffectName = default.PsiPP_MindMerge_EffectName;
-	MindMergeEffect_CV.DuplicateResponse = eDupe_Ignore;
+	MindMergeEffect_CV.EffectName = 'PsiPP_MindMergeEffect_Tether';
+	MindMergeEffect_CV.DuplicateResponse = eDupe_Refresh;
 	MindMergeEffect_CV.BuildPersistentEffect(1, true, false, true);
 	MindMergeEffect_CV.bRemoveWhenTargetDies = true;
 	MindMergeEffect_CV.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindMerge_Name, default.PsiPP_MindMerge_Desc, Template.IconImage);
@@ -913,8 +915,8 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 	Template.AddTargetEffect(MindMergeEffect_CV);
 
 	MindMergeEffect_MG = new class'X2Effect_PersistentStatChange';
-	MindMergeEffect_MG.EffectName = default.PsiPP_MindMerge_EffectName;
-	MindMergeEffect_MG.DuplicateResponse = eDupe_Ignore;
+	MindMergeEffect_MG.EffectName = 'PsiPP_MindMergeEffect_Tether';
+	MindMergeEffect_MG.DuplicateResponse = eDupe_Refresh;
 	MindMergeEffect_MG.BuildPersistentEffect(1, true, false, true);
 	MindMergeEffect_MG.bRemoveWhenTargetDies = true;
 	MindMergeEffect_MG.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindMerge_Name, default.PsiPP_MindMerge_Desc, Template.IconImage);
@@ -925,8 +927,8 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 	Template.AddTargetEffect(MindMergeEffect_MG);
 
 	MindMergeEffect_BM = new class'X2Effect_PersistentStatChange';
-	MindMergeEffect_BM.EffectName = default.PsiPP_MindMerge_EffectName;
-	MindMergeEffect_BM.DuplicateResponse = eDupe_Ignore;
+	MindMergeEffect_BM.EffectName = 'PsiPP_MindMergeEffect_Tether';
+	MindMergeEffect_BM.DuplicateResponse = eDupe_Refresh;
 	MindMergeEffect_BM.BuildPersistentEffect(1, true, false, true);
 	MindMergeEffect_BM.bRemoveWhenTargetDies = true;
 	MindMergeEffect_BM.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindMerge_Name, default.PsiPP_MindMerge_Desc, Template.IconImage);
@@ -935,13 +937,6 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 	MindMergeEffect_BM.AddPersistentStatChange(eStat_ShieldHP, default.PsiPP_MindMerge_ShieldHPBoost_BM);
 	MindMergeEffect_BM.TargetConditions.AddItem(WeaponTechCondition_BM);
 	Template.AddTargetEffect(MindMergeEffect_BM);
-
-	TetherEffect = new class'X2Effect_Persistent';
-	TetherEffect.EffectName = 'TR_PsiPP_MindMergeEffectName';
-	TetherEffect.DuplicateResponse = eDupe_Ignore;
-	TetherEffect.BuildPersistentEffect(1, true, true, true);
-	TetherEffect.bRemoveWhenTargetDies = true;
-	Template.AddTargetEffect(TetherEffect);
 
 	// Add network
 	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
@@ -975,7 +970,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge()
 	PsiPP_MindOverMatter.HealthRegeneratedName = 'PsiPP_MindOverMatter_ShieldRegen';
 	PsiPP_MindOverMatter.PsiPP_MindOverMatter_MaxRegenAmount = default.PsiPP_MindOverMatter_MaxRegenAmount; // regen over time
 	PsiPP_MindOverMatter.BuildPersistentEffect(1, true, true, false, eGameRule_PlayerTurnBegin);
-	PsiPP_MindOverMatter.SetDisplayInfo(ePerkBuff_Bonus, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage,,,Template.AbilitySourceName);
+	PsiPP_MindOverMatter.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindOverMatter_Name, default.PsiPP_MindOverMatter_Desc, "img:///UILibrary_PerkIcons.UIPerk_mentalfortress",,,Template.AbilitySourceName);
 	MindOverMatterCondition = new class'X2Condition_AbilityProperty';
 	MindOverMatterCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_MindOverMatter');
 	PsiPP_MindOverMatter.TargetConditions.AddItem(MindOverMatterCondition);
@@ -1037,7 +1032,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_Death()
 	Template.AbilityMultiTargetStyle = new class'X2AbilityMultiTarget_AllUnits';
 
 	TargetEffectCondition = new class'X2Condition_UnitEffectsWithAbilitySource';
-	TargetEffectCondition.AddRequireEffect(default.PsiPP_MindMerge_EffectName, 'AA_UnitIsImmune');
+	TargetEffectCondition.AddRequireEffect('PsiPP_MindMergeEffect_Tether', 'AA_UnitIsImmune');
 	Template.AbilityMultiTargetConditions.AddItem(TargetEffectCondition);
 
 	// If source unit dies / goes KO, linked units get severed and knocked unconscious
@@ -1046,7 +1041,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_Death()
 	Template.AddMultiTargetEffect(UnconsciousEffect);
 
 	RemoveEffects = new class'X2Effect_RemoveEffects';
-	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_MindMergeEffect_Tether');
 	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
 	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
 	Template.AddMultiTargetEffect(RemoveEffects);
@@ -1121,11 +1116,11 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection_Passive()
 	Template.AbilityMultiTargetStyle = new class'X2AbilityMultiTarget_AllUnits';
 
 	TargetEffectCondition = new class'X2Condition_UnitEffectsWithAbilitySource';
-	TargetEffectCondition.AddRequireEffect(default.PsiPP_MindMerge_EffectName, 'AA_UnitIsImmune');
+	TargetEffectCondition.AddRequireEffect('PsiPP_MindMergeEffect_Tether', 'AA_UnitIsImmune');
 	Template.AbilityMultiTargetConditions.AddItem(TargetEffectCondition);
 
 	RemoveEffects = new class'X2Effect_RemoveEffects';
-	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_MindMergeEffect_Tether');
 	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
 	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
 	Template.AddMultiTargetEffect(RemoveEffects);
@@ -1152,14 +1147,14 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 {
 	local X2AbilityTemplate Template;
 	local X2Condition_UnitEffectsWithAbilitySource 	TargetEffectCondition;
-	local X2Condition_UnitEffectsApplying 			ApplyingEffectsCondition;
 	local X2Effect_RemoveEffects 					RemoveEffects;
 	local X2AbilityCost_ActionPoints        		ActionPointCost;
 	local X2AbilityCooldown                			Cooldown;
 	local X2Condition_UnitProperty					UnitPropertyCondition;
 
-	`CREATE_X2ABILITY_TEMPLATE(Template, default.PsiPP_MindMerge_SeverConnectionName);
+	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_MindMerge_SeverConnection');
 	Template.bDontDisplayInAbilitySummary = true;
+	Template.DisplayTargetHitChance = false;
 	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_mindmerge";
 	Template.AbilitySourceName = 'eAbilitySource_Psionic';
 	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_ShowIfAvailable;
@@ -1175,15 +1170,15 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 	Cooldown.iNumTurns = default.PsiPP_MindMerge_SeverConnection_Cooldown;
 	Template.AbilityCooldown = Cooldown;
 
-	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
-
 	Template.AbilityToHitCalc = default.DeadEye;
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;
+	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
+
 	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
 
 	TargetEffectCondition = new class'X2Condition_UnitEffectsWithAbilitySource';
-	TargetEffectCondition.AddRequireEffect(default.PsiPP_MindMerge_EffectName, 'AA_MissingRequiredEffect');
-	Template.AbilityMultiTargetConditions.AddItem(TargetEffectCondition);
+	TargetEffectCondition.AddRequireEffect('PsiPP_MindMergeEffect_Tether', 'AA_MissingRequiredEffect');
+	Template.AbilityTargetConditions.AddItem(TargetEffectCondition);
 
 	UnitPropertyCondition = new class'X2Condition_UnitProperty';
 	UnitPropertyCondition.ExcludeDead = true;
@@ -1193,11 +1188,15 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 	UnitPropertyCondition.FailOnNonUnits = true;
 	UnitPropertyCondition.ExcludeCivilian = true;
 	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
-
+	
 	RemoveEffects = new class'X2Effect_RemoveEffects';
-	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName);
-	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_MindMergeEffect_Tether');
+	if (default.PsiPP_MindMerge_SeverConnection_RemoveNeuralNetwork) {
+		RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
+	}
 	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_MindOverMatter_ShieldRegen');
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_MindOverMatterRegen');
 	Template.AddTargetEffect(RemoveEffects);
 
 	if (default.PsiPP_MindMerge_SeverConnection_DoesDamage) {
@@ -1206,7 +1205,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 			default.PsiPP_MindMerge_SeverConnection_Damage_CV,
 			default.PsiPP_MindMerge_SeverConnection_Damage_MG,
 			default.PsiPP_MindMerge_SeverConnection_Damage_BM,
-			true,
+			false,
 			true,
 			true);
 	}
@@ -1225,61 +1224,6 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection()
 
 	return Template;
 }
-
-/*static function X2AbilityTemplate ReleaseSoulMerge()
-{
-	local X2AbilityTemplate				Template;
-	local X2AbilityCost_ActionPoints    ActionPointCost;
-	local X2Condition_UnitEffectsWithAbilitySource		UnitEffects;
-	local X2Condition_UnitProperty		UnitPropertyCondition;
-	local X2Effect_RemoveEffects		PerkEffect;
-
-	`CREATE_X2ABILITY_TEMPLATE(Template, 'IRI_ReleaseSoulMerge');
-
-	// Icon Properties
-	Template.DisplayTargetHitChance = false;
-	Template.AbilitySourceName = 'eAbilitySource_Psionic';                                    // color of the icon
-	Template.IconImage = "img:///IRI_PsiOverhaul.SoulMerge_release";
-	Template.ShotHUDPriority = 10000;
-	Template.Hostility = eHostility_Neutral;
-	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_ShowIfAvailable;
-	
-	ActionPointCost = new class'X2AbilityCost_ActionPoints';
-	ActionPointCost.iNumPoints = 1;
-	ActionPointCost.bFreeCost = true;
-	Template.AbilityCosts.AddItem(ActionPointCost);
-
-	Template.AbilityToHitCalc = default.DeadEye;
-	Template.AbilityTargetStyle = default.SimpleSingleTarget;
-	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
-
-	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
-
-	UnitEffects = new class'X2Condition_UnitEffectsWithAbilitySource';
-	UnitEffects.AddRequireEffect(class'X2Ability_AdvPriest'.default.HolyWarriorEffectName, 'AA_MissingRequiredEffect');
-	Template.AbilityTargetConditions.AddItem(UnitEffects);
-
-	UnitPropertyCondition = new class'X2Condition_UnitProperty';
-	UnitPropertyCondition.ExcludeDead = true;
-	UnitPropertyCondition.ExcludeHostileToSource = true;
-	UnitPropertyCondition.ExcludeFriendlyToSource = false;
-	UnitPropertyCondition.ExcludeRobotic = true;
-	UnitPropertyCondition.FailOnNonUnits = true;
-	UnitPropertyCondition.ExcludeCivilian = true;
-	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
-
-	PerkEffect = new class'X2Effect_RemoveEffects';
-	PerkEffect.EffectNamesToRemove.AddItem(class'X2Ability_AdvPriest'.default.HolyWarriorEffectName);
-	Template.AddTargetEffect(PerkEffect);
-
-	Template.bShowActivation = true;
-	Template.bSkipFireAction = true;
-		
-	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
-	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-
-	return Template;
-}*/
 
 
 function bool TR_PsiPP_MindMerge_SeverConnection_DamagePreview(XComGameState_Ability AbilityState, StateObjectReference TargetRef, out WeaponDamageValue MinDamagePreview, out WeaponDamageValue MaxDamagePreview, out int AllowsShield)
@@ -2520,7 +2464,7 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
     local X2AbilityTemplate                 Template;
 	local X2AbilityCost_ActionPoints        ActionPointCost;
 	local X2Condition_UnitProperty 			TargetPropertyCondition;
-	local X2Effect_PsiPP_TurnUndead 		SpawnPsiZombieEffect;
+	local X2Effect_PsiPP_TurnUndead 		SpawnLostZombieEffect;
 	local X2Condition_UnitValue 			UnitValue;
 	local X2AbilityCooldown					Cooldown;
 	local X2Effect_PsiPP_SharedCooldown		SharedCooldown;
@@ -2532,9 +2476,12 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
 	Template.MergeVisualizationFn = TurnUndead_MergeVisualization;
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
-//BEGIN AUTOGENERATED CODE: Template Overrides 'LostAttack'
 	Template.bFrameEvenWhenUnitIsHidden = true;
-//END AUTOGENERATED CODE: Template Overrides 'LostAttack'
+
+	ActionPointCost = new class'X2AbilityCost_ActionPoints';
+	ActionPointCost.iNumPoints = 1;
+	ActionPointCost.bConsumeAllPoints = true;
+	Template.AbilityCosts.AddItem(ActionPointCost);
 
 	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_sectoid_psireanimate";
 
@@ -2583,15 +2530,15 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
 
 	// DO NOT CHANGE THE ORDER OF THE DAMAGE AND THIS EFFECT
 	// Apply this effect to the target if it died
-	SpawnPsiZombieEffect = new class'X2Effect_PsiPP_TurnUndead';
-	SpawnPsiZombieEffect.BuildPersistentEffect(1);
-	SpawnPsiZombieEffect.DamageTypes.AddItem('psi');
+	SpawnLostZombieEffect = new class'X2Effect_PsiPP_TurnUndead';
+	SpawnLostZombieEffect.BuildPersistentEffect(1);
+	SpawnLostZombieEffect.DamageTypes.AddItem('psi');
 
 	// The unit must be organic, dead, and not an alien
 	TargetPropertyCondition = new class'X2Condition_UnitProperty';
-	TargetPropertyCondition.ExcludeDead = true;
-	TargetPropertyCondition.ExcludeAlive = false;
-	TargetPropertyCondition.ExcludeRobotic = default.PsiPP_TurnUndead_Attack_ExcludeRobotic;
+	TargetPropertyCondition.ExcludeDead = false;
+	TargetPropertyCondition.ExcludeAlive = true;
+	TargetPropertyCondition.ExcludeRobotic = true;
 	TargetPropertyCondition.ExcludeOrganic = false;
 	TargetPropertyCondition.ExcludeAlien = true;
 	TargetPropertyCondition.ExcludeCivilian = false;
@@ -2599,24 +2546,23 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
 	TargetPropertyCondition.ExcludeFriendlyToSource = true;
 	TargetPropertyCondition.ExcludeHostileToSource = false;
 	TargetPropertyCondition.FailOnNonUnits = true;
-	SpawnPsiZombieEffect.TargetConditions.AddItem(TargetPropertyCondition);
-	Template.AbilityTargetConditions.AddItem(TargetPropertyCondition);
+	SpawnLostZombieEffect.TargetConditions.AddItem(TargetPropertyCondition);
 
 	// This effect is only valid if the target has not yet been turned into a zombie
 	UnitValue = new class'X2Condition_UnitValue';
 	UnitValue.AddCheckValue(class'X2Effect_PsiPP_TurnUndead'.default.TurnedZombieName, 1, eCheck_LessThan);
-	SpawnPsiZombieEffect.TargetConditions.AddItem(UnitValue);
+	SpawnLostZombieEffect.TargetConditions.AddItem(UnitValue);
 
-	Template.AddTargetEffect(SpawnPsiZombieEffect);
+	Template.AddTargetEffect(SpawnLostZombieEffect);
 	// DO NOT CHANGE THE ORDER OF THE DAMAGE AND THIS EFFECT
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
 	Template.BuildVisualizationFn = TurnUndead_BuildVisualization;
 
-	Template.CustomFireAnim = 'PsiPP_ProjectileLow';
 	if (default.EnableCinematicCamera) {
-		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+		Template.CustomFireAnim = 'HL_Psi_ProjectileMedium';
 	}
+	Template.CinescriptCameraType = "Psionic_FireAtUnit";
 
 	return Template;
 }
@@ -3302,7 +3248,7 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch()
 
 	WeaponDamageEffect = new class'X2Effect_ApplyWeaponDamage';
 	WeaponDamageEffect.bIgnoreBaseDamage = true;
-	WeaponDamageEffect.DamageTag = 'MZCinderBlast';
+	WeaponDamageEffect.DamageTag = 'Fire';
 	Template.AddTargetEffect(WeaponDamageEffect);
 
 	UnitImmunityCondition = new class'X2Condition_UnitImmunities';
@@ -3914,7 +3860,7 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 
 	ExcludeEffectsCondition = new class'X2Condition_UnitEffects';
 	ExcludeEffectsCondition.AddExcludeEffect(class'X2Effect_MindControl'.default.EffectName, 'AA_UnitIsMindControlled');
-	ExcludeEffectsCondition.AddExcludeEffect(default.PsiPP_MindMerge_EffectName, 'AA_AbilityUnavailable');
+	ExcludeEffectsCondition.AddExcludeEffect('PsiPP_MindMergeEffect_Tether', 'AA_AbilityUnavailable');
 	Template.AbilityMultiTargetConditions.AddItem(ExcludeEffectsCondition);
 
 	WeaponTechCondition_CV = new class'X2Condition_PsiPP_WeaponTech';
@@ -3927,9 +3873,9 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	WeaponTechCondition_BM.WeaponTech = 'beam';
 
 	MindMergeEffect_CV = new class'X2Effect_PersistentStatChange';
-	MindMergeEffect_CV.EffectName = default.PsiPP_MindMerge_EffectName;
+	MindMergeEffect_CV.EffectName = 'PsiPP_MindMergeEffect_Tether';
 	MindMergeEffect_CV.DuplicateResponse = eDupe_Refresh;
-	MindMergeEffect_CV.BuildPersistentEffect(1, true, false, true);
+	MindMergeEffect_CV.BuildPersistentEffect(default.PsiPP_GreaterMindMerge_MindMergeDuration_CV, false, false, true);
 	MindMergeEffect_CV.bRemoveWhenTargetDies = true;
 	MindMergeEffect_CV.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindMerge_Name, default.PsiPP_MindMerge_Desc, Template.IconImage);
 	MindMergeEffect_CV.AddPersistentStatChange(eStat_CritChance, default.PsiPP_MindMerge_CritBoost_CV);
@@ -3939,9 +3885,9 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	Template.AddMultiTargetEffect(MindMergeEffect_CV);
 
 	MindMergeEffect_MG = new class'X2Effect_PersistentStatChange';
-	MindMergeEffect_MG.EffectName = default.PsiPP_MindMerge_EffectName;
+	MindMergeEffect_MG.EffectName = 'PsiPP_MindMergeEffect_Tether';
 	MindMergeEffect_MG.DuplicateResponse = eDupe_Refresh;
-	MindMergeEffect_MG.BuildPersistentEffect(1, true, false, true);
+	MindMergeEffect_MG.BuildPersistentEffect(default.PsiPP_GreaterMindMerge_MindMergeDuration_MG, false, false, true);
 	MindMergeEffect_MG.bRemoveWhenTargetDies = true;
 	MindMergeEffect_MG.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindMerge_Name, default.PsiPP_MindMerge_Desc, Template.IconImage);
 	MindMergeEffect_MG.AddPersistentStatChange(eStat_CritChance, default.PsiPP_MindMerge_CritBoost_MG);
@@ -3951,9 +3897,9 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	Template.AddMultiTargetEffect(MindMergeEffect_MG);
 
 	MindMergeEffect_BM = new class'X2Effect_PersistentStatChange';
-	MindMergeEffect_BM.EffectName = default.PsiPP_MindMerge_EffectName;
+	MindMergeEffect_BM.EffectName = 'PsiPP_MindMergeEffect_Tether';
 	MindMergeEffect_BM.DuplicateResponse = eDupe_Refresh;
-	MindMergeEffect_BM.BuildPersistentEffect(1, true, false, true);
+	MindMergeEffect_BM.BuildPersistentEffect(default.PsiPP_GreaterMindMerge_MindMergeDuration_BM, false, false, true);
 	MindMergeEffect_BM.bRemoveWhenTargetDies = true;
 	MindMergeEffect_BM.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindMerge_Name, default.PsiPP_MindMerge_Desc, Template.IconImage);
 	MindMergeEffect_BM.AddPersistentStatChange(eStat_CritChance, default.PsiPP_MindMerge_CritBoost_BM);
@@ -3964,7 +3910,7 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 
 	HiveMindEffect = new class'X2Effect_PsiPP_HiveMind';
 	HiveMindEffect.EffectName = 'PsiPP_HiveMindEffect';
-	HiveMindEffect.BuildPersistentEffect(1, true, false, true);
+	HiveMindEffect.BuildPersistentEffect(default.PsiPP_GreaterMindMerge_MindMergeDuration_HiveMind, false, false, true);
 	HiveMindEffect.DuplicateResponse = eDupe_Refresh;
 	HiveMindCondition = new class'X2Condition_AbilityProperty';
 	HiveMindCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_HiveMind');
@@ -3979,7 +3925,7 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge()
 	PsiPP_MindOverMatter.HealthRegeneratedName = 'PsiPP_MindOverMatter_ShieldRegen';
 	PsiPP_MindOverMatter.PsiPP_MindOverMatter_MaxRegenAmount = default.PsiPP_MindOverMatter_MaxRegenAmount;
 	PsiPP_MindOverMatter.BuildPersistentEffect(1, true, true, false, eGameRule_PlayerTurnBegin);
-	PsiPP_MindOverMatter.SetDisplayInfo(ePerkBuff_Bonus, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage,,,Template.AbilitySourceName);
+	PsiPP_MindOverMatter.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindOverMatter_Name, default.PsiPP_MindOverMatter_Desc, "img:///UILibrary_PerkIcons.UIPerk_mentalfortress",,,Template.AbilitySourceName);
 	MindOverMatterCondition = new class'X2Condition_AbilityProperty';
 	MindOverMatterCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_MindOverMatter');
 	PsiPP_MindOverMatter.TargetConditions.AddItem(MindOverMatterCondition);
@@ -4186,8 +4132,6 @@ DefaultProperties
 	PsiPP_Disconnect_OverkillDamage_EventName = "PsiPP_Disconnect_OverkillDamage_EventName"
 	PsiPP_NeuralNetwork_PsiBuffEffectName = "PsiPP_NeuralNetworkPsiBuffEffectName"
 	PsiPP_NeuralNetwork_PsiBuff_TriggerEventName = "PsiPP_NeuralNetwork_PsiBuff_TriggerEventName"
-	PsiPP_MindMerge_EffectName="PsiPP_MindMergeEffect"
 	PsiPP_Immobilise_EffectName="PsiPP_ImmobiliseEffect"
-	PsiPP_MindMerge_SeverConnectionName="PsiPP_MindMerge_SeverConnection"
 	PsiPP_TurnUndead_AttackName="PsiPP_TurnUndead_Attack"
 }

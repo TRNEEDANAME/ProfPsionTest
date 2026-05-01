@@ -6,9 +6,6 @@ bConsumeAllPoints_False = "ends the turn"
 bPreventTargetToTeleport_True = " Prevents units from teleporting upon taking damage."
 bPreventTargetToTeleport_False = ""
 
-bBlindAoE_True = "The blinding effect is applied to all units in the targeted area of effect."
-bBlindAoE_False = ""
-
 ; Now we are doing some Localisation shenanigans.
 ; These aren't the "proper" way to do it, but take a look at the entire bloody thing and ask yourself "how", because I need to know.
 [X2Ability_PsiPPAbilitySet]
@@ -18,14 +15,17 @@ PsiPP_MindMerge_Desc = "Unit is mind merged and gain boosted stats"
 PsiPP_NeuralNetwork_Name = "Networked"
 PsiPP_NeuralNetwork_Description = "This unit becomes part of the neural network"
 
+PsiPP_MindOverMatter_Name = "Mind Over Matter"
+PsiPP_MindOverMatter_Desc = "The Shield granted by Mind Merge regenerates and the units takes less damage"
+
 PsiPP_ProficiencyTier1Name = "The Gift - Level I"
-PsiPP_ProficiencyTier1Description = "<font color='#CA7200'>LEVEL I</font> grants +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi Offense for every unit in the network.<br>All damaging Psi abilities ignore Armour and Shields, and all Psi Abilities cannot target mechnical units or the Lost."
+PsiPP_ProficiencyTier1Description = "<font color='#CA7200'>LEVEL I</font> grants +<font color='#9c568b'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi Offense for every unit in the network.<br>All damaging Psi abilities ignore Armour and Shields, and all Psi Abilities cannot target mechnical units or the Lost."
 
 PsiPP_ProficiencyTier2Name = "The Gift - Level II"
-PsiPP_ProficiencyTier2Description = "<font color='#CA7200'>LEVEL II</font> grants +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi Offense for every unit in the network, in addition, dead units in the network provide +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/></font> Psi Offense.<br/>For every <font color='#06c90d'>2</font> units in the network, psionic abilities's damage is increased by <font color='#06c90d'><Ability:PsiPP_NeuralNetworkTier2_DamageBuff_ABH/></font>."
+PsiPP_ProficiencyTier2Description = "<font color='#CA7200'>LEVEL II</font> grants +<font color='#9c568b'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi Offense for every unit in the network, in addition, dead units in the network provide +<font color='#9c568b'><Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/></font> Psi Offense.<br/>For every <font color='#06c90d'>2</font> units in the network, psionic abilities's damage is increased by <font color='#06c90d'><Ability:PsiPP_NeuralNetworkTier2_DamageBuff_ABH/></font>."
 
 PsiPP_ProficiencyTier3Name = "The Gift - Level III"
-PsiPP_ProficiencyTier3Description = "<font color='#CA7200'>LEVEL III</font> grants +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier3_PsiBuff_ABH/></font> Psi Offense for every unit in the network, in addition, dead units in the network provide +<font color='#932EAA'><Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/></font> Psi Offense.<br/>For every <font color='#06c90d'>2</font> units in the network, psionic abilities's damage is increased by <font color='#06c90d'><Ability:PsiPP_NeuralNetworkTier2_DamageBuff_ABH/></font><br/>The cooldown of all psionic abilities is reduced by <font color='#06c90d'><Ability:PsiPP_NeuralNetworkTier3_CooldownReduction_ABH/></font> turns for every <font color='#06c90d'>3</font> units in the network."
+PsiPP_ProficiencyTier3Description = "<font color='#CA7200'>LEVEL III</font> grants +<font color='#9c568b'><Ability:PsiPP_NeuralNetworkTier3_PsiBuff_ABH/></font> Psi Offense for every unit in the network, in addition, dead units in the network provide +<font color='#9c568b'><Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/></font> Psi Offense.<br/>For every <font color='#06c90d'>2</font> units in the network, psionic abilities's damage is increased by <font color='#06c90d'><Ability:PsiPP_NeuralNetworkTier2_DamageBuff_ABH/></font><br/>The cooldown of all psionic abilities is reduced by <font color='#06c90d'><Ability:PsiPP_NeuralNetworkTier3_CooldownReduction_ABH/></font> turns for every <font color='#06c90d'>3</font> units in the network."
 
 [X2Effect_PsiPP_NeuralNetwork]
 NeuralNetworkEffectAcquiredString = "<XGParam:StrValue0/!UnitName/> is now part of the neural network."
@@ -33,9 +33,9 @@ NeuralNetworkEffectAcquiredString = "<XGParam:StrValue0/!UnitName/> is now part 
 ; The magic sauce that makes the displaying of units & value work
 [X2Effect_PsiPP_NeuralNetwork_Buff]
 NeuralNetworkName = "Neural Network"
-NeuralNetworkBuffDynamicDescription = "Number of Networked units: <font color='#932EAA'>{COUNT}</font>.<br/>Each Networked unit grants <font color='#932EAA'>{PER_UNIT}</font> Psi Offense for a total bonus of <font color='#08861d'>{TOTAL}</font>."
-NeuralNetworkBuffTier2Description = "Tier II: Dead Networked units provide +<font color='#932EAA'>{TIER2}</font> Psi Offense, psionic abilities deal +<font color='#FF8800'>{TIER2_TOTAL_DAMAGE}</font> bonus damage.<br/>Number of dead units <font color='#932EAA'>{TIER2_UNITS}</font> for a total bonus of <font color='#08861d'>{TIER2_UNITS_TOTAL}</font>."
-NeuralNetworkBuffTier3Description = "Tier III: Each Networked unit provides reduce the cooldown of abilities by <font color='#932EAA'>{TIER3_COOLDOWN}</font>."
+NeuralNetworkBuffDynamicDescription = "Number of Networked units: <font color='#9c568b'>{COUNT}</font>.<br/>Each Networked unit grants <font color='#9c568b'>{PER_UNIT}</font> Psi Offense for a total bonus of <font color='#08861d'>{TOTAL}</font>."
+NeuralNetworkBuffTier2Description = "Tier II: Dead Networked units provide +<font color='#9c568b'>{TIER2}</font> Psi Offense, psionic abilities deal +<font color='#FF8800'>{TIER2_TOTAL_DAMAGE}</font> bonus damage.<br/>Number of dead units <font color='#9c568b'>{TIER2_UNITS}</font> for a total bonus of <font color='#08861d'>{TIER2_UNITS_TOTAL}</font>."
+NeuralNetworkBuffTier3Description = "Tier III: Each Networked unit provides reduce the cooldown of abilities by <font color='#9c568b'>{TIER3_COOLDOWN}</font>."
 
 [X2Effect_PsiPP_HiveMind]
 FriendlyName = "Hive Mind"

@@ -1,7 +1,5 @@
 class X2Ability_PsiPPAbilitySet_PEXM extends X2Ability config(PsiPPSkills_PEXM);
 
-//! Squaddie : Soul Burn, Void Call, MindMerge
-
 //? Soul Burn
 var config bool PsiPP_SoulBurn_ConsumeAllPoints_PEXM;
 var config int PsiPP_SoulBurn_AP_Cost_PEXM;
@@ -47,14 +45,12 @@ var config int PsiPP_MindMerge_ShieldHPBoost_BM_PEXM;
 
 var config int PsiPP_MindMerge_SeverConnection_AP_Cost_PEXM;
 var config bool PsiPP_MindMerge_SeverConnection_ConsumeAllPoints_PEXM;
+var config bool PsiPP_MindMerge_SeverConnection_RemoveNeuralNetwork_PEXM;
 var config int PsiPP_MindMerge_SeverConnection_Cooldown_PEXM;
 var config bool PsiPP_MindMerge_SeverConnection_DoesDamage_PEXM;
 var config WeaponDamageValue PsiPP_MindMerge_SeverConnection_Damage_CV_PEXM;
 var config WeaponDamageValue PsiPP_MindMerge_SeverConnection_Damage_MG_PEXM;
 var config WeaponDamageValue PsiPP_MindMerge_SeverConnection_Damage_BM_PEXM;
-
-var privatewrite name PsiPP_MindMerge_SeverConnectionName_PEXM;
-var name PsiPP_MindMerge_EffectName_PEXM;
 
 //! Corporal : Immobilise, Smothering Fog, Restoration
 
@@ -111,8 +107,10 @@ var config int PsiPP_MindOverMatter_RegenAmountPerTurn_PEXM;
 var config int PsiPP_MindOverMatter_MaxRegenAmount_PEXM;
 var config array<name> PsiPP_MindOverMatter_AbilitiesToIgnoreForDamageReduction_PEXM;
 var config array<name> PsiPP_MindOverMatter_DamageTypesToIgnoreForDamageReduction_PEXM;
+var localized string PsiPP_MindOverMatter_Name_PEXM;
+var localized string PsiPP_MindOverMatter_Desc_PEXM;
 
-//! Lieutenant : Come Back To Me
+//! Lieutenant : Disconnect, Draw Power, Come Back To Me
 
 //? Come Back To Me
 var config int PsiPP_ComeBackToMe_AP_Cost_PEXM;
@@ -154,14 +152,7 @@ var config float PsiPP_SoulScorch_Radius_PEXM;
 //? Mass Hysteria
 var config float PsiPP_MassHysteria_Radius_PEXM;
 
-
-//? Embrace Void
-var config int PsiPP_EmbraceVoid_Cooldown_PEXM;
-var config int PsiPP_EmbraceVoid_AP_Cost_PEXM;
-var config bool PsiPP_EmbraceVoid_ConsumeAllPoints_PEXM;
-var config int PsiPP_EmbraceVoid_MaxRefundsPerTurn_PEXM;
-var config int PsiPP_EmbraceVoid_NumOfCharge_PEXM;
-var config array<name> PsiPP_EmbraceVoid_IncludedAbilities_PEXM;
+//! Colonel : Power of Many, Embrace Void, Greater Mind Merge
 
 //? Greater Mind Merge
 var config int PsiPP_GreaterMindMerge_AP_Cost_PEXM;
@@ -171,6 +162,11 @@ var config int PsiPP_GreaterMindMerge_NumOfTargetsRequired_PEXM;
 var config int PsiPP_GreaterMindMerge_Cooldown_PEXM;
 var config bool PsiPP_GreaterMindMerge_ExcludeRobotic_PEXM;
 
+var int PsiPP_GreaterMindMerge_MindMergeDuration_CV_PEXM;
+var int PsiPP_GreaterMindMerge_MindMergeDuration_MG_PEXM;
+var int PsiPP_GreaterMindMerge_MindMergeDuration_BM_PEXM;
+var int PsiPP_GreaterMindMerge_MindMergeDuration_HiveMind_PEXM;
+
 var privatewrite name EventName;
 var privatewrite name PsiPP_TurnUndead_AttackName_PEXM;
 
@@ -179,43 +175,45 @@ static function array<X2DataTemplate> CreateTemplates()
 	local array<X2DataTemplate> Templates;
 
 	//! Tree name : Body, Mind, Soul
+	Templates.AddItem(TR_PsiPP_ShieldedMind_PEXM());
 
-	if (class'X2DownloadableContentInfo_ProfPsionTest'.default.bPexMActive)
-	{
-		Templates.AddItem(TR_PsiPP_ShieldedMind_PEXM());
+	// Squaddie : Soul Burn, Void Call, MindMerge
+	Templates.AddItem(TR_PsiPP_Soulburn_PEXM());
+	Templates.AddItem(TR_PsiPP_VoidCall_PEXM());
+	Templates.AddItem(TR_PsiPP_MindMerge_PEXM());
 
-		Templates.AddItem(TR_PsiPP_Soulburn_PEXM());
-		Templates.AddItem(TR_PsiPP_VoidCall_PEXM());
-		Templates.AddItem(TR_PsiPP_MindMerge_PEXM());
+	Templates.AddItem(TR_PsiPP_MindMerge_Death_PEXM());
+	Templates.AddItem(TR_PsiPP_MindMerge_SeverConnection_Passive_PEXM());
+	Templates.AddItem(TR_PsiPP_MindMerge_SeverConnection_PEXM());
 
-		Templates.AddItem(TR_PsiPP_MindMerge_Death_PEXM());
-		Templates.AddItem(TR_PsiPP_MindMerge_SeverConnection_Passive_PEXM());
-		Templates.AddItem(TR_PsiPP_MindMerge_SeverConnection_PEXM());
+	// Corporal : Immobilise, Smothering Fog, Restoration
+	Templates.AddItem(TR_PsiPP_Immobilise_PEXM());
+	Templates.AddItem(TR_PsiPP_SmotheringFog_PEXM());
+	Templates.AddItem(TR_PsiPP_Restoration_PEXM());
 
-		Templates.AddItem(TR_PsiPP_Immobilise_PEXM());
-		Templates.AddItem(TR_PsiPP_SmotheringFog_PEXM());
-		Templates.AddItem(TR_PsiPP_Restoration_PEXM());
+	// Sergeant : Overheat, Neural Inhibition, Mind Over Matter
+	Templates.AddItem(TR_PsiPP_OverHeat_PEXM());
+	Templates.AddItem(TR_PsiPP_NeuralInhibition_PEXM());
+	Templates.AddItem(TR_PsiPP_MindOverMatter_PEXM());
 
-		Templates.AddItem(TR_PsiPP_OverHeat_PEXM());
-		Templates.AddItem(TR_PsiPP_NeuralInhibition_PEXM());
-		Templates.AddItem(TR_PsiPP_MindOverMatter_PEXM());
+	// Lieutenant : Disconnect, Draw Power, Come Back To Me
+	Templates.AddItem(TR_PsiPP_ComeBackToMe_PEXM());
 
-		Templates.AddItem(TR_PsiPP_ComeBackToMe_PEXM());
+	// Captain : Turn Undead, Mind Control, Stasis
+	Templates.AddItem(TR_PsiPP_ReleaseZombie_PEXM());
+	Templates.AddItem(TR_PsiPP_TurnUndead_Passive_PEXM());
+	Templates.AddItem(TR_PsiPP_TurnUndead_Attack_PEXM());
+	Templates.AddItem(TR_PsiPP_TurnUndead_Corpse_PEXM());
+	Templates.AddItem(TR_PsiPP_MindControl_PEXM());
+	Templates.AddItem(TR_PsiPP_Stasis_PEXM());
 
-		Templates.AddItem(TR_PsiPP_ReleaseZombie_PEXM());
-		Templates.AddItem(TR_PsiPP_TurnUndead_Passive_PEXM());
-		Templates.AddItem(TR_PsiPP_TurnUndead_Attack_PEXM());
-		Templates.AddItem(TR_PsiPP_TurnUndead_Corpse_PEXM());
-		Templates.AddItem(TR_PsiPP_MindControl_PEXM());
-		Templates.AddItem(TR_PsiPP_Stasis_PEXM());
+	// Major : Soulscorch, Mass Hysteria, Hive Mind
+	Templates.AddItem(TR_PsiPP_SoulScorch_PEXM());
+	Templates.AddItem(TR_PsiPP_MassHysteria_PEXM());
 
-		Templates.AddItem(TR_PsiPP_SoulScorch_PEXM());
-		Templates.AddItem(TR_PsiPP_MassHysteria_PEXM());
+	// Colonel : Power of Many, Embrace Void, Greater Mind Merge
+	Templates.AddItem(TR_PsiPP_GreaterMindMerge_PEXM());
 
-		Templates.AddItem(TR_PsiPP_EmbraceVoid_PEXM());
-		Templates.AddItem(TR_PsiPP_GreaterMindMerge_PEXM());
-
-	}
 
 	return Templates;
 }
@@ -228,11 +226,24 @@ static function X2AbilityTemplate TR_PsiPP_ShieldedMind_PEXM()
 {
 	local X2AbilityTemplate                         Template;
 	local X2Effect_PsiPP_ShieldedMind_Buff			ShieldedMindEffect;
+	local X2Effect_AdditionalAnimSets 				AnimSetEffect;
+
 
 	Template = PurePassive('PsiPP_ShieldedMind_PEXM', "img:///UILibrary_MZChimeraIcons.Ability_PsionicSuplex",,'eAbilitySource_Psionic');
 	Template.bDontDisplayInAbilitySummary = false;
 	ShieldedMindEffect = new class'X2Effect_PsiPP_ShieldedMind_Buff';
+	//ShieldedMindEffect.BuildPersistentEffect(1, true, false, false);
+	//ShieldedMindEffect.SetDisplayInfo(ePerkBuff_Passive, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage, true,, Template.AbilitySourceName);
 	Template.AddShooterEffect(ShieldedMindEffect);
+	
+	AnimSetEffect = new class'X2Effect_AdditionalAnimSets';
+	AnimSetEffect.AddAnimSetWithPath("PsiPPAnims.ProficiencyAnims");
+	AnimSetEffect.AddAnimSetWithPath("PsiPP_Teleport_PEXM.ProficiencyAnims_Teleport");
+	AnimSetEffect.AddAnimSetWithPath("Templar_Pillar_ANIM.Anims.AS_Pillar");
+	AnimSetEffect.AddAnimSetWithPath("Templar_Exchange_ANIM.AS_Exchange");
+	AnimSetEffect.BuildPersistentEffect(1, true, false, false);
+	AnimSetEffect.EffectName = 'PsiPP_AdditionalAnimSets';
+	Template.AddTargetEffect(AnimSetEffect);
 
 	Template.AbilityTriggers.AddItem(default.UnitPostBeginPlayTrigger);
 
@@ -243,14 +254,14 @@ static function X2AbilityTemplate TR_PsiPP_ShieldedMind_PEXM()
 //? --------------- SQUADDIE ABILITIES -----------------
 //? ----------------------------------------------------
 
-// ABILITY NAME : PsiPP_Soulburn
+// ABILITY NAME : PsiPP_Soulburn_PEXM
 // ABILITY DESC : Deal a small amount of damage to an enemy and set them on fire
-// AP COST : PsiPP_SoulBurn_AP_Cost = 1
-// END TURN : PsiPP_SoulBurn_ConsumeAllPoints = false
-// COOLDOWN : PsiPP_SoulBurn_Cooldown = 4
+// AP COST : PsiPP_SoulBurn_AP_Cost_PEXM = 1
+// END TURN : PsiPP_SoulBurn_ConsumeAllPoints_PEXM = false
+// COOLDOWN : PsiPP_SoulBurn_Cooldown_PEXM = 4
 // CHARGES : NONE
 // DAMAGE : 2-3 / 4-5 / 6-7
-// VAR : PsiPP_SoulBurn_ConsumeAllPoints, PsiPP_SoulBurn_AP_Cost, PsiPP_SoulBurn_Cooldown, PsiPP_SoulBurn_BurnDamage, PsiPP_SoulBurn_BurnDamage_Spread
+// VAR : PsiPP_SoulBurn_ConsumeAllPoints_PEXM, PsiPP_SoulBurn_AP_Cost_PEXM, PsiPP_SoulBurn_Cooldown_PEXM, PsiPP_SoulBurn_BurnDamage_PEXM, PsiPP_SoulBurn_BurnDamage_Spread_PEXM
 // NOTE : Set on fire the unit, with SoulScorch, bounce to 2 units, with OverHeat, the weapon is disabled
 static function X2AbilityTemplate TR_PsiPP_Soulburn_PEXM()
 {
@@ -259,6 +270,7 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn_PEXM()
 	local X2Condition_UnitProperty          TargetProperty;
 	local X2AbilityCooldown                 Cooldown;
 	local X2Effect_Burning					BurningEffect;
+	local X2Condition_UnitEffects           ExcludeEffectsCondition;
 	local X2Condition_AbilityProperty       OverHeatCondition;
 	local X2Condition_UnitType 		   		UnitTypeCondition;
 	local X2Effect_DisableWeapon            DisableWeapon;
@@ -324,13 +336,11 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn_PEXM()
 
 	OverHeatCondition = new class'X2Condition_AbilityProperty';
 	OverHeatCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_OverHeat_PEXM');
-	OverHeatCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_OverHeat');
 	DisableWeapon.TargetConditions.AddItem(OverHeatCondition);
 
 	UnitTypeCondition = new class'X2Condition_UnitType';
 	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
 	Template.AbilityTargetConditions.AddItem(UnitTypeCondition);
-	Template.AbilityMultiTargetConditions.AddItem(UnitTypeCondition);
 
 	Template.bShowActivation = false;
 	Template.CustomFireAnim = 'PsiPP_MindControl';
@@ -346,15 +356,15 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn_PEXM()
 	return Template;
 }
 
-// ABILITY NAME : PsiPP_VoidCall
+// ABILITY NAME : PsiPP_VoidCall_PEXM
 // ABILITY DESC : Disorient an enemy, with a chance to Stun or Panic them
-// AP COST : PsiPP_VoidCall_AP_Cost = 1
-// END TURN : PsiPP_VoidCall_ConsumeAllPoints = false
-// COOLDOWN : PsiPP_VoidCall_Cooldown = 4
+// AP COST : PsiPP_VoidCall_AP_Cost_PEXM = 1
+// END TURN : PsiPP_VoidCall_ConsumeAllPoints_PEXM = false
+// COOLDOWN : PsiPP_VoidCall_Cooldown_PEXM = 4
 // CHARGES : FALSE
 // DAMAGE : NONE
-// VAR : PsiPP_VoidCall_AP_Cost, PsiPP_VoidCall_ConsumeAllPoints, PsiPP_VoidCall_Cooldown
-// NOTE : with PsiPP_MassHysteria, the ability become an AoE attack, Range of 25, Radius of 5
+// VAR : PsiPP_VoidCall_AP_Cost_PEXM, PsiPP_VoidCall_ConsumeAllPoints_PEXM, PsiPP_VoidCall_Cooldown_PEXM
+// NOTE : with PsiPP_MassHysteria_PEXM, the ability become an AoE attack, Range of 25, Radius of 5
 static function X2AbilityTemplate TR_PsiPP_VoidCall_PEXM()
 {
 	local X2AbilityTemplate                  Template;
@@ -366,7 +376,8 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall_PEXM()
 	local X2Effect_Panicked                  PanicEffect;
 	local X2Effect_Stunned                   StunEffect;
 	local X2Effect_PsiPP_NeuralInhibition	 NeuralInhibitionEffect;
-    local X2Condition_UnitType 		   		 UnitTypeCondition;
+	local X2Condition_UnitEffects     	     ExcludeEffectsCondition;
+	local X2Condition_UnitType 		   		 UnitTypeCondition;
 	
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_VoidCall_PEXM');
 	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_SQUADDIE_PRIORITY;
@@ -400,7 +411,6 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall_PEXM()
 	UnitTypeCondition = new class'X2Condition_UnitType';
 	UnitTypeCondition.ExcludeTypes.AddItem('TheLost');
 	Template.AbilityTargetConditions.AddItem(UnitTypeCondition);
-	Template.AbilityMultiTargetConditions.AddItem(UnitTypeCondition);
 
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
@@ -506,14 +516,14 @@ function name TR_PsiPP_VoidCall_PanicChance_PEXM(const out EffectAppliedData App
 	return 'AA_EffectChanceFailed';
 }
 
-// ABILITY NAME : PsiPP_MindMerge
+// ABILITY NAME : PsiPP_MindMerge_PEXM
 // ABILITY DESC : Target gain bonus mobility aim, and shield HP
-// AP COST : PsiPP_MindMerge_AP_Cost = 1
-// END TURN : PsiPP_MindMerge_ConsumeAllPoints = false
-// COOLDOWN : PsiPP_MindMerge_AP_Cooldown = 4
+// AP COST : PsiPP_MindMerge_AP_Cost_PEXM = 1
+// END TURN : PsiPP_MindMerge_ConsumeAllPoints_PEXM = false
+// COOLDOWN : PsiPP_MindMerge_AP_Cooldown_PEXM = 4
 // CHARGES : NONE
 // DAMAGE : NONE
-// VAR : PsiPP_MindMerge_AP_Cost, PsiPP_MindMerge_ConsumeAllPoints, PsiPP_MindMerge_AP_Cooldown, PsiPP_MindMerge_EffectName, PsiPP_MindMerge_Name, PsiPP_MindMerge_Desc, CritBoostChange, AimChange, ShieldHPChange
+// VAR : PsiPP_MindMerge_AP_Cost_PEXM, PsiPP_MindMerge_ConsumeAllPoints_PEXM, PsiPP_MindMerge_AP_Cooldown_PEXM, 'PsiPP_MindMergeEffect_Tether_PEXM', PsiPP_MindMerge_Name_PEXM, PsiPP_MindMerge_Desc_PEXM, CritBoostChange, AimChange, ShieldHPChange
 // NOTE : This ability trigger the real Mind merge that change with tech tier
 static function X2DataTemplate TR_PsiPP_MindMerge_PEXM()
 {
@@ -530,7 +540,10 @@ static function X2DataTemplate TR_PsiPP_MindMerge_PEXM()
 	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_CV;
 	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_MG;
 	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_BM;
-	local X2Effect_PsiPP_MindOverMatter 	PsiPP_MindOverMatter;
+	local X2Effect_PsiPP_HiveMind			HiveMindEffect;
+	local X2Condition_AbilityProperty		HiveMindCondition;
+	
+	local X2Effect_PsiPP_MindOverMatter 	PsiPP_MindOverMatter_PEXM;
 	local X2Condition_AbilityProperty     	MindOverMatterCondition;
 	local X2Condition_UnitEffects			ExcludeEffects;
 
@@ -563,12 +576,12 @@ static function X2DataTemplate TR_PsiPP_MindMerge_PEXM()
 	Template.AddShooterEffectExclusions();
 
 	ApplyingEffectsCondition = new class'X2Condition_UnitEffectsApplying';
-	ApplyingEffectsCondition.AddExcludeEffect(default.PsiPP_MindMerge_EffectName_PEXM, 'AA_AbilityUnavailable');
+	ApplyingEffectsCondition.AddExcludeEffect('PsiPP_MindMergeEffect_Tether_PEXM', 'AA_AbilityUnavailable');
 	ApplyingEffectsCondition.AddExcludeEffect(class'X2Effect_MindControl'.default.EffectName, 'AA_UnitIsMindControlling');
 	Template.AbilityShooterConditions.AddItem(ApplyingEffectsCondition);
 
 	ExcludeEffects = new class'X2Condition_UnitEffects';
-	ExcludeEffects.AddExcludeEffect(default.PsiPP_MindMerge_EffectName_PEXM, 'AA_AbilityUnavailable');
+	ExcludeEffects.AddExcludeEffect('PsiPP_MindMergeEffect_Tether_PEXM', 'AA_AbilityUnavailable');
 	Template.AbilityTargetConditions.AddItem(ExcludeEffects);
 
 	// Target Conditions
@@ -598,8 +611,8 @@ static function X2DataTemplate TR_PsiPP_MindMerge_PEXM()
 	WeaponTechCondition_BM.WeaponTech = 'beam';
 
 	MindMergeEffect_CV = new class'X2Effect_PersistentStatChange';
-	MindMergeEffect_CV.EffectName = default.PsiPP_MindMerge_EffectName_PEXM;
-	MindMergeEffect_CV.DuplicateResponse = eDupe_Ignore;
+	MindMergeEffect_CV.EffectName = 'PsiPP_MindMergeEffect_Tether_PEXM';
+	MindMergeEffect_CV.DuplicateResponse = eDupe_Refresh;
 	MindMergeEffect_CV.BuildPersistentEffect(1, true, false, true);
 	MindMergeEffect_CV.bRemoveWhenTargetDies = true;
 	MindMergeEffect_CV.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindMerge_Name_PEXM, default.PsiPP_MindMerge_Desc_PEXM, Template.IconImage);
@@ -610,8 +623,8 @@ static function X2DataTemplate TR_PsiPP_MindMerge_PEXM()
 	Template.AddTargetEffect(MindMergeEffect_CV);
 
 	MindMergeEffect_MG = new class'X2Effect_PersistentStatChange';
-	MindMergeEffect_MG.EffectName = default.PsiPP_MindMerge_EffectName_PEXM;
-	MindMergeEffect_MG.DuplicateResponse = eDupe_Ignore;
+	MindMergeEffect_MG.EffectName = 'PsiPP_MindMergeEffect_Tether_PEXM';
+	MindMergeEffect_MG.DuplicateResponse = eDupe_Refresh;
 	MindMergeEffect_MG.BuildPersistentEffect(1, true, false, true);
 	MindMergeEffect_MG.bRemoveWhenTargetDies = true;
 	MindMergeEffect_MG.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindMerge_Name_PEXM, default.PsiPP_MindMerge_Desc_PEXM, Template.IconImage);
@@ -622,8 +635,8 @@ static function X2DataTemplate TR_PsiPP_MindMerge_PEXM()
 	Template.AddTargetEffect(MindMergeEffect_MG);
 
 	MindMergeEffect_BM = new class'X2Effect_PersistentStatChange';
-	MindMergeEffect_BM.EffectName = default.PsiPP_MindMerge_EffectName_PEXM;
-	MindMergeEffect_BM.DuplicateResponse = eDupe_Ignore;
+	MindMergeEffect_BM.EffectName = 'PsiPP_MindMergeEffect_Tether_PEXM';
+	MindMergeEffect_BM.DuplicateResponse = eDupe_Refresh;
 	MindMergeEffect_BM.BuildPersistentEffect(1, true, false, true);
 	MindMergeEffect_BM.bRemoveWhenTargetDies = true;
 	MindMergeEffect_BM.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindMerge_Name_PEXM, default.PsiPP_MindMerge_Desc_PEXM, Template.IconImage);
@@ -633,28 +646,20 @@ static function X2DataTemplate TR_PsiPP_MindMerge_PEXM()
 	MindMergeEffect_BM.TargetConditions.AddItem(WeaponTechCondition_BM);
 	Template.AddTargetEffect(MindMergeEffect_BM);
 
-	TetherEffect = new class'X2Effect_Persistent';
-	TetherEffect.EffectName = 'TR_PsiPP_MindMergeEffectName_PEXM';
-	TetherEffect.DuplicateResponse = eDupe_Ignore;
-	TetherEffect.BuildPersistentEffect(1, true, true, true);
-	TetherEffect.bRemoveWhenTargetDies = true;
-	Template.AddTargetEffect(TetherEffect);
-
 	// Extra effects
-	PsiPP_MindOverMatter = new class'X2Effect_PsiPP_MindOverMatter';
-	PsiPP_MindOverMatter.PsiPP_MindOverMatter_DamageReduction_Effect = default.PsiPP_MindOverMatter_DamageReduction_PEXM;
-	PsiPP_MindOverMatter.PsiPP_MindOverMatter_RegenAmount = default.PsiPP_MindOverMatter_RegenAmountPerTurn_PEXM;
-	PsiPP_MindOverMatter.AbilitiesToIgnoreForDamageReduction = default.PsiPP_MindOverMatter_AbilitiesToIgnoreForDamageReduction_PEXM;
-	PsiPP_MindOverMatter.DamageTypesToIgnoreForDamageReduction = default.PsiPP_MindOverMatter_DamageTypesToIgnoreForDamageReduction_PEXM;
-	PsiPP_MindOverMatter.HealthRegeneratedName = 'PsiPP_MindOverMatter_ShieldRegen';
-	PsiPP_MindOverMatter.PsiPP_MindOverMatter_MaxRegenAmount = default.PsiPP_MindOverMatter_MaxRegenAmount_PEXM; // regen over time
-	PsiPP_MindOverMatter.BuildPersistentEffect(1, true, true, false, eGameRule_PlayerTurnBegin);
-	PsiPP_MindOverMatter.SetDisplayInfo(ePerkBuff_Bonus, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage,,,Template.AbilitySourceName);
+	PsiPP_MindOverMatter_PEXM = new class'X2Effect_PsiPP_MindOverMatter';
+	PsiPP_MindOverMatter_PEXM.PsiPP_MindOverMatter_DamageReduction_Effect = default.PsiPP_MindOverMatter_DamageReduction_PEXM;
+	PsiPP_MindOverMatter_PEXM.PsiPP_MindOverMatter_RegenAmount = default.PsiPP_MindOverMatter_RegenAmountPerTurn_PEXM;
+	PsiPP_MindOverMatter_PEXM.AbilitiesToIgnoreForDamageReduction = default.PsiPP_MindOverMatter_AbilitiesToIgnoreForDamageReduction_PEXM;
+	PsiPP_MindOverMatter_PEXM.DamageTypesToIgnoreForDamageReduction = default.PsiPP_MindOverMatter_DamageTypesToIgnoreForDamageReduction_PEXM;
+	PsiPP_MindOverMatter_PEXM.HealthRegeneratedName = 'PsiPP_MindOverMatter_ShieldRegen_PEXM';
+	PsiPP_MindOverMatter_PEXM.PsiPP_MindOverMatter_MaxRegenAmount = default.PsiPP_MindOverMatter_MaxRegenAmount_PEXM; // regen over time
+	PsiPP_MindOverMatter_PEXM.BuildPersistentEffect(1, true, true, false, eGameRule_PlayerTurnBegin);
+	PsiPP_MindOverMatter_PEXM.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindOverMatter_Name_PEXM, default.PsiPP_MindOverMatter_Desc_PEXM, "img:///UILibrary_PerkIcons.UIPerk_mentalfortress",,,Template.AbilitySourceName);
 	MindOverMatterCondition = new class'X2Condition_AbilityProperty';
 	MindOverMatterCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_MindOverMatter_PEXM');
-	MindOverMatterCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_MindOverMatter');
-	PsiPP_MindOverMatter.TargetConditions.AddItem(MindOverMatterCondition);
-	Template.AddTargetEffect(PsiPP_MindOverMatter);
+	PsiPP_MindOverMatter_PEXM.TargetConditions.AddItem(MindOverMatterCondition);
+	Template.AddTargetEffect(PsiPP_MindOverMatter_PEXM);
 
 	Template.bShowActivation = false;
 	Template.CustomFireAnim = 'PsiPP_MindControl';
@@ -667,7 +672,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_PEXM()
 	return Template;
 }
 
-// ABILITY NAME : PsiPP_MindMerge_Death
+// ABILITY NAME : PsiPP_MindMerge_Death_PEXM
 // ABILITY DESC : NONE
 // AP COST : NONE
 // END TURN : NONE
@@ -712,7 +717,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_Death_PEXM()
 	Template.AbilityMultiTargetStyle = new class'X2AbilityMultiTarget_AllUnits';
 
 	TargetEffectCondition = new class'X2Condition_UnitEffectsWithAbilitySource';
-	TargetEffectCondition.AddRequireEffect(default.PsiPP_MindMerge_EffectName_PEXM, 'AA_UnitIsImmune');
+	TargetEffectCondition.AddRequireEffect('PsiPP_MindMergeEffect_Tether_PEXM', 'AA_UnitIsImmune');
 	Template.AbilityMultiTargetConditions.AddItem(TargetEffectCondition);
 
 	// If source unit dies / goes KO, linked units get severed and knocked unconscious
@@ -721,9 +726,9 @@ static function X2DataTemplate TR_PsiPP_MindMerge_Death_PEXM()
 	Template.AddMultiTargetEffect(UnconsciousEffect);
 
 	RemoveEffects = new class'X2Effect_RemoveEffects';
-	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName_PEXM);
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_MindMergeEffect_Tether_PEXM');
 	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
-	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect_PEXM');
 	Template.AddMultiTargetEffect(RemoveEffects);
 
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
@@ -757,7 +762,7 @@ function TR_PsiPP_MindMerge_Death_MergeVisualization_PEXM(X2Action BuildTree, ou
 	LocalVisualizationMgr.InsertSubtree(BuildTreeStartNode, BuildTreeEndNode, PriestDeathAction);
 }
 
-// ABILITY NAME : PsiPP_MindMerge_SeverConnection_Passive
+// ABILITY NAME : PsiPP_MindMerge_SeverConnection_Passive_PEXM
 // ABILITY DESC : NONE
 // AP COST : NONE
 // END TURN : NONE
@@ -796,14 +801,14 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection_Passive_PEXM()
 	Template.AbilityMultiTargetStyle = new class'X2AbilityMultiTarget_AllUnits';
 
 	TargetEffectCondition = new class'X2Condition_UnitEffectsWithAbilitySource';
-	TargetEffectCondition.AddRequireEffect(default.PsiPP_MindMerge_EffectName_PEXM, 'AA_UnitIsImmune');
+	TargetEffectCondition.AddRequireEffect('PsiPP_MindMergeEffect_Tether_PEXM', 'AA_UnitIsImmune');
 	Template.AbilityMultiTargetConditions.AddItem(TargetEffectCondition);
 
 	RemoveEffects = new class'X2Effect_RemoveEffects';
-	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName_PEXM);
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_MindMergeEffect_Tether_PEXM');
 	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
-	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
-	Template.AddTargetEffect(RemoveEffects);
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect_PEXM');
+	Template.AddMultiTargetEffect(RemoveEffects);
 
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
@@ -814,26 +819,27 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection_Passive_PEXM()
 	return Template;
 }
 
-// ABILITY NAME : PsiPP_MindMerge_SeverConnection
+// ABILITY NAME : PsiPP_MindMerge_SeverConnection_PEXM
 // ABILITY DESC : Sever the connection between the psion and unit, removing the buffs and dealing damage based on tech tier
-// AP COST : PsiPP_MindMerge_SeverConnection_AP_Cost = 1
-// END TURN : PsiPP_MindMerge_SeverConnection_ConsumeAllPoints = false
-// COOLDOWN : PsiPP_MindMerge_SeverConnection_Cooldown = 1
+// AP COST : PsiPP_MindMerge_SeverConnection_AP_Cost_PEXM = 1
+// END TURN : PsiPP_MindMerge_SeverConnection_ConsumeAllPoints_PEXM = false
+// COOLDOWN : PsiPP_MindMerge_SeverConnection_Cooldown_PEXM = 1
 // CHARGES : NONE
-// DAMAGE : PsiPP_MindMerge_SeverConnection_Damage_CV, PsiPP_MindMerge_SeverConnection_Damage_MG, PsiPP_MindMerge_SeverConnection_Damage_BM
-// VAR : PsiPP_MindMerge_SeverConnection_AP_Cost, PsiPP_MindMerge_SeverConnection_ConsumeAllPoints, PsiPP_MindMerge_SeverConnection_Cooldown, PsiPP_MindMerge_SeverConnection_Damage_CV, PsiPP_MindMerge_SeverConnection_Damage_MG, PsiPP_MindMerge_SeverConnection_Damage_BM
+// DAMAGE : PsiPP_MindMerge_SeverConnection_Damage_CV_PEXM, PsiPP_MindMerge_SeverConnection_Damage_MG_PEXM, PsiPP_MindMerge_SeverConnection_Damage_BM_PEXM
+// VAR : PsiPP_MindMerge_SeverConnection_AP_Cost_PEXM, PsiPP_MindMerge_SeverConnection_ConsumeAllPoints_PEXM, PsiPP_MindMerge_SeverConnection_Cooldown_PEXM, PsiPP_MindMerge_SeverConnection_Damage_CV_PEXM, PsiPP_MindMerge_SeverConnection_Damage_MG_PEXM, PsiPP_MindMerge_SeverConnection_Damage_BM_PEXM
 // NOTE : NONE
 static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection_PEXM()
 {
 	local X2AbilityTemplate Template;
 	local X2Condition_UnitEffectsWithAbilitySource 	TargetEffectCondition;
-	local X2Condition_UnitEffectsApplying 			ApplyingEffectsCondition;
 	local X2Effect_RemoveEffects 					RemoveEffects;
 	local X2AbilityCost_ActionPoints        		ActionPointCost;
 	local X2AbilityCooldown                			Cooldown;
+	local X2Condition_UnitProperty					UnitPropertyCondition;
 
-	`CREATE_X2ABILITY_TEMPLATE(Template, default.PsiPP_MindMerge_SeverConnectionName_PEXM);
+	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_MindMerge_SeverConnection_PEXM');
 	Template.bDontDisplayInAbilitySummary = true;
+	Template.DisplayTargetHitChance = false;
 	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_mindmerge";
 	Template.AbilitySourceName = 'eAbilitySource_Psionic';
 	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_ShowIfAvailable;
@@ -849,28 +855,34 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection_PEXM()
 	Cooldown.iNumTurns = default.PsiPP_MindMerge_SeverConnection_Cooldown_PEXM;
 	Template.AbilityCooldown = Cooldown;
 
-	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
-
 	Template.AbilityToHitCalc = default.DeadEye;
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;
+	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
+
 	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
 
-	ApplyingEffectsCondition = new class'X2Condition_UnitEffectsApplying';
-	ApplyingEffectsCondition.AddRequireEffect(default.PsiPP_MindMerge_EffectName_PEXM, 'AA_MissingRequiredEffect');
-	Template.AbilityShooterConditions.AddItem(ApplyingEffectsCondition);
-
-	Template.AbilityMultiTargetStyle = new class'X2AbilityMultiTarget_AllUnits';
-
 	TargetEffectCondition = new class'X2Condition_UnitEffectsWithAbilitySource';
-	TargetEffectCondition.AddRequireEffect(default.PsiPP_MindMerge_EffectName_PEXM, 'AA_UnitIsImmune');
-	Template.AbilityMultiTargetConditions.AddItem(TargetEffectCondition);
+	TargetEffectCondition.AddRequireEffect('PsiPP_MindMergeEffect_Tether_PEXM', 'AA_MissingRequiredEffect');
+	Template.AbilityTargetConditions.AddItem(TargetEffectCondition);
 
+	UnitPropertyCondition = new class'X2Condition_UnitProperty';
+	UnitPropertyCondition.ExcludeDead = true;
+	UnitPropertyCondition.ExcludeHostileToSource = true;
+	UnitPropertyCondition.ExcludeFriendlyToSource = false;
+	UnitPropertyCondition.ExcludeRobotic = true;
+	UnitPropertyCondition.FailOnNonUnits = true;
+	UnitPropertyCondition.ExcludeCivilian = true;
+	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
+	
 	RemoveEffects = new class'X2Effect_RemoveEffects';
-	RemoveEffects.EffectNamesToRemove.AddItem(default.PsiPP_MindMerge_EffectName_PEXM);
-	RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
-	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect');
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_MindMergeEffect_Tether_PEXM');
+	if (default.PsiPP_MindMerge_SeverConnection_RemoveNeuralNetwork_PEXM) {
+		RemoveEffects.EffectNamesToRemove.AddItem(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName);
+	}
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_HiveMindEffect_PEXM');
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_MindOverMatter_ShieldRegen_PEXM');
+	RemoveEffects.EffectNamesToRemove.AddItem('PsiPP_MindOverMatterRegen_PEXM');
 	Template.AddTargetEffect(RemoveEffects);
-
 
 	if (default.PsiPP_MindMerge_SeverConnection_DoesDamage_PEXM) {
 		AddPsiAmpTieredDamageEffects(
@@ -878,7 +890,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection_PEXM()
 			default.PsiPP_MindMerge_SeverConnection_Damage_CV_PEXM,
 			default.PsiPP_MindMerge_SeverConnection_Damage_MG_PEXM,
 			default.PsiPP_MindMerge_SeverConnection_Damage_BM_PEXM,
-			true,
+			false,
 			true,
 			true);
 	}
@@ -897,6 +909,7 @@ static function X2DataTemplate TR_PsiPP_MindMerge_SeverConnection_PEXM()
 
 	return Template;
 }
+
 
 function bool TR_PsiPP_MindMerge_SeverConnection_DamagePreview_PEXM(XComGameState_Ability AbilityState, StateObjectReference TargetRef, out WeaponDamageValue MinDamagePreview, out WeaponDamageValue MaxDamagePreview, out int AllowsShield)
 {
@@ -957,14 +970,14 @@ function bool TR_PsiPP_MindMerge_SeverConnection_DamagePreview_PEXM(XComGameStat
 //? ----------------------------------------------------
 
 
-// ABILITY NAME : PsiPP_Immobilise
+// ABILITY NAME : PsiPP_Immobilise_PEXM
 // ABILITY DESC : Deal light damage to an enemy and reduce it’s mobility as well as prevent Chosen with the Plan Walker ability and Avatars to teleport upon taking damage
-// AP COST : PsiPP_Immobilise_AP_Cost = 1
-// END TURN : PsiPP_Immobilise_ConsumeAllPoints = true
-// COOLDOWN : PsiPP_Immobilise_Cooldown = 5
+// AP COST : PsiPP_Immobilise_AP_Cost_PEXM = 1
+// END TURN : PsiPP_Immobilise_ConsumeAllPoints_PEXM = true
+// COOLDOWN : PsiPP_Immobilise_Cooldown_PEXM = 5
 // CHARGES : NONE
 // DAMAGE : 2/3/4
-// VAR : PsiPP_Immobilise_Cooldown, PsiPP_Immobilise_AP_Cost, PsiPP_Immobilise_ConsumeAllPoints, PsiPP_Immobilise_MobilityNerf_Conv, PsiPP_Immobilise_MobilityNerf_Mag, PsiPP_Immobilise_MobilityNerf_Beam, PsiPP_Immobilise_PreventTargetToTeleport
+// VAR : PsiPP_Immobilise_Cooldown_PEXM, PsiPP_Immobilise_AP_Cost_PEXM, PsiPP_Immobilise_ConsumeAllPoints_PEXM, PsiPP_Immobilise_MobilityNerf_Conv_PEXM, PsiPP_Immobilise_MobilityNerf_Mag_PEXM, PsiPP_Immobilise_MobilityNerf_Beam_PEXM, PsiPP_Immobilise_PreventTargetToTeleport_PEXM
 // NOTE : Prevent Chosen with PlaneWalker / Avatar to teleport upon taking damage
 static function X2DataTemplate TR_PsiPP_Immobilise_PEXM()
 {
@@ -975,6 +988,7 @@ static function X2DataTemplate TR_PsiPP_Immobilise_PEXM()
 	local X2Effect_PsiPP_Immobilise         ImmobiliseEffect;
 	local X2Condition_UnitType              UnitTypeCondition;
 	local X2Condition_UnitEffectsApplying 	ApplyingEffectsCondition;
+	
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Immobilise_PEXM');
 	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_CORPORAL_PRIORITY;
@@ -1057,14 +1071,14 @@ static function X2DataTemplate TR_PsiPP_Immobilise_PEXM()
 	return Template;
 }
 
-// ABILITY NAME : PsiPP_SmotheringFog
+// ABILITY NAME : PsiPP_SmotheringFog_PEXM
 // ABILITY DESC : Attempt to Blind an enemy and reduce it’s reflexes
-// AP COST : PsiPP_SmotheringFog_AP_Cost = 2
-// END TURN : PsiPP_SmotheringFog_ConsumeAllPoints = false
-// COOLDOWN : PsiPP_SmotheringFog_Cooldown = 4
+// AP COST : PsiPP_SmotheringFog_AP_Cost_PEXM = 2
+// END TURN : PsiPP_SmotheringFog_ConsumeAllPoints_PEXM = false
+// COOLDOWN : PsiPP_SmotheringFog_Cooldown_PEXM = 4
 // CHARGES : NONE
 // DAMAGE : NONE
-// VAR : PsiPP_SmotheringFog_AP_Cost, PsiPP_SmotheringFog_ConsumeAllPoints, PsiPP_SmotheringFog_Cooldown, PsiPP_SmotheringFog_NumTurns, PsiPP_SmotheringFog_SightRadiusReduction
+// VAR : PsiPP_SmotheringFog_AP_Cost_PEXM, PsiPP_SmotheringFog_ConsumeAllPoints_PEXM, PsiPP_SmotheringFog_Cooldown_PEXM, PsiPP_SmotheringFog_NumTurns_PEXM, PsiPP_SmotheringFog_SightRadiusReduction_PEXM
 // NOTE : NONE
 static function X2AbilityTemplate TR_PsiPP_SmotheringFog_PEXM()
 {
@@ -1073,6 +1087,7 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog_PEXM()
 	local X2Condition_UnitProperty          		TargetProperty;
 	local X2AbilityCooldown                 		Cooldown;
 	local X2Effect_Blind							BlindEffect;
+	
 	local X2AbilityToHitCalc_StatCheck_UnitVsUnit 	StatContest;
 	local X2Effect_PsiPP_DodgeLoss	        		DodgeLoss;
 	local X2Condition_UnitType              		UnitTypeCondition;
@@ -1139,20 +1154,22 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog_PEXM()
 	}
 	Template.PostActivationEvents.AddItem(default.EventName);
 
+	// Add Network effect
+
 	Template.bFrameEvenWhenUnitIsHidden = true;
 	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";
 
 	return Template;
 }
 
-// ABILITY NAME : PsiPP_Restoration
+// ABILITY NAME : PsiPP_Restoration_PEXM
 // ABILITY DESC : Heal an ally and apply a temporary regeneration effect
-// AP COST : PsiPP_Restoration_AP_Cost = 1
-// END TURN : PsiPP_Restoration_ConsumeAllPoints = false
-// COOLDOWN : PsiPP_Restoration_Cooldown = 4
+// AP COST : PsiPP_Restoration_AP_Cost_PEXM = 1
+// END TURN : PsiPP_Restoration_ConsumeAllPoints_PEXM = false
+// COOLDOWN : PsiPP_Restoration_Cooldown_PEXM = 4
 // CHARGES : NONE
 // DAMAGE : NONE
-// VAR : PsiPP_Restoration_Cooldown, PsiPP_Restoration_AP_Cost, PsiPP_Restoration_ConsumeAllPoints, PsiPP_Restoration_ExcludeUnableToAct, PsiPP_Restoration_Range, PsiPP_Restoration_HealHP_Conv, PsiPP_Restoration_HealHP_Mag, PsiPP_Restoration_HealHP_Beam, , PsiPP_Restoration_HealPerUse, PsiPP_Restoration_NumTurnOfRegen, PsiPP_Restoration_RegenPerUse_Conv, PsiPP_Restoration_RegenPerUse_Mag, PsiPP_Restoration_RegenPerUse_Beam
+// VAR : PsiPP_Restoration_Cooldown_PEXM, PsiPP_Restoration_AP_Cost_PEXM, PsiPP_Restoration_ConsumeAllPoints_PEXM, PsiPP_Restoration_ExcludeUnableToAct_PEXM, PsiPP_Restoration_Range_PEXM, PsiPP_Restoration_HealHP_Conv_PEXM, PsiPP_Restoration_HealHP_Mag_PEXM, PsiPP_Restoration_HealHP_Beam_PEXM, , PsiPP_Restoration_HealPerUse_PEXM, PsiPP_Restoration_NumTurnOfRegen_PEXM, PsiPP_Restoration_RegenPerUse_Conv_PEXM, PsiPP_Restoration_RegenPerUse_Mag_PEXM, PsiPP_Restoration_RegenPerUse_Beam_PEXM
 // NOTE : Initial heal and regen scale with Psi Amp tech tier
 static function X2AbilityTemplate TR_PsiPP_Restoration_PEXM()
 {
@@ -1171,6 +1188,7 @@ static function X2AbilityTemplate TR_PsiPP_Restoration_PEXM()
 	local X2Condition_PsiPP_WeaponTech          WeaponTechCondition_BM;
 	local X2AbilityCooldown                     Cooldown;
 	local X2AbilityCost_ActionPoints            ActionPointCost;
+	
 	local name                                  HealType;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Restoration_PEXM');
@@ -1221,7 +1239,7 @@ static function X2AbilityTemplate TR_PsiPP_Restoration_PEXM()
 	Template.AbilityTargetConditions.AddItem(UnitProperty);
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
 
-	//	Remove all effect in PsiPP_Restoration_EffectToHeal
+	//	Remove all effect in PsiPP_Restoration_EffectToHeal_PEXM
 	RemoveEffects = new class'X2Effect_RemoveEffectsByDamageType';
 	foreach default.PsiPP_Restoration_EffectToHeal_PEXM(HealType)
 	{
@@ -1239,7 +1257,7 @@ static function X2AbilityTemplate TR_PsiPP_Restoration_PEXM()
 	WeaponTechCondition_BM.WeaponTech = 'beam';
 
 	// Tech check for healing (CV/MG/BM). With Proficiency Tier2, bonus heal uses the same
-	// scaling config as the Tier2 damage bonus.
+	// neural-network scaling config as the Tier2 damage bonus.
 	HealEffect_CV = new class'X2Effect_PsiPP_Restoration';
 	HealEffect_CV.PerUseHP = default.PsiPP_Restoration_HealHP_Conv_PEXM;
 	HealEffect_CV.TargetConditions.AddItem(WeaponTechCondition_CV);
@@ -1293,7 +1311,7 @@ static function X2AbilityTemplate TR_PsiPP_Restoration_PEXM()
 //? ---------------- SERGEANT ABILITIES ----------------
 //? ----------------------------------------------------
 
-// ABILITY NAME : PsiPP_OverHeat
+// ABILITY NAME : PsiPP_OverHeat_PEXM
 // ABILITY DESC : Units that are targeted by Soul Burn have their weapon disabled
 // AP COST : NONE (PASSIVE)
 // END TURN : NONE (PASSIVE)
@@ -1306,13 +1324,12 @@ static function X2AbilityTemplate TR_PsiPP_OverHeat_PEXM()
 {
 	local X2AbilityTemplate				Template;
 
-	Template = PurePassive('PsiPP_OverHeat', "img:///UILibrary_XPACK_Common.PerkIcons.str_revenge",,'eAbilitySource_Psionic');
-    Template.PrerequisiteAbilities.AddItem('PsiPP_SoulBurn_PEXM');
+	Template = PurePassive('PsiPP_OverHeat_PEXM', "img:///UILibrary_XPACK_Common.PerkIcons.str_revenge",,'eAbilitySource_Psionic');
 
 	return Template;
 }
 
-// ABILITY NAME : PsiPP_NeuralInhibition
+// ABILITY NAME : PsiPP_NeuralInhibition_PEXM
 // ABILITY DESC : Void Call can disable psionic enemies
 // AP COST : NONE (PASSIVE)
 // END TURN : NONE (PASSIVE)
@@ -1325,13 +1342,12 @@ static function X2AbilityTemplate TR_PsiPP_NeuralInhibition_PEXM()
 {
 	local X2AbilityTemplate				Template;
 
-	Template = PurePassive('PsiPP_NeuralInhibition', "img:///UILibrary_PerkIcons.UIPerk_neuralfeedback",,'eAbilitySource_Psionic');
-    Template.PrerequisiteAbilities.AddItem('PsiPP_VoidCall_PEXM');
+	Template = PurePassive('PsiPP_NeuralInhibition_PEXM', "img:///UILibrary_PerkIcons.UIPerk_neuralfeedback",,'eAbilitySource_Psionic');
 
 	return Template;
 }
 
-// ABILITY NAME : PsiPP_MindOverMatter
+// ABILITY NAME : PsiPP_MindOverMatter_PEXM
 // ABILITY DESC : The Shield granted by Mind Merge is stronger and regenerates
 // AP COST : NONE (PASSIVE)
 // END TURN : NONE (PASSIVE)
@@ -1344,8 +1360,7 @@ static function X2AbilityTemplate TR_PsiPP_MindOverMatter_PEXM()
 {
 	local X2AbilityTemplate				Template;
 
-	Template = PurePassive('PsiPP_MindOverMatter', "img:///UILibrary_PerkIcons.UIPerk_mentalfortress",,'eAbilitySource_Psionic');
-    Template.PrerequisiteAbilities.AddItem('PsiPP_MindMerge_PEXM');
+	Template = PurePassive('PsiPP_MindOverMatter_PEXM', "img:///UILibrary_PerkIcons.UIPerk_mentalfortress",,'eAbilitySource_Psionic');
 
 	return Template;
 }
@@ -1354,14 +1369,14 @@ static function X2AbilityTemplate TR_PsiPP_MindOverMatter_PEXM()
 //? --------------- LIEUTENANT ABILITIES ---------------
 //? ----------------------------------------------------
 
-// ABILITY NAME : PsiPP_ComeBackToMe
+// ABILITY NAME : PsiPP_ComeBackToMe_PEXM
 // ABILITY DESC : Clean any effects from an ally and remove mind control from an enemy, but the psion will be stunned at the end of the turn
-// AP COST : PsiPP_ComeBackToMe_AP_Cost = 1
-// END TURN : PsiPP_ComeBackToMe_ConsumeAllPoints = false
-// COOLDOWN : PsiPP_ComeBackToMe_Cooldown = 4
+// AP COST : PsiPP_ComeBackToMe_AP_Cost_PEXM = 1
+// END TURN : PsiPP_ComeBackToMe_ConsumeAllPoints_PEXM = false
+// COOLDOWN : PsiPP_ComeBackToMe_Cooldown_PEXM = 4
 // CHARGES : NONE
 // DAMAGE : NONE
-// VAR : PsiPP_ComeBackToMe_AP_Cost, PsiPP_ComeBackToMe_ConsumeAllPoints, PsiPP_ComeBackToMe_Cooldown, PsiPP_ComeBackToMe_StunDuration
+// VAR : PsiPP_ComeBackToMe_AP_Cost_PEXM, PsiPP_ComeBackToMe_ConsumeAllPoints_PEXM, PsiPP_ComeBackToMe_Cooldown_PEXM, PsiPP_ComeBackToMe_StunDuration_PEXM
 // NOTE : NONE
 static function X2AbilityTemplate TR_PsiPP_ComeBackToMe_PEXM()
 {
@@ -1374,6 +1389,7 @@ static function X2AbilityTemplate TR_PsiPP_ComeBackToMe_PEXM()
 	local X2Condition_UnitProperty              		FriendCondition;
 	local X2Condition_PsiPP_ComeBackToMe				SolaceCondition;
 	local X2Effect_StunRecover							StunRecoverEffect;
+	local X2Condition_UnitEffectsWithAbilitySource      EffectCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_ComeBackToMe_PEXM');
 	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_LIEUTENANT_PRIORITY;
@@ -1438,6 +1454,8 @@ static function X2AbilityTemplate TR_PsiPP_ComeBackToMe_PEXM()
 		Template.CinescriptCameraType = "Psionic_FireAtUnit";
 	}
 
+	Template.ChosenActivationIncreasePerUse = class'X2AbilityTemplateManager'.default.NonAggressiveChosenActivationIncreasePerUse;
+
 	return Template;
 }
 
@@ -1445,7 +1463,7 @@ static function X2AbilityTemplate TR_PsiPP_ComeBackToMe_PEXM()
 //? --------------- CAPTAIN ABILITIES ------------------
 //? ----------------------------------------------------
 
-// ABILITY NAME : PsiPP_TurnUndead_Passive
+// ABILITY NAME : PsiPP_TurnUndead_Passive_PEXM
 // ABILITY DESC : NONE
 // AP COST : NONE
 // END TURN : NONE
@@ -1467,25 +1485,24 @@ static function X2AbilityTemplate TR_PsiPP_TurnUndead_Passive_PEXM()
 	return Template;
 }
 
-// ABILITY NAME : PsiPP_TurnUndead_Attack
-// ABILITY DESC : Attack a humanoid unit; if the unit dies, raise it as a zombie
-// AP COST : PsiPP_TurnUndead_AP_Cost = 1
-// END TURN : PsiPP_TurnUndead_ConsumeAllPoints = false
-// COOLDOWN : PsiPP_TurnUndead_Cooldown = 4
+// ABILITY NAME : PsiPP_TurnUndead_Attack_PEXM
+// ABILITY DESC : Attack a humanoid unit, if the unit dies, raise as a zombie, network the target regardless
+// AP COST : PsiPP_TurnUndead_AP_Cost_PEXM = 1
+// END TURN : PsiPP_TurnUndead_ConsumeAllPoints_PEXM = false
+// COOLDOWN : PsiPP_TurnUndead_Cooldown_PEXM = 4
 // CHARGES : NONE
 // DAMAGE : NONE
-// VAR : PsiPP_TurnUndead_AP_Cost, PsiPP_TurnUndead_ConsumeAllPoints, PsiPP_TurnUndead_Cooldown, PsiPP_TurnUndead_StunDuration
+// VAR : PsiPP_TurnUndead_AP_Cost_PEXM, PsiPP_TurnUndead_ConsumeAllPoints_PEXM, PsiPP_TurnUndead_Cooldown_PEXM, PsiPP_TurnUndead_StunDuration_PEXM
 // NOTE : Copied from World War Lost (MergeVisualizationFn and the general layout to make it work)
 static function X2DataTemplate TR_PsiPP_TurnUndead_Attack_PEXM()
 {
     local X2AbilityTemplate                 Template;
 	local X2AbilityCost_ActionPoints        ActionPointCost;
 	local X2Condition_UnitProperty 			TargetPropertyCondition;
-	local X2Effect_PsiPP_TurnUndead 		SpawnPsiZombieEffect;
+	local X2Effect_PsiPP_TurnUndead 		SpawnLostZombieEffect;
 	local X2Condition_UnitValue 			UnitValue;
 	local X2AbilityCooldown					Cooldown;
 	local X2Effect_PsiPP_SharedCooldown		SharedCooldown;
-
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_TurnUndead_Attack_PEXM');
 	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_CAPTAIN_PRIORITY;
@@ -1494,9 +1511,12 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack_PEXM()
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
 	Template.MergeVisualizationFn = TurnUndead_MergeVisualization;
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
-//BEGIN AUTOGENERATED CODE: Template Overrides 'LostAttack'
 	Template.bFrameEvenWhenUnitIsHidden = true;
-//END AUTOGENERATED CODE: Template Overrides 'LostAttack'
+
+	ActionPointCost = new class'X2AbilityCost_ActionPoints';
+	ActionPointCost.iNumPoints = 1;
+	ActionPointCost.bConsumeAllPoints = true;
+	Template.AbilityCosts.AddItem(ActionPointCost);
 
 	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_sectoid_psireanimate";
 
@@ -1516,7 +1536,7 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack_PEXM()
 	Template.AbilityCooldown = Cooldown;
 
 	SharedCooldown = new class'X2Effect_PsiPP_SharedCooldown';
-	SharedCooldown.AbilitiesToSet.AddItem('PsiPP_TurnUndead_Attack');
+	SharedCooldown.AbilitiesToSet.AddItem('PsiPP_TurnUndead_Attack_PEXM');
 	SharedCooldown.SetCooldownTo = default.PsiPP_TurnUndead_Cooldown_PEXM / 2;
 	Template.AddShooterEffect(SharedCooldown);
 
@@ -1531,6 +1551,7 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack_PEXM()
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
 
+	//Template.AddShooterEffectExclusions();
 
 	// Damage Effect
 	AddPsiAmpTieredDamageEffects(
@@ -1544,15 +1565,15 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack_PEXM()
 
 	// DO NOT CHANGE THE ORDER OF THE DAMAGE AND THIS EFFECT
 	// Apply this effect to the target if it died
-	SpawnPsiZombieEffect = new class'X2Effect_PsiPP_TurnUndead';
-	SpawnPsiZombieEffect.BuildPersistentEffect(1);
-	SpawnPsiZombieEffect.DamageTypes.AddItem('psi');
+	SpawnLostZombieEffect = new class'X2Effect_PsiPP_TurnUndead';
+	SpawnLostZombieEffect.BuildPersistentEffect(1);
+	SpawnLostZombieEffect.DamageTypes.AddItem('psi');
 
 	// The unit must be organic, dead, and not an alien
 	TargetPropertyCondition = new class'X2Condition_UnitProperty';
 	TargetPropertyCondition.ExcludeDead = false;
 	TargetPropertyCondition.ExcludeAlive = true;
-	TargetPropertyCondition.ExcludeRobotic = default.PsiPP_TurnUndead_Attack_ExcludeRobotic_PEXM;
+	TargetPropertyCondition.ExcludeRobotic = true;
 	TargetPropertyCondition.ExcludeOrganic = false;
 	TargetPropertyCondition.ExcludeAlien = true;
 	TargetPropertyCondition.ExcludeCivilian = false;
@@ -1560,24 +1581,23 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack_PEXM()
 	TargetPropertyCondition.ExcludeFriendlyToSource = true;
 	TargetPropertyCondition.ExcludeHostileToSource = false;
 	TargetPropertyCondition.FailOnNonUnits = true;
-	SpawnPsiZombieEffect.TargetConditions.AddItem(TargetPropertyCondition);
-	Template.AbilityTargetConditions.AddItem(TargetPropertyCondition);
+	SpawnLostZombieEffect.TargetConditions.AddItem(TargetPropertyCondition);
 
 	// This effect is only valid if the target has not yet been turned into a zombie
 	UnitValue = new class'X2Condition_UnitValue';
 	UnitValue.AddCheckValue(class'X2Effect_PsiPP_TurnUndead'.default.TurnedZombieName, 1, eCheck_LessThan);
-	SpawnPsiZombieEffect.TargetConditions.AddItem(UnitValue);
+	SpawnLostZombieEffect.TargetConditions.AddItem(UnitValue);
 
-	Template.AddTargetEffect(SpawnPsiZombieEffect);
+	Template.AddTargetEffect(SpawnLostZombieEffect);
 	// DO NOT CHANGE THE ORDER OF THE DAMAGE AND THIS EFFECT
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildInterruptGameStateFn = TypicalAbility_BuildInterruptGameState;
 	Template.BuildVisualizationFn = TurnUndead_BuildVisualization;
 
-	Template.CustomFireAnim = 'PsiPP_ProjectileLow';
 	if (class'X2Ability_PsiPPAbilitySet'.default.EnableCinematicCamera) {
-		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+		Template.CustomFireAnim = 'HL_Psi_ProjectileMedium';
 	}
+	Template.CinescriptCameraType = "Psionic_FireAtUnit";
 
 	return Template;
 }
@@ -1779,14 +1799,14 @@ simulated function TurnUndead_BuildVisualization(XComGameState VisualizeGameStat
 }
 
 
-// ABILITY NAME : PsiPP_TurnUndead_Corpse
-// ABILITY DESC : Reanimate a dead humanoid unit as a zombie under your control
-// AP COST : PsiPP_TurnUndead_AP_Cost = 1
-// END TURN : PsiPP_TurnUndead_ConsumeAllPoints = false
-// COOLDOWN : PsiPP_TurnUndead_Cooldown = 6
+// ABILITY NAME : PsiPP_TurnUndead_Corpse_PEXM
+// ABILITY DESC : Reanimate a dead humanoid unit as a zombie under your control, network the zombie
+// AP COST : PsiPP_TurnUndead_AP_Cost_PEXM = 1
+// END TURN : PsiPP_TurnUndead_ConsumeAllPoints_PEXM = false
+// COOLDOWN : PsiPP_TurnUndead_Cooldown_PEXM = 6
 // CHARGES : NONE
 // DAMAGE : NONE
-// VAR : PsiPP_TurnUndead_AP_Cost, PsiPP_TurnUndead_ConsumeAllPoints, PsiPP_TurnUndead_Cooldown
+// VAR : PsiPP_TurnUndead_AP_Cost_PEXM, PsiPP_TurnUndead_ConsumeAllPoints_PEXM, PsiPP_TurnUndead_Cooldown_PEXM
 // NOTE : USED ON A CORPSE (SECTOID LIKE), cooldown is shared with the attack version of turn undead, but it is halved
 static function X2AbilityTemplate TR_PsiPP_TurnUndead_Corpse_PEXM()
 {
@@ -1799,6 +1819,7 @@ static function X2AbilityTemplate TR_PsiPP_TurnUndead_Corpse_PEXM()
 	local X2Condition_UnitValue			 UnitValue;
 	local X2Condition_UnitEffects		 ExcludeEffects;
 	local X2Condition_UnitType			 UnitTypeCondition;
+	
 	local X2Effect_PsiPP_SharedCooldown	 SharedCooldown;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_TurnUndead_Corpse_PEXM');
@@ -1821,7 +1842,7 @@ static function X2AbilityTemplate TR_PsiPP_TurnUndead_Corpse_PEXM()
 	Template.AbilityCooldown = Cooldown;
 
 	SharedCooldown = new class'X2Effect_PsiPP_SharedCooldown';
-	SharedCooldown.AbilitiesToSet.AddItem('PsiPP_TurnUndead_Attack');
+	SharedCooldown.AbilitiesToSet.AddItem('PsiPP_TurnUndead_Attack_PEXM');
 	SharedCooldown.SetCooldownTo = default.PsiPP_TurnUndead_Cooldown_PEXM / 2;
 	Template.AddShooterEffect(SharedCooldown);
 
@@ -2002,6 +2023,7 @@ static function X2AbilityTemplate TR_PsiPP_ReleaseZombie_PEXM()
 	return Template;
 }
 
+
 static function X2AbilityTemplate TR_PsiPP_MindControl_PEXM()
 {
 	local X2AbilityTemplate                    Template;
@@ -2017,6 +2039,7 @@ static function X2AbilityTemplate TR_PsiPP_MindControl_PEXM()
 	local X2Condition_UnitEffects              MindControlFailedCondition;
 	local X2AbilityCooldown                    Cooldown;
 	local X2Condition_UnitImmunities	       UnitImmunityCondition;
+	
 	local X2Condition_UnitType				   UnitTypeCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_MindControl_PEXM');
@@ -2061,7 +2084,7 @@ static function X2AbilityTemplate TR_PsiPP_MindControl_PEXM()
 	// If it fails, the mental strain of resisting the Psion applies -20 Dodge, -20 Will and -10 Aim
 	// for 1.5 turns (loses the debuff at the start of it's next turn).
 	// Costs 1 action, ends the turn if used with 2. 6 turn cooldown.
-	// Applies its follow-up effects regardless of the control outcome.
+	// Networks the enemy regardless of if it controls or not.
 
 	EffectCondition = new class'X2Condition_UnitEffects';
 	EffectCondition.AddExcludeEffect(class'X2Effect_MindControl'.default.EffectName, 'AA_UnitIsMindControlled');
@@ -2089,7 +2112,7 @@ static function X2AbilityTemplate TR_PsiPP_MindControl_PEXM()
 	MindControlFailedCondition.AddExcludeEffect(class'X2Effect_MindControl'.default.EffectName, 'AA_UnitIsMindControlled');
 
 	MindControlFailedDebuffEffect = new class'X2Effect_PersistentStatChange';
-	MindControlFailedDebuffEffect.EffectName = 'PsiPP_MindControlFailedDebuff';
+	MindControlFailedDebuffEffect.EffectName = 'PsiPP_MindControlFailedDebuff_PEXM';
 	MindControlFailedDebuffEffect.DuplicateResponse = eDupe_Refresh;
 	MindControlFailedDebuffEffect.BuildPersistentEffect(1, false, false, false, eGameRule_PlayerTurnBegin);
 	MindControlFailedDebuffEffect.bApplyOnHit = false;
@@ -2109,6 +2132,7 @@ static function X2AbilityTemplate TR_PsiPP_MindControl_PEXM()
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
 	Template.DisplayTargetHitChance = true;
+
 
 	Template.ActivationSpeech = 'Domination';
 	Template.SourceMissSpeech = 'SoldierFailsControl';
@@ -2192,7 +2216,7 @@ static function X2AbilityTemplate TR_PsiPP_Stasis_PEXM()
 //? ---------------- MAJOR ABILITIES -------------------
 //? ----------------------------------------------------
 
-// ABILITY NAME : PsiPP_SoulScorch
+// ABILITY NAME : PsiPP_SoulScorch_PEXM
 // ABILITY DESC : Soulburn can bounce to nearby enemies
 // AP COST : NONE (PASSIVE)
 // END TURN : NONE (PASSIVE)
@@ -2211,7 +2235,9 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch_PEXM()
 	local X2AbilityCooldown							Cooldown;
 	local X2Condition_UnitProperty					UnitPropertyCondition;
 	local X2Condition_UnitType						UnitTypeCondition;
+	
 	local X2Effect_DisableWeapon					DisableWeapon;
+	local X2Condition_UnitEffects					ExcludeEffectsCondition;
 	local X2Effect_Burning							BurningEffect;
 	local WeaponDamageValue                  		SoulScorchDamageCV;
 	local WeaponDamageValue                  		SoulScorchDamageMG;
@@ -2226,7 +2252,6 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch_PEXM()
 	Template.Hostility = eHostility_Offensive;
 	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
 
-    Template.PrerequisiteAbilities.AddItem('PsiPP_Soulburn_PEXM');
 	Template.OverrideAbilities.AddItem('PsiPP_Soulburn_PEXM');
     Template.bFriendlyFireWarning = false;
 
@@ -2241,7 +2266,7 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch_PEXM()
 
 	WeaponDamageEffect = new class'X2Effect_ApplyWeaponDamage';
 	WeaponDamageEffect.bIgnoreBaseDamage = true;
-	WeaponDamageEffect.DamageTag = 'MZCinderBlast';
+	WeaponDamageEffect.DamageTag = 'Fire';
 	Template.AddTargetEffect(WeaponDamageEffect);
 
 	UnitImmunityCondition = new class'X2Condition_UnitImmunities';
@@ -2324,7 +2349,6 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch_PEXM()
 
 	OverHeatCondition = new class'X2Condition_AbilityProperty';
 	OverHeatCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_OverHeat_PEXM');
-	OverHeatCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_OverHeat');
 	DisableWeapon.TargetConditions.AddItem(OverHeatCondition);
 
 	Template.bShowActivation = false;
@@ -2336,7 +2360,7 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch_PEXM()
 	if (class'X2Ability_PsiPPAbilitySet'.default.EnableCinematicCamera) {
 		Template.CinescriptCameraType = "Psionic_FireAtUnit";
 	}
-	//Template.DamagePreviewFn = PsiPP_SoulScorch_DamagePreview;
+	//Template.DamagePreviewFn = PsiPP_SoulScorch_DamagePreview_PEXM;
 	Template.ActivationSpeech = 'Insanity';
 	Template.bFrameEvenWhenUnitIsHidden = true;
 	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";
@@ -2344,7 +2368,7 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch_PEXM()
 	return Template;
 }
 
-function bool PsiPP_SoulScorch_DamagePreview(XComGameState_Ability AbilityState, StateObjectReference TargetRef, out WeaponDamageValue MinDamagePreview, out WeaponDamageValue MaxDamagePreview, out int AllowsShield)
+function bool PsiPP_SoulScorch_DamagePreview_PEXM(XComGameState_Ability AbilityState, StateObjectReference TargetRef, out WeaponDamageValue MinDamagePreview, out WeaponDamageValue MaxDamagePreview, out int AllowsShield)
 {
 	local XComGameStateHistory History;
 	local XComGameState_Unit UnitState;
@@ -2398,7 +2422,7 @@ function bool PsiPP_SoulScorch_DamagePreview(XComGameState_Ability AbilityState,
 	return true;
 }
 
-// ABILITY NAME : PsiPP_MassHysteria
+// ABILITY NAME : PsiPP_MassHysteria_PEXM
 // ABILITY DESC : Void Call is now an area of effect attack
 // AP COST : NONE (PASSIVE)
 // END TURN : NONE (PASSIVE)
@@ -2420,6 +2444,8 @@ static function X2AbilityTemplate TR_PsiPP_MassHysteria_PEXM()
 	local X2Effect_Stunned                   StunEffect;
 	local X2Effect_Panicked                  PanicEffect;
 	local X2Effect_PsiPP_NeuralInhibition    NeuralInhibitionEffect;
+	
+	local X2Condition_UnitEffects            ExcludeEffectsCondition;
 	local X2Condition_UnitType				 UnitTypeCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_MassHysteria_PEXM');
@@ -2432,7 +2458,6 @@ static function X2AbilityTemplate TR_PsiPP_MassHysteria_PEXM()
 	Template.bFriendlyFireWarning = false;
 
 	Template.OverrideAbilities.AddItem('PsiPP_VoidCall_PEXM');
-    Template.PrerequisiteAbilities.AddItem('PsiPP_VoidCall_PEXM');
 
 	ActionPointCost = new class'X2AbilityCost_ActionPoints';
 	ActionPointCost.iNumPoints = default.PsiPP_VoidCall_AP_Cost_PEXM;
@@ -2522,94 +2547,9 @@ static function X2AbilityTemplate TR_PsiPP_MassHysteria_PEXM()
 //? -------------- COLONEL ABILITIES -------------------
 //? ----------------------------------------------------
 
-// ABILITY NAME : PsiPP_EmbraceVoid
-// ABILITY DESC : Reset psi cooldowns, next psi free, psi abilities not turn-ending this turn, then stun at next player turn
-static function X2AbilityTemplate TR_PsiPP_EmbraceVoid_PEXM()
-{
-	local X2AbilityTemplate                     Template;
-	local X2AbilityCooldown                     Cooldown;
-	local X2AbilityCost_ActionPoints            ActionPointCost;
-	local X2AbilityCharges                      Charges;
-	local X2AbilityCost_Charges                 ChargeCost;
-	local X2Effect_PsiPP_CooldownReset          CooldownResetEffect;
-	local X2Effect_PsiPP_CostRefund             NextPsiFreeEffect;
-	local X2Effect_GrantActionPoints            EmergencyActionPoints;
-	local X2Effect_PsiPP_NoTurnEndingForPsi     NoTurnEndingEffect;
-	local X2Effect_PsiPP_SetUnitValue           SetPendingEndTurnStun;
 
-	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_EmbraceVoid_PEXM');
-	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_COLONEL_PRIORITY;
-
-	Template.IconImage = "img:///UILibrary_MZChimeraIcons.Ability_Levitation";
-	Template.AbilitySourceName = 'eAbilitySource_Psionic';
-	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
-	Template.Hostility = eHostility_Neutral;
-
-	ActionPointCost = new class'X2AbilityCost_ActionPoints';
-	ActionPointCost.iNumPoints = default.PsiPP_EmbraceVoid_AP_Cost_PEXM;
-	if (default.PsiPP_EmbraceVoid_AP_Cost_PEXM <= 0) {
-		ActionPointCost.bFreeCost = true;
-	}
-	ActionPointCost.bConsumeAllPoints = default.PsiPP_EmbraceVoid_ConsumeAllPoints_PEXM;
-	Template.AbilityCosts.AddItem(ActionPointCost);
-
-	Cooldown = new class'X2AbilityCooldown';
-	Cooldown.iNumTurns = default.PsiPP_EmbraceVoid_Cooldown_PEXM;
-	Template.AbilityCooldown = Cooldown;
-
-	Charges = new class'X2AbilityCharges';
-	Charges.InitialCharges = default.PsiPP_EmbraceVoid_NumOfCharge_PEXM;
-	Template.AbilityCharges = Charges;
-
-	ChargeCost = new class'X2AbilityCost_Charges';
-	ChargeCost.NumCharges = 1;
-	Template.AbilityCosts.AddItem(ChargeCost);
-
-	Template.AbilityToHitCalc = default.DeadEye;
-	Template.AbilityTargetStyle = default.SelfTarget;
-	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
-	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
-	Template.AddShooterEffectExclusions();
-
-	CooldownResetEffect = new class'X2Effect_PsiPP_CooldownReset';
-	CooldownResetEffect.BuildPersistentEffect(1, false, true, false, eGameRule_PlayerTurnEnd);
-	Template.AddShooterEffect(CooldownResetEffect);
-
-	NextPsiFreeEffect = new class'X2Effect_PsiPP_CostRefund';
-	NextPsiFreeEffect.MaxRefundsPerTurn = default.PsiPP_EmbraceVoid_MaxRefundsPerTurn_PEXM; //refund 1 action
-	NextPsiFreeEffect.bFreeCost = true;
-	NextPsiFreeEffect.BuildPersistentEffect(1, false, true, false, eGameRule_PlayerTurnEnd);
-   	NextPsiFreeEffect.SetDisplayInfo(ePerkBuff_Bonus, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage, true, , Template.AbilitySourceName);
-	Template.AddTargetEffect(NextPsiFreeEffect);
-
-	EmergencyActionPoints = new class'X2Effect_GrantActionPoints';
-	EmergencyActionPoints.NumActionPoints = 1;
-	EmergencyActionPoints.PointType = class'X2CharacterTemplateManager'.default.StandardActionPoint;
-	EmergencyActionPoints.bApplyOnlyWhenOut = true;
-	Template.AddShooterEffect(EmergencyActionPoints);
-
-	NoTurnEndingEffect = new class'X2Effect_PsiPP_NoTurnEndingForPsi';
-	NoTurnEndingEffect.BuildPersistentEffect(1, false, true, false, eGameRule_PlayerTurnEnd);
-	NoTurnEndingEffect.IncludedAbilityNames = default.PsiPP_EmbraceVoid_IncludedAbilities_PEXM;
-	Template.AddShooterEffect(NoTurnEndingEffect);
-
-	SetPendingEndTurnStun = new class'X2Effect_PsiPP_SetUnitValue';
-	SetPendingEndTurnStun.BuildPersistentEffect(1, false, true, false, eGameRule_PlayerTurnBegin);
-	SetPendingEndTurnStun.UnitValueName = 'PsiPP_EmbraceVoid_StunPendingEndTurn';
-	SetPendingEndTurnStun.NewValue = 1.0f;
-	Template.AddShooterEffect(SetPendingEndTurnStun);
-
-	Template.bShowActivation = false;
-	Template.CustomFireAnim = 'PsiPP_SelfCast';
-	Template.AbilityConfirmSound = "Manual_Override_Activate";
-	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
-	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
-
-	return Template;
-}
-
-// ABILITY NAME : PsiPP_GreaterMindMerge
-// ABILITY DESC : Mind Merge benefits to all allies for 1 turn; stuns self at next turn begin
+// ABILITY NAME : PsiPP_GreaterMindMerge_PEXM
+// ABILITY DESC : Mind Merge benefits to all allies for 1 turn, no networking, stun self at next turn begin
 static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge_PEXM()
 {
 	local X2AbilityTemplate                 			Template;
@@ -2626,7 +2566,9 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge_PEXM()
 	local X2Condition_PsiPP_WeaponTech      			WeaponTechCondition_CV;
 	local X2Condition_PsiPP_WeaponTech      			WeaponTechCondition_MG;
 	local X2Condition_PsiPP_WeaponTech      			WeaponTechCondition_BM;
-	local X2Effect_PsiPP_MindOverMatter 				PsiPP_MindOverMatter;
+	local X2Effect_PsiPP_HiveMind						HiveMindEffect;
+	local X2Condition_AbilityProperty					HiveMindCondition;
+	local X2Effect_PsiPP_MindOverMatter 				PsiPP_MindOverMatter_PEXM;
 	local X2Condition_AbilityProperty      				MindOverMatterCondition;
 	local X2Effect_PsiPP_SetUnitValue       			SetPendingBeginTurnStun;
 
@@ -2677,7 +2619,7 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge_PEXM()
 
 	ExcludeEffectsCondition = new class'X2Condition_UnitEffects';
 	ExcludeEffectsCondition.AddExcludeEffect(class'X2Effect_MindControl'.default.EffectName, 'AA_UnitIsMindControlled');
-	ExcludeEffectsCondition.AddExcludeEffect(default.PsiPP_MindMerge_EffectName_PEXM, 'AA_AbilityUnavailable');
+	ExcludeEffectsCondition.AddExcludeEffect('PsiPP_MindMergeEffect_Tether_PEXM', 'AA_AbilityUnavailable');
 	Template.AbilityMultiTargetConditions.AddItem(ExcludeEffectsCondition);
 
 	WeaponTechCondition_CV = new class'X2Condition_PsiPP_WeaponTech';
@@ -2690,9 +2632,9 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge_PEXM()
 	WeaponTechCondition_BM.WeaponTech = 'beam';
 
 	MindMergeEffect_CV = new class'X2Effect_PersistentStatChange';
-	MindMergeEffect_CV.EffectName = default.PsiPP_MindMerge_EffectName_PEXM;
+	MindMergeEffect_CV.EffectName = 'PsiPP_MindMergeEffect_Tether_PEXM';
 	MindMergeEffect_CV.DuplicateResponse = eDupe_Refresh;
-	MindMergeEffect_CV.BuildPersistentEffect(1, true, false, true);
+	MindMergeEffect_CV.BuildPersistentEffect(default.PsiPP_GreaterMindMerge_MindMergeDuration_CV_PEXM, false, false, true);
 	MindMergeEffect_CV.bRemoveWhenTargetDies = true;
 	MindMergeEffect_CV.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindMerge_Name_PEXM, default.PsiPP_MindMerge_Desc_PEXM, Template.IconImage);
 	MindMergeEffect_CV.AddPersistentStatChange(eStat_CritChance, default.PsiPP_MindMerge_CritBoost_CV_PEXM);
@@ -2702,9 +2644,9 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge_PEXM()
 	Template.AddMultiTargetEffect(MindMergeEffect_CV);
 
 	MindMergeEffect_MG = new class'X2Effect_PersistentStatChange';
-	MindMergeEffect_MG.EffectName = default.PsiPP_MindMerge_EffectName_PEXM;
+	MindMergeEffect_MG.EffectName = 'PsiPP_MindMergeEffect_Tether_PEXM';
 	MindMergeEffect_MG.DuplicateResponse = eDupe_Refresh;
-	MindMergeEffect_MG.BuildPersistentEffect(1, true, false, true);
+	MindMergeEffect_MG.BuildPersistentEffect(default.PsiPP_GreaterMindMerge_MindMergeDuration_MG_PEXM, false, false, true);
 	MindMergeEffect_MG.bRemoveWhenTargetDies = true;
 	MindMergeEffect_MG.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindMerge_Name_PEXM, default.PsiPP_MindMerge_Desc_PEXM, Template.IconImage);
 	MindMergeEffect_MG.AddPersistentStatChange(eStat_CritChance, default.PsiPP_MindMerge_CritBoost_MG_PEXM);
@@ -2714,9 +2656,9 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge_PEXM()
 	Template.AddMultiTargetEffect(MindMergeEffect_MG);
 
 	MindMergeEffect_BM = new class'X2Effect_PersistentStatChange';
-	MindMergeEffect_BM.EffectName = default.PsiPP_MindMerge_EffectName_PEXM;
+	MindMergeEffect_BM.EffectName = 'PsiPP_MindMergeEffect_Tether_PEXM';
 	MindMergeEffect_BM.DuplicateResponse = eDupe_Refresh;
-	MindMergeEffect_BM.BuildPersistentEffect(1, true, false, true);
+	MindMergeEffect_BM.BuildPersistentEffect(default.PsiPP_GreaterMindMerge_MindMergeDuration_BM_PEXM, false, false, true);
 	MindMergeEffect_BM.bRemoveWhenTargetDies = true;
 	MindMergeEffect_BM.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindMerge_Name_PEXM, default.PsiPP_MindMerge_Desc_PEXM, Template.IconImage);
 	MindMergeEffect_BM.AddPersistentStatChange(eStat_CritChance, default.PsiPP_MindMerge_CritBoost_BM_PEXM);
@@ -2725,23 +2667,23 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge_PEXM()
 	MindMergeEffect_BM.TargetConditions.AddItem(WeaponTechCondition_BM);
 	Template.AddMultiTargetEffect(MindMergeEffect_BM);
 
-	PsiPP_MindOverMatter = new class'X2Effect_PsiPP_MindOverMatter';
-	PsiPP_MindOverMatter.PsiPP_MindOverMatter_DamageReduction_Effect = default.PsiPP_MindOverMatter_DamageReduction_PEXM;
-	PsiPP_MindOverMatter.PsiPP_MindOverMatter_RegenAmount = default.PsiPP_MindOverMatter_RegenAmountPerTurn_PEXM;
-	PsiPP_MindOverMatter.AbilitiesToIgnoreForDamageReduction = default.PsiPP_MindOverMatter_AbilitiesToIgnoreForDamageReduction_PEXM;
-	PsiPP_MindOverMatter.DamageTypesToIgnoreForDamageReduction = default.PsiPP_MindOverMatter_DamageTypesToIgnoreForDamageReduction_PEXM;
-	PsiPP_MindOverMatter.HealthRegeneratedName = 'PsiPP_MindOverMatter_ShieldRegen';
-	PsiPP_MindOverMatter.PsiPP_MindOverMatter_MaxRegenAmount = default.PsiPP_MindOverMatter_MaxRegenAmount_PEXM;
-	PsiPP_MindOverMatter.BuildPersistentEffect(1, true, true, false, eGameRule_PlayerTurnBegin);
-	PsiPP_MindOverMatter.SetDisplayInfo(ePerkBuff_Bonus, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage,,,Template.AbilitySourceName);
+	PsiPP_MindOverMatter_PEXM = new class'X2Effect_PsiPP_MindOverMatter';
+	PsiPP_MindOverMatter_PEXM.PsiPP_MindOverMatter_DamageReduction_Effect = default.PsiPP_MindOverMatter_DamageReduction_PEXM;
+	PsiPP_MindOverMatter_PEXM.PsiPP_MindOverMatter_RegenAmount = default.PsiPP_MindOverMatter_RegenAmountPerTurn_PEXM;
+	PsiPP_MindOverMatter_PEXM.AbilitiesToIgnoreForDamageReduction = default.PsiPP_MindOverMatter_AbilitiesToIgnoreForDamageReduction_PEXM;
+	PsiPP_MindOverMatter_PEXM.DamageTypesToIgnoreForDamageReduction = default.PsiPP_MindOverMatter_DamageTypesToIgnoreForDamageReduction_PEXM;
+	PsiPP_MindOverMatter_PEXM.HealthRegeneratedName = 'PsiPP_MindOverMatter_ShieldRegen_PEXM';
+	PsiPP_MindOverMatter_PEXM.PsiPP_MindOverMatter_MaxRegenAmount = default.PsiPP_MindOverMatter_MaxRegenAmount_PEXM;
+	PsiPP_MindOverMatter_PEXM.BuildPersistentEffect(1, true, true, false, eGameRule_PlayerTurnBegin);
+	PsiPP_MindOverMatter_PEXM.SetDisplayInfo(ePerkBuff_Bonus, default.PsiPP_MindOverMatter_Name_PEXM, default.PsiPP_MindOverMatter_Desc_PEXM, "img:///UILibrary_PerkIcons.UIPerk_mentalfortress",,,Template.AbilitySourceName);
 	MindOverMatterCondition = new class'X2Condition_AbilityProperty';
-	MindOverMatterCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_MindOverMatter');
-	PsiPP_MindOverMatter.TargetConditions.AddItem(MindOverMatterCondition);
-	Template.AddMultiTargetEffect(PsiPP_MindOverMatter);
+	MindOverMatterCondition.OwnerHasSoldierAbilities.AddItem('PsiPP_MindOverMatter_PEXM');
+	PsiPP_MindOverMatter_PEXM.TargetConditions.AddItem(MindOverMatterCondition);
+	Template.AddMultiTargetEffect(PsiPP_MindOverMatter_PEXM);
 
 	SetPendingBeginTurnStun = new class'X2Effect_PsiPP_SetUnitValue';
 	SetPendingBeginTurnStun.BuildPersistentEffect(1, false, true, false, eGameRule_PlayerTurnBegin);
-	SetPendingBeginTurnStun.UnitValueName = 'PsiPP_GreaterMindMerge_StunPendingBeginTurn';
+	SetPendingBeginTurnStun.UnitValueName = 'PsiPP_GreaterMindMerge_StunPendingBeginTurn_PEXM';
 	SetPendingBeginTurnStun.NewValue = 1.0f;
 	Template.AddShooterEffect(SetPendingBeginTurnStun);
 
@@ -2890,8 +2832,6 @@ static function AddPsiAmpTieredSoulScorchFalloffDamageEffects(
 
 DefaultProperties
 {
-    PsiPP_MindMerge_EffectName_PEXM="PsiPP_MindMergeEffect"
-	PsiPP_Immobilise_EffectName_PEXM="PsiPP_ImmobiliseEffect"
-	PsiPP_MindMerge_SeverConnectionNam_PEXM="PsiPP_MindMerge_SeverConnection"
-	PsiPP_TurnUndead_AttackName_PEXM="PsiPP_TurnUndead_Attack"
+	PsiPP_Immobilise_EffectName_PEXM="PsiPP_ImmobiliseEffect_PEXM"
+	PsiPP_TurnUndead_AttackName_PEXM="PsiPP_TurnUndead_Attack_PEXM"
 }

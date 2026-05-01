@@ -149,5 +149,12 @@
     <Content Include="Content\TR_PsiPP_Content_SmotheringFog.upk" />
     <Content Include="Content\TR_PsiPP_Content_SoulScorch.upk" />
     <Content Include="Content\TR_PsiPP_Content_TurnUndead.upk" />
+    <Content Include="Config\XComPsiPPSkills_AWC_PEXM.ini" />
+    <Content Include="Config\XComPsiPPSkills_PEXM.ini" />
+    <Content Include="Config\XComPsiPP_Colours.ini" />
+    <Content Include="Config\XComStukovLoot.ini" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Ability_PsiPPAbilitySet_PEXM.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Ability_PsiPP_AWC_PEXM.uc" />
+    <Content Include="Content\TR_PsiPP_Content_MindMerged.upk" />
   </ItemGroup>
 </Project>

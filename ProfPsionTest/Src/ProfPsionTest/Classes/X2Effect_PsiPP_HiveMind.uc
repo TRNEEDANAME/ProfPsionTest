@@ -94,7 +94,7 @@ function GetToHitModifiers(XComGameState_Effect EffectState, XComGameState_Unit 
 		return;
 	}
 
-	if (!Attacker.IsUnitAffectedByEffectName(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_EffectName))
+	if (!Attacker.IsUnitAffectedByEffectName('PsiPP_MindMergeEffect'))
 	{
 		return;
 	}
@@ -135,7 +135,7 @@ function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGa
 		return 0;
 	}
 
-	if (!Attacker.IsUnitAffectedByEffectName(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_EffectName))
+	if (!Attacker.IsUnitAffectedByEffectName('PsiPP_MindMergeEffect'))
 	{
 		return 0;
 	}
