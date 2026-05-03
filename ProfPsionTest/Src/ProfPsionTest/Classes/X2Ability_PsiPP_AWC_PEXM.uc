@@ -118,7 +118,7 @@ static function array<X2DataTemplate> CreateTemplates()
 // CHARGES : NONE
 // DAMAGE : NONE
 // VAR : PsiPP_KineticWave_Range_PEXM, PsiPP_KineticWave_Width_PEXM, PsiPP_KineticWave_DesorientChance_PEXM, PsiPP_KineticWave_DesorientNumTurn_PEXM, PsiPP_KineticWave_AP_Cost_PEXM, PsiPP_KineticWave_ConsumeAllPoints_PEXM, PsiPP_KineticWave_Cooldown_PEXM
-// NOTE : In a line, 10 range and 3 width. Use PsiOffence vs Defense for hit calc. 50% chance to desorient
+// NOTE : In a line, 10 range and 3 width. Use PsiOffence vs Defense for hit calc. 50% chance to disorient
 static function X2AbilityTemplate TR_PsiPP_KineticWave_PEXM()
 {
 	local X2AbilityTemplate                 Template;	
@@ -164,7 +164,7 @@ static function X2AbilityTemplate TR_PsiPP_KineticWave_PEXM()
 	KnockbackEffect.OnlyOnDeath = false;
 	Template.AddMultiTargetEffect(KnockbackEffect);
 
-	// Desorient effect
+	// disorient effect
 	DisorientedEffect = class'X2StatusEffects'.static.CreateDisorientedStatusEffect();
 	DisorientedEffect.iNumTurns = default.PsiPP_KineticWave_DesorientNumTurn_PEXM;
 	DisorientedEffect.ApplyChanceFn = PsiPP_KineticWave_DisorientChance_PEXM;

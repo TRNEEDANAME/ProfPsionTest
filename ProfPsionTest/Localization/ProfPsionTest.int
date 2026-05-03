@@ -49,9 +49,9 @@ NeuralNetworkEffectAcquiredString = "<XGParam:StrValue0/!UnitName/> is now part 
 ; The magic sauce that makes the displaying of units & value work
 [X2Effect_PsiPP_NeuralNetwork_Buff]
 NeuralNetworkName = "Neural Network"
-NeuralNetworkBuffDynamicDescription = "Number of Networked units: <font color='#9c568b'>{PsiPP_UnitCount}</font>.<br/>Each Networked unit grants <font color='#9c568b'>{PsiPP_PsiOffensePerUnit}</font> Psi Offense for a total bonus of <font color='#08861d'>{PsiPP_PsiOffenseTotal}</font>."
-NeuralNetworkBuffTier2Description = "Tier II: Dead Networked units provide +<font color='#9c568b'>{PsiPP_Tier2_PsiOffensePerDeadUnit}</font> Psi Offense, psionic abilities deal +<font color='#FF8800'>{PsiPP_Tier2_TotalDamage}</font> bonus damage.<br/>Number of dead units <font color='#9c568b'>{PsiPP_Tier2_DeadUnitCount}</font> for a total bonus of <font color='#08861d'>{PsiPP_Tier2_PsiOffenseTotal}</font>."
-NeuralNetworkBuffTier3Description = "Tier III: Each Networked unit provides reduce the cooldown of abilities by <font color='#9c568b'>{PsiPP_Tier3_CooldownReduction}</font>."
+NeuralNetworkBuffDynamicDescription = "Number of Networked units: <font color='#9c568b'>{PsiPP_UnitCount}</font>.<br/>Each Networked unit grants <font color='#9c568b'>{PsiPP_PsiOffensePerUnit}</font> Psi Offense for a total bonus of <font color='#FF8800'>{PsiPP_PsiOffenseTotal}</font>."
+NeuralNetworkBuffTier2Description = "Tier II: Dead Networked units provide +<font color='#9c568b'>{PsiPP_Tier2_PsiOffensePerDeadUnit}</font> Psi Offense, psionic abilities deal +<font color='#FF8800'>{PsiPP_Tier2_TotalDamage}</font> bonus damage (+<font color='9c568b'><Ability:PsiPP_NeuralNetworkTier2_DamageBuff_ABH/></font> for every <font color='#9c568b'><Ability:PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits_ABH/></font> units).<br/>Number of dead units <font color='#9c568b'>{PsiPP_Tier2_DeadUnitCount}</font> for a total bonus of <font color='#08861d'>{PsiPP_Tier2_PsiOffenseTotal}</font>."
+NeuralNetworkBuffTier3Description = "Tier III: For every <font color='#9c568b'><Ability:PsiPP_NeuralNetworkTier3_AmountUnitsCooldownReduction_ABH/></font> networked unit, the cooldown of abilities is reduced by <font color='#9c568b'>{PsiPP_Tier3_CooldownReduction}</font>."
 
 [X2Effect_PsiPP_HiveMind]
 FriendlyName = "Hive Mind"

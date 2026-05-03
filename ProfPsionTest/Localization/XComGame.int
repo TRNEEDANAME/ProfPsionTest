@@ -131,6 +131,11 @@ strCharacterName="Psi Zombie"
 strCharacterName="Psi Zombie"
 
 ; - Ability Templates -
+;LocFriendlyName       ;Primary label for ability
+;LocLongDescription    ;Text @ bottom of promotion screen & top of promotion help screen & in perk list (& in F1 for non-passives)
+;LocHelpText           ;Text above ability when confirming activation in command HUD (& in F1 for passives)
+;LocPromotionPopupText ;Text @ bottom of promotion help screen
+;LocFlyOverText        ;Shown in tactical layer flyover text when the ability is activated.
 
 ; ======================================================
 ; =================== SQUADDIE =========================
@@ -146,7 +151,7 @@ LocPromotionPopupText = "Gain a quarter of Psi Offense as Will, the ability is p
 LocFriendlyName = "The Gift"
 LocHelpText = "The <Ability:ClassName/> connects units to its Network by using its abilities, improving Psi and granting additional bonuses as they level."
 LocLongDescription = "The <Ability:ClassName/> connects units to a Psionic Network when using certain abilities on them. The bonuses gained from this increase with experience. Most abilities scale either with Psi Amp tier, or the amount of networked units."
-LocPromotionPopupText = "<font color='#CA7200'>LEVEL I</font> (gained at <Ability:RANKNAME1/> rank [1])<br/><Bullet/>Using a Psionic ability on either an enemy or an ally connects them to your Network, unless otherwise stated.<br/><Bullet/> Networked units grant the Psi-Specialist <font color='#08861d'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi while connected.<br/><br/><font color='#CA7200'>LEVEL II</font> (gained at <Ability:RANKNAME3/> rank [3])<br/><Bullet/> Units that die while Networked grant the Psi-Specialist <font color='#08861d'><Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/></font> Psi for the rest of the mission.<br/><Bullet/> Every <font color='#08861d'><Ability:PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits_ABH/></font> Networked units grant +<font color='#08861d'><Ability:PsiPP_NeuralNetworkTier2_DamageBuff_ABH/></font> ability damage.<br/><br/><font color='#CA7200'>LEVEL III</font> (gained at <Ability:RANKNAME6/> rank [6])<br/><Bullet/> Networked units grant the Psi-Specialist <font color='#08861d'><Ability:PsiPP_NeuralNetworkTier3_PsiBuff_ABH/></font> Psi while connected.<br/><Bullet/> At the start of turn, cooldowns decrease by an additional turn for every <font color='#08861d'><Ability:PsiPP_NeuralNetworkTier3_AmountUnitsCooldownReduction_ABH/></font> Networked units."
+LocPromotionPopupText = "<font color='#CA7200'>LEVEL I</font> (gained at <Ability:RANKNAME1/> rank [1])<br/><Bullet/>Using a Psionic ability on either an enemy or an ally connects them to your Network, unless otherwise stated.<br/><Bullet/> Networked units grant the Psi-Specialist <font color='#08861d'><Ability:PsiPP_NeuralNetworkTier1_PsiBuff_ABH/></font> Psi while connected.<br/><br/><font color='#CA7200'>LEVEL II</font> (gained at <Ability:RANKNAME3/> rank [3])<br/><Bullet/> Units that die while Networked grant the Psi-Specialist <font color='#08861d'><Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/></font> Psi for the rest of the mission.<br/><Bullet/> Every <font color='#08861d'><Ability:PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits_ABH/></font> Networked units grant +<font color='#08861d'><Ability:PsiPP_NeuralNetworkTier2_DamageBuff_ABH/></font> ability damage.<br/><br/><font color='#CA7200'>LEVEL III</font> (gained at <Ability:RANKNAME6/> rank [6])<br/><Bullet/> Networked units grant the <Ability:ClassName/> <font color='#08861d'><Ability:PsiPP_NeuralNetworkTier3_PsiBuff_ABH/></font> Psi while connected.<br/><Bullet/> At the start of turn, cooldowns decrease by an additional turn for every <font color='#08861d'><Ability:PsiPP_NeuralNetworkTier3_AmountUnitsCooldownReduction_ABH/></font> Networked units."
 
 [PsiPP_Soulburn X2AbilityTemplate]
 LocFriendlyName = "Soulburn"
@@ -157,14 +162,14 @@ LocPromotionPopupText = "Deals <font color='#06c90d'><Ability:PsiPP_SoulBurn_Dam
 [PsiPP_VoidCall X2AbilityTemplate]
 LocFriendlyName = "Void Call"
 LocHelpText = "Disorient an enemy, with a chance to Stun or Panic them"
-LocLongDescription = "Disorient an enemy, with a chance for additional effects, including stun and panic."
+LocLongDescription = "Void Call is guaranteed to hit and Disorient.<br/>The chance to Stun is <font color='#b761df'>Psi - (Enemy's Will/2)</font>. Chance to Panic is <font color='#b761df'>Psi - Enemy's Will</font>.<br/><Ability:PsiPP_VoidCall_AP_Cost_ABH/>, <Ability:PsiPP_VoidCall_ConsumeAllPoints_ABH/>, <Ability:PsiPP_VoidCall_Cooldown_ABH/>."
 LocPromotionPopupText = "Void Call is guaranteed to hit and Disorient.<br/>The chance to Stun is <font color='#b761df'>Psi - (Enemy's Will/2)</font>. Chance to Panic is <font color='#b761df'>Psi - Enemy's Will</font>.<br/><Ability:PsiPP_VoidCall_AP_Cost_ABH/>, <Ability:PsiPP_VoidCall_ConsumeAllPoints_ABH/>, <Ability:PsiPP_VoidCall_Cooldown_ABH/>."
 
 [PsiPP_MindMerge X2AbilityTemplate]
 LocFriendlyName = "Mind Merge"
 LocHelpText = "Join minds with an ally, improving their aim by <font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_CV_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_MG_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_BM_ABH/></font> and Crit Chance by <font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_CV_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_MG_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_BM_ABH/></font>.<br/>Shield scales with Psi Amp tier, granting <font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_CV_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_MG_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_BM_ABH/></font> Shield Health."
 LocLongDescription = "Join minds with an ally, improving their aim by <font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_CV_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_MG_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_BM_ABH/></font> and Crit Chance by <font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_CV_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_MG_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_BM_ABH/></font>.<br/>Shield scales with Psi Amp tier, granting <font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_CV_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_MG_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_BM_ABH/></font> Shield Health."
-LocPromotionPopupText = "Improves the ally's Aim by <font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_CV_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_MG_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_BM_ABH/></font> and Crit Chance by <font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_CV_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_MG_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_BM_ABH/></font>.<br/>Shield scales with Psi Amp tier, granting <font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_CV_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_MG_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_BM_ABH/></font> Shield Health. <Bullet/> If the Psi-Specialist dies or is knocked Unconscious, the Merged ally is also knocked Unconscious.<br/>Being Stunned or Disoriented cancels the Merge with no negative effects.<br/><Ability:PsiPP_MindMerge_AP_Cost_ABH/>, <Ability:PsiPP_MindMerge_ConsumeAllPoints_ABH/>, <Ability:PsiPP_MindMerge_Cooldown_ABH/>. Cooldown starts once the Merge is canceled. Ally only remains Networked while the Merge is active, once canceled the ally <font color='#08861d'>will not be Networked</font>."
+LocPromotionPopupText = "Improves the ally's Aim by <font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_CV_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_MG_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_BM_ABH/></font> and Crit Chance by <font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_CV_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_MG_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_BM_ABH/></font>.<br/>Shield scales with Psi Amp tier, granting <font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_CV_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_MG_ABH/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_BM_ABH/></font> Shield Health. <Bullet/> If the <Ability:ClassName/> dies or is knocked Unconscious, the Merged ally is also knocked Unconscious.<br/>Being Stunned or Disoriented cancels the Merge with no negative effects.<br/><Ability:PsiPP_MindMerge_AP_Cost_ABH/>, <Ability:PsiPP_MindMerge_ConsumeAllPoints_ABH/>, <Ability:PsiPP_MindMerge_Cooldown_ABH/>. Cooldown starts once the Merge is canceled. Ally only remains Networked while the Merge is active, once canceled the ally <font color='#08861d'>will not be Networked</font>."
 
 [PsiPP_MindMerge_SeverConnection X2AbilityTemplate]
 LocFriendlyName = "Sever Connection"
@@ -263,7 +268,7 @@ LocPromotionPopupText = "Gain Turn Undead and Raise Undead"
 [PsiPP_Stasis X2AbilityTemplate]
 LocFriendlyName = "Stasis"
 LocHelpText = "Target unit becomes untargetable but cannot act"
-LocLongDescription = "Completely stuns the target for <font color='#06c90d'><Ability:PsiPP_Stasis_TurnForEffect_ABH/></font> turn, but renders them immune to any damage or attack, as in Vanilla. Unlike Vanilla, it can be targeted on allies or the Psi-Specialist themselves as standard.<br/><Ability:PsiPP_Stasis_AP_Cost/>, <Ability:PsiPP_Stasis_ConsumeAllPoints_ABH/>, it has a <Ability:PsiPP_Stasis_Cooldown_ABH/>."
+LocLongDescription = "Completely stuns the target for <font color='#06c90d'><Ability:PsiPP_Stasis_TurnForEffect_ABH/></font> turn, but renders them immune to any damage or attack, as in Vanilla. Unlike Vanilla, it can be targeted on allies or the <Ability:ClassName/> themselves as standard.<br/><Ability:PsiPP_Stasis_AP_Cost/>, <Ability:PsiPP_Stasis_ConsumeAllPoints_ABH/>, it has a <Ability:PsiPP_Stasis_Cooldown_ABH/>."
 LocPromotionPopupText = "Make a unit untargetable but unable to act"
 
 [PsiPP_MindControl X2AbilityTemplate]
@@ -291,7 +296,7 @@ LocPromotionPopupText = "Disorient an enemy, with a chance for additional effect
 [PsiPP_HiveMind X2AbilityTemplate]
 LocFriendlyName = "Hive Mind"
 LocHelpText = "Every Networked unit grants the Mind Merged ally <font color='#06c90d'><Ability:PsiPP_HiveMind_OffenseBoost_ABH/></font> additional Aim and <font color='#06c90d'><Ability:PsiPP_HiveMind_CritBoost_ABH/></font> additional Crit. Additionally every <font color='#06c90d'><Ability:PsiPP_HiveMind_AmountUnitDamageIncrease_ABH/></font Networked units grant the ally <font color='#06c90d'><Ability:PsiPP_HiveMind_DamageIncrease_ABH/></font> additional damage.<br/> The Mind Merged ally counts as a Networked unit for this perk's bonuses."
-LocLongDescription = "Every Networked unit grants the Mind Merged ally <font color='#06c90d'><Ability:PsiPP_HiveMind_OffenseBoost_ABH/></font> additional Aim and <font color='#06c90d'><Ability:PsiPP_HiveMind_CritBoost_ABH/></font> additional Crit. Additionally every <font color='#06c90d'><Ability:PsiPP_HiveMind_AmountUnitDamageIncrease_ABH/></font Networked units grant the ally <font color='#06c90d'><Ability:PsiPP_HiveMind_DamageIncrease_ABH/></font> additional damage.<br/> The Mind Merged ally counts as a Networked unit for this perk's bonuses."
+LocLongDescription = "Every Networked unit grants the Mind Merged ally <font color='#06c90d'><Ability:PsiPP_HiveMind_OffenseBoost_ABH/></font> additional Aim and <font color='#06c90d'><Ability:PsiPP_HiveMind_CritBoost_ABH/></font> additional Crit. Additionally every <font color='#06c90d'><Ability:PsiPP_HiveMind_AmountUnitDamageIncrease_ABH/></font> Networked units grant the ally <font color='#06c90d'><Ability:PsiPP_HiveMind_DamageIncrease_ABH/></font> additional damage.<br/> The Mind Merged ally counts as a Networked unit for this perk's bonuses."
 LocPromotionPopupText = "Network units to improve Mind Merge's benefits"
 
 ; ======================================================
@@ -301,14 +306,14 @@ LocPromotionPopupText = "Network units to improve Mind Merge's benefits"
 [PsiPP_EmbraceVoid X2AbilityTemplate]
 LocFriendlyName = "Embrace The Void"
 LocHelpText = "Reset the cooldown of all Psi abilities. The next Psi ability is a free action, and no Psi ability is turn ending"
-LocLongDescription = "Reset the cooldown of all Psi abilities. The next Psi ability is a free action, and no Psi ability is turn ending. At the start of your next turn, the Psi-Specialist is Stunned for 2 Actions.<br/><Ability:PsiPP_EmbraceVoid_AP_Cost_ABH/>, <font color='#06c90d'><Ability:PsiPP_EmbraceVoid_NumOfCharge_ABH/></font> charges per mission."
+LocLongDescription = "Reset the cooldown of all Psi abilities. The next Psi ability is a free action, and no Psi ability is turn ending. At the start of your next turn, the <Ability:ClassName/> is Stunned for 2 Actions.<br/><Ability:PsiPP_EmbraceVoid_AP_Cost_ABH/>, <font color='#06c90d'><Ability:PsiPP_EmbraceVoid_NumOfCharge_ABH/></font> charges per mission."
 LocPromotionPopupText = "Reset the cooldown of all Psi abilities. The next Psi ability is a free action, and no Psi ability is turn ending"
 
 [PsiPP_GreaterMindMerge X2AbilityTemplate]
 LocFriendlyName = "Greater Mind Merge"
-LocHelpText = "Grant Mind Merge benefits to all allies for a turn, including those granted by perks. At the start of their next turn, the Psi-Specialist is Stunned for 2 actions."
-LocLongDescription = "Grant Mind Merge benefits to all allies for a turn, including those granted by perks. At the start of their next turn, the Psi-Specialist is Stunned for 2 actions.<br/><Ability:PsiPP_GreaterMindMerge_AP_Cost_ABH/>, <Ability:PsiPP_GreaterMindMerge_ConsumeAllPoints_ABH/>, <font color='#06c90d'><Ability:PsiPP_GreaterMindMerge_NumOfCharge_ABH/></font> charge(s) per mission. <font color='#06c90d'>Does not Network allies</font>."
-LocPromotionPopupText = "Grant Mind Merge benefits to all allies for a turn, including those granted by perks. At the start of their next turn, the Psi-Specialist is Stunned for 2 actions."
+LocHelpText = "Grant Mind Merge benefits to all allies for a turn, including those granted by perks. At the start of their next turn, the <Ability:ClassName/> is Stunned for 2 actions."
+LocLongDescription = "Grant Mind Merge benefits to all allies for a turn, including those granted by perks. At the start of their next turn, the <Ability:ClassName/> is Stunned for 2 actions.<br/><Ability:PsiPP_GreaterMindMerge_AP_Cost_ABH/>, <Ability:PsiPP_GreaterMindMerge_ConsumeAllPoints_ABH/>, <font color='#06c90d'><Ability:PsiPP_GreaterMindMerge_NumOfCharge_ABH/></font> charge(s) per mission. <font color='#06c90d'>Does not Network allies</font>."
+LocPromotionPopupText = "Grant Mind Merge benefits to all allies for a turn, including those granted by perks. At the start of their next turn, the <Ability:ClassName/> is Stunned for 2 actions."
 
 [PsiPP_PowerOfMany X2AbilityTemplate]
 LocFriendlyName = "Power Of Many"
@@ -323,9 +328,9 @@ LocPromotionPopupText = "Perform a Psionic attack that hits harder with more Net
 
 [PsiPP_KineticWave X2AbilityTemplate]
 LocFriendlyName = "Kinetic Wave"
-LocHelpText = "Project a wave of energy that has a chance of knocking back enemies and desorienting them"
+LocHelpText = "Project a wave of energy that has a chance of knocking back enemies and disorienting them"
 LocLongDescription = "Project a wide wave of Psionic energy that knocks back enemies, dealing no environmental damage but having a <font color='#CA7200'><Ability:PsiPP_KineticWave_DesorientChance/> </font>% chance to Disorient affected enemies.<br/><Ability:PsiPP_KineticWave_AP_Cost_ABH/>, <Ability:PsiPP_KineticWave_ConsumeAllPoints_ABH/>, it has a <Ability:PsiPP_KineticWave_Cooldown_ABH/>."
-LocPromotionPopupText = "Project a wave of energy that has a   chance of knocking back enemies and desorienting them"
+LocPromotionPopupText = "Project a wave of energy that has a   chance of knocking back enemies and disorienting them"
 
 [PsiPP_Pillar X2AbilityTemplate]
 LocFriendlyName = "Pillar"
@@ -378,13 +383,13 @@ LocPromotionPopupText = "Hunker Down provides temporary bonuses"
 [PsiPP_ControlledOutburst X2AbilityTemplate]
 LocFriendlyName = "Controlled Outburst"
 LocHelpText = "Send an enemy into a Berserk state"
-LocLongDescription = "The target enemy is sent Berserk for <font color='#06c90d'><Ability:PsiPP_ControlledOutburst_Turn_ABH/></font> turns, without any Aim Penalties. Will succeed based on <font color='#06c90d'>Psi-Specialist's Psi vs (Enemy's Will + Psi)</font>.<br/><Ability:PsiPP_ControlledOutburst_AP_Cost_ABH/>, <Ability:PsiPP_ControlledOutburst_ConsumeAllPoints_ABH/>, it has a <Ability:PsiPP_ControlledOutburst_Cooldown_ABH/>."
+LocLongDescription = "The target enemy is sent Berserk for <font color='#06c90d'><Ability:PsiPP_ControlledOutburst_Turn_ABH/></font> turns, without any Aim Penalties. Will succeed based on <font color='#06c90d'><Ability:ClassName/>'s Psi vs (Enemy's Will + Psi)</font>.<br/><Ability:PsiPP_ControlledOutburst_AP_Cost_ABH/>, <Ability:PsiPP_ControlledOutburst_ConsumeAllPoints_ABH/>, it has a <Ability:PsiPP_ControlledOutburst_Cooldown_ABH/>."
 LocPromotionPopupText = "Send an enemy into a Berserk state"
 
 [PsiPP_Phoenix X2AbilityTemplate]
 LocFriendlyName = "Phoenix"
 LocHelpText = "Revive a Bleeding Out/Unconscious ally unit and heal them"
-LocLongDescription = "Target a bleeding out/unconscious ally and revive them, healing them for <font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Conv_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Mag_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Beam_ABH/></font> at the same time. If the Psi-Specialist has Restoration, the ally also gets <font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Conv_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Mag_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Beam_ABH/></font> Health Regen for <font color='#CA7200'><Ability:PsiPP_Restoration_NumTurnOfRegen_ABH/></font> turns.<Ability:PsiPP_Phoenix_AP_Cost_ABH/>, <Ability:PsiPP_Phoenix_ConsumeAllPoints_ABH/>, it has a <Ability:PsiPP_Phoenix_Cooldown_ABH/>."
+LocLongDescription = "Target a bleeding out/unconscious ally and revive them, healing them for <font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Conv_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Mag_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Beam_ABH/></font> at the same time. If the <Ability:ClassName/> has Restoration, the ally also gets <font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Conv_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Mag_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Beam_ABH/></font> Health Regen for <font color='#CA7200'><Ability:PsiPP_Restoration_NumTurnOfRegen_ABH/></font> turns.<Ability:PsiPP_Phoenix_AP_Cost_ABH/>, <Ability:PsiPP_Phoenix_ConsumeAllPoints_ABH/>, it has a <Ability:PsiPP_Phoenix_Cooldown_ABH/>."
 LocPromotionPopupText = "Revive a Bleeding Out/Unconscious ally unit and heal them"
 
 [PsiPP_MindBurst X2AbilityTemplate]
@@ -425,7 +430,7 @@ LocPromotionPopupText = "Void Call is guaranteed to hit and Disorient.<br/>The c
 LocFriendlyName = "Mind Merge (non networking)"
 LocHelpText = "Join minds with an ally, improving their stats and granting them a small shield"
 LocLongDescription = "Grant an ally improved aim and critical change, as well as ablative health."
-LocPromotionPopupText = "Improves the ally's Aim by <font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_CV_ABH_PEXM/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_MG_ABH_PEXM/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_BM_ABH_PEXM/></font> and Crit Chance by <font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_CV_ABH_PEXM/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_MG_ABH_PEXM/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_BM_ABH_PEXM/></font>.<br/>Shield scales with Psi Amp tier, granting <font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_CV_ABH_PEXM/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_MG_ABH_PEXM/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_BM_ABH_PEXM/></font> Shield Health. <Bullet/> If the Psi-Specialist dies or is knocked Unconscious, the Merged ally is also knocked Unconscious.<br/>Being Stunned or Disoriented cancels the Merge with no negative effects.<br/>Costs <font color='#08861d'><Ability:PsiPP_MindMerge_AP_Cost_ABH_PEXM/>, <font color='#08861d'><Ability:PsiPP_MindMerge_ConsumeAllPoints_ABH_PEXM/></font>, <font color='#08861d'><Ability:PsiPP_MindMerge_Cooldown_ABH_PEXM/></font> turn cooldown. Cooldown starts once the Merge is canceled."
+LocPromotionPopupText = "Improves the ally's Aim by <font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_CV_ABH_PEXM/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_MG_ABH_PEXM/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_OffenseBoost_BM_ABH_PEXM/></font> and Crit Chance by <font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_CV_ABH_PEXM/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_MG_ABH_PEXM/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_CritBoost_BM_ABH_PEXM/></font>.<br/>Shield scales with Psi Amp tier, granting <font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_CV_ABH_PEXM/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_MG_ABH_PEXM/></font>/<font color='#08861d'><Ability:PsiPP_MindMerge_ShieldHP_BM_ABH_PEXM/></font> Shield Health. <Bullet/> If the <Ability:ClassName/> dies or is knocked Unconscious, the Merged ally is also knocked Unconscious.<br/>Being Stunned or Disoriented cancels the Merge with no negative effects.<br/>Costs <font color='#08861d'><Ability:PsiPP_MindMerge_AP_Cost_ABH_PEXM/>, <font color='#08861d'><Ability:PsiPP_MindMerge_ConsumeAllPoints_ABH_PEXM/></font>, <font color='#08861d'><Ability:PsiPP_MindMerge_Cooldown_ABH_PEXM/></font> turn cooldown. Cooldown starts once the Merge is canceled."
 
 [PsiPP_MindMerge_SeverConnection_PEXM X2AbilityTemplate]
 LocFriendlyName = "Sever Connection PEXM (non networking)"
@@ -496,13 +501,13 @@ LocPromotionPopupText = "Gain Turn Undead and Raise Undead"
 [PsiPP_Stasis_PEXM X2AbilityTemplate]
 LocFriendlyName = "Stasis (non networking)"
 LocHelpText = "Target unit becomes untargetable but cannot act"
-LocLongDescription = "Completely stuns the target for <font color='#06c90d'>PsiPP_Stasis_TurnForEffect_ABH_PEXM</font> turn, but renders them immune to any damage or attack, as in Vanilla. Unlike Vanilla, it can be targeted on allies or the Psi-Specialist themselves as standard.<br/>Costs <font color='#CA7200'><Ability:PsiPP_Stasis_AP_Cost_PEXM/>, <font color='#CA7200'><Ability:PsiPP_Stasis_ConsumeAllPoints_ABH_PEXM/></font> <font color='#06c90d'><Ability:PsiPP_Stasis_Cooldown_ABH_PEXM/></font> turn cooldown. "
+LocLongDescription = "Completely stuns the target for <font color='#06c90d'>PsiPP_Stasis_TurnForEffect_ABH_PEXM</font> turn, but renders them immune to any damage or attack, as in Vanilla. Unlike Vanilla, it can be targeted on allies or the <Ability:ClassName/> themselves as standard.<br/>Costs <font color='#CA7200'><Ability:PsiPP_Stasis_AP_Cost_PEXM/>, <font color='#CA7200'><Ability:PsiPP_Stasis_ConsumeAllPoints_ABH_PEXM/></font> <font color='#06c90d'><Ability:PsiPP_Stasis_Cooldown_ABH_PEXM/></font> turn cooldown. "
 LocPromotionPopupText = "Make a unit untargetable but unable to act"
 
 [PsiPP_MindControl_PEXM X2AbilityTemplate]
 LocFriendlyName = "Mind Control (non networking)"
 LocHelpText = "Attempt to seize control of an enemy. If successful, the target immediately gets <font color='#06c90d'><Ability:PsiPP_MindControl_AmountMoveActionPointsGranted_ABH_PEXM/></font> Move-Only action point"
-LocLongDescription = "The chance of success is <font color='#06c90d'><Ability:PsiPP_MindControl_ChanceFormula_ABH_PEXM/></font>. If successful, the target immediately gets <font color='#06c90d'><Ability:PsiPP_MindControl_AmountMoveActionPointsGranted_ABH_PEXM/></font> Move-Only action point to reposition with. After that, it stays on XCOM's side for 3 turns with it's normal amount of actions.<br/>If unsuccessful, the mental strain of resisting the Psi-Specialist applies -20 Dodge, -20 Will and -10 Aim for 2 turns (loses the debuff at the start of it's next turn).<br/>Costs <font color='#CA7200'><Ability:PsiPP_MindControl_AP_Cost_ABH_PEXM/>, <font color='#CA7200'><Ability:PsiPP_MindControl_ConsumeAllPoints_ABH_PEXM/></font> <font color='#06c90d'><Ability:PsiPP_MindControl_Cooldown_ABH_PEXM/></font> turn cooldown."
+LocLongDescription = "The chance of success is <font color='#06c90d'><Ability:PsiPP_MindControl_ChanceFormula_ABH_PEXM/></font>. If successful, the target immediately gets <font color='#06c90d'><Ability:PsiPP_MindControl_AmountMoveActionPointsGranted_ABH_PEXM/></font> Move-Only action point to reposition with. After that, it stays on XCOM's side for 3 turns with it's normal amount of actions.<br/>If unsuccessful, the mental strain of resisting the <Ability:ClassName/> applies -20 Dodge, -20 Will and -10 Aim for 2 turns (loses the debuff at the start of it's next turn).<br/>Costs <font color='#CA7200'><Ability:PsiPP_MindControl_AP_Cost_ABH_PEXM/>, <font color='#CA7200'><Ability:PsiPP_MindControl_ConsumeAllPoints_ABH_PEXM/></font> <font color='#06c90d'><Ability:PsiPP_MindControl_Cooldown_ABH_PEXM/></font> turn cooldown."
 LocPromotionPopupText = "Attempt to seize control of an enemy. If successful, the target immediately gets <font color='#06c90d'><Ability:PsiPP_MindControl_AmountMoveActionPointsGranted_ABH_PEXM/></font> Move-Only action point"
 
 [PsiPP_SoulScorch_PEXM X2AbilityTemplate]
@@ -520,14 +525,14 @@ LocPromotionPopupText = "Disorient an enemy, with a chance for additional effect
 [PsiPP_EmbraceVoid_PEXM X2AbilityTemplate]
 LocFriendlyName = "Embrace The Void (non networking)"
 LocHelpText = "Reset the cooldown of all Psi abilities. The next Psi ability is a free action, and no Psi ability is turn ending"
-LocLongDescription = "Reset the cooldown of all Psi abilities. The next Psi ability is a free action, and no Psi ability is turn ending. At the start of your next turn, the Psi-Specialist is Stunned for 2 Actions.<br/>Costs <font color='#CA7200'><Ability:PsiPP_EmbraceVoid_AP_Cost_ABH_PEXM/>, <font color='#CA7200'><Ability:PsiPP_EmbraceVoid_NumOfCharge_ABH_PEXM/></font> charges per mission."
+LocLongDescription = "Reset the cooldown of all Psi abilities. The next Psi ability is a free action, and no Psi ability is turn ending. At the start of your next turn, the <Ability:ClassName/> is Stunned for 2 Actions.<br/>Costs <font color='#CA7200'><Ability:PsiPP_EmbraceVoid_AP_Cost_ABH_PEXM/>, <font color='#CA7200'><Ability:PsiPP_EmbraceVoid_NumOfCharge_ABH_PEXM/></font> charges per mission."
 LocPromotionPopupText = "Reset the cooldown of all Psi abilities. The next Psi ability is a free action, and no Psi ability is turn ending"
 
 [PsiPP_GreaterMindMerge_PEXM X2AbilityTemplate]
 LocFriendlyName = "Greater Mind Merge (non networking)"
-LocHelpText = "Grant Mind Merge benefits to all allies for a turn, including those granted by perks. At the start of their next turn, the Psi-Specialist is Stunned for 2 actions."
-LocLongDescription = "Grant Mind Merge benefits to all allies for a turn, including those granted by perks. At the start of their next turn, the Psi-Specialist is Stunned for 2 actions.<br/>Costs <font color='#CA7200'><Ability:PsiPP_GreaterMindMerge_AP_Cost_ABH_PEXM/>, <font color='#CA7200'><Ability:PsiPP_GreaterMindMerge_ConsumeAllPoints_ABH_PEXM/></font>, <font color='#CA7200'><Ability:PsiPP_GreaterMindMerge_NumOfCharge_ABH_PEXM/></font> charge(s) per mission."
-LocPromotionPopupText = "Grant Mind Merge benefits to all allies for a turn, including those granted by perks. At the start of their next turn, the Psi-Specialist is Stunned for 2 actions."
+LocHelpText = "Grant Mind Merge benefits to all allies for a turn, including those granted by perks. At the start of their next turn, the <Ability:ClassName/> is Stunned for 2 actions."
+LocLongDescription = "Grant Mind Merge benefits to all allies for a turn, including those granted by perks. At the start of their next turn, the <Ability:ClassName/> is Stunned for 2 actions.<br/>Costs <font color='#CA7200'><Ability:PsiPP_GreaterMindMerge_AP_Cost_ABH_PEXM/>, <font color='#CA7200'><Ability:PsiPP_GreaterMindMerge_ConsumeAllPoints_ABH_PEXM/></font>, <font color='#CA7200'><Ability:PsiPP_GreaterMindMerge_NumOfCharge_ABH_PEXM/></font> charge(s) per mission."
+LocPromotionPopupText = "Grant Mind Merge benefits to all allies for a turn, including those granted by perks. At the start of their next turn, the <Ability:ClassName/> is Stunned for 2 actions."
 
 ; ======================================================
 ; ======================= AWC ==========================
@@ -535,9 +540,9 @@ LocPromotionPopupText = "Grant Mind Merge benefits to all allies for a turn, inc
 
 [PsiPP_KineticWave_PEXM X2AbilityTemplate]
 LocFriendlyName = "Kinetic Wave (non networking)"
-LocHelpText = "Project a wave of energy that has a chance of knocking back enemies and desorienting them"
+LocHelpText = "Project a wave of energy that has a chance of knocking back enemies and disorienting them"
 LocLongDescription = "Project a wide wave of Psionic energy that knocks back enemies, dealing no environmental damage but having a <font color='#CA7200'><Ability:PsiPP_KineticWave_DesorientChance_PEXM/> </font>% chance to Disorient affected enemies.<br/>Costs <font color='#CA7200'><Ability:PsiPP_KineticWave_AP_Cost_ABH_PEXM/>, <font color='#CA7200'><Ability:PsiPP_KineticWave_ConsumeAllPoints_ABH_PEXM/></font> <font color='#06c90d'><Ability:PsiPP_KineticWave_Cooldown_ABH_PEXM/></font> turn cooldown."
-LocPromotionPopupText = "Project a wave of energy that has a chance of knocking back enemies and desorienting them"
+LocPromotionPopupText = "Project a wave of energy that has a chance of knocking back enemies and disorienting them"
 
 [PsiPP_Pillar_PEXM X2AbilityTemplate]
 LocFriendlyName = "Pillar (non networking)"
@@ -596,7 +601,7 @@ LocPromotionPopupText = "Send an enemy into a Berserk state"
 [PsiPP_Phoenix_PEXM X2AbilityTemplate]
 LocFriendlyName = "Phoenix (non networking)"
 LocHelpText = "Revive a Bleeding Out/Unconscious ally unit and heal them"
-LocLongDescription = "Target a bleeding out/unconscious ally and revive them, healing them for <font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Conv_ABH_PEXM/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Mag_ABH_PEXM/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Beam_ABH_PEXM/></font> at the same time. If the Psi-Specialist has Restoration, the ally also gets <font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Conv_ABH_PEXM/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Mag_ABH_PEXM/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Beam_ABH_PEXM/></font> Health Regen for <font color='#CA7200'><Ability:PsiPP_Restoration_NumTurnOfRegen_ABH_PEXM/></font> turns.<Ability:PsiPP_Phoenix_AP_Cost_ABH_PEXM/>, <font color='#CA7200'><Ability:PsiPP_Phoenix_ConsumeAllPoints_ABH_PEXM/></font> <font color='#06c90d'><Ability:PsiPP_Phoenix_Cooldown_ABH_PEXM/></font> turn cooldown. "
+LocLongDescription = "Target a bleeding out/unconscious ally and revive them, healing them for <font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Conv_ABH_PEXM/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Mag_ABH_PEXM/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Beam_ABH_PEXM/></font> at the same time. If the <Ability:ClassName/> has Restoration, the ally also gets <font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Conv_ABH_PEXM/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Mag_ABH_PEXM/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Beam_ABH_PEXM/></font> Health Regen for <font color='#CA7200'><Ability:PsiPP_Restoration_NumTurnOfRegen_ABH_PEXM/></font> turns.<Ability:PsiPP_Phoenix_AP_Cost_ABH_PEXM/>, <font color='#CA7200'><Ability:PsiPP_Phoenix_ConsumeAllPoints_ABH_PEXM/></font> <font color='#06c90d'><Ability:PsiPP_Phoenix_Cooldown_ABH_PEXM/></font> turn cooldown. "
 LocPromotionPopupText = "Revive a Bleeding Out/Unconscious ally unit and heal them"
 
 [PsiPP_MindBurst_PEXM X2AbilityTemplate]

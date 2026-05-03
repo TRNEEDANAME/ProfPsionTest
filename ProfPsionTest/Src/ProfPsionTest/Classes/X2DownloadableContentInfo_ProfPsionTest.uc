@@ -491,12 +491,16 @@ static private function bool HandleProficiencyTag(name TagText, out string OutSt
 	switch (TagText)
 	{
 		case 'PsiPP_NeuralNetwork_NumOfUnits_ABH': OutString = string(GetNeuralNetworkUnitCount(SourceUnit)); return true;
-		case 'PsiPP_NeuralNetwork_TotalPsiBuff_ABH': OutString = string(class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetConnectedPsiBonusForUnit(SourceUnit)); return true;
 		case 'PsiPP_NeuralNetwork_PerUnitPsiBuff_ABH': OutString = string(class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetPerUnitPsiBonusForUnit(SourceUnit)); return true;
+		case 'PsiPP_NeuralNetwork_TotalPsiBuff_ABH': OutString = string(class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetConnectedPsiBonusForUnit(SourceUnit)); return true;
+		
 		case 'PsiPP_NeuralNetworkTier1_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier1_PsiBuff); return true;
 		case 'PsiPP_NeuralNetworkTier2_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff); return true;
-		case 'PsiPP_NeuralNetworkTier2_TotalDamage_ABH': OutString = GetNeuralNetworkTier2TotalDamageString(SourceUnit); return true;
+		
 		case 'PsiPP_NeuralNetworkTier2_DamageBuff_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuff); return true;
+		case 'PsiPP_NeuralNetworkTier2_TotalDamage_ABH': OutString = GetNeuralNetworkTier2TotalDamageString(SourceUnit); return true;
+		case 'PsiPP_Tier2_DeadUnitCount_ABH': OutString = string(GetDeadNeuralNetworkUnitCount(SourceUnit)); return true;
+		case 'PsiPP_Tier2_PsiOffenseTotal_ABH': OutString = string(GetDeadNeuralNetworkUnitCount(SourceUnit) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff); return true;
 		case 'PsiPP_NeuralNetworkTier2_Line_ABH':
 			if (bUnitHasAbility_ProfT2)
 			{
@@ -519,12 +523,11 @@ static private function bool HandleProficiencyTag(name TagText, out string OutSt
 			}
 			OutString = "";
 			return true;
-		case 'PsiPP_ProfTier2_BonusDamage_ABH': OutString = GetProficiencyTier2BonusDamageString(SourceUnit); return true;
+		case 'PsiPP_NeuralNetworkTier2_BonusDamage_ABH': OutString = GetProficiencyTier2BonusDamageString(SourceUnit); return true;
 		case 'PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits); return true;
-		case 'PsiPP_ProfTier3_HasAbility_ABH': OutString = bUnitHasAbility_ProfT3 ? default.bUnitHasAbility_ProfT3_True : default.bUnitHasAbility_ProfT3_False; return true;
+		
 		case 'PsiPP_NeuralNetworkTier3_CooldownReduction_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_CooldownReduction); return true;
 		case 'PsiPP_NeuralNetworkTier3_AmountUnitsCooldownReduction_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_AmountUnitsCooldownReduction); return true;
-		case 'PsiPP_ProfTier3_PsiOffenseBuff_ABH': OutString = string(class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetConnectedPsiBonusForUnit(SourceUnit)); return true;
 		case 'PsiPP_ShieldedMind_PsiAsWill_ABH': OutString = GetShieldedMindPsiAsWillString(SourceUnit); return true;
 		default: return false;
 	}
@@ -618,8 +621,8 @@ static private function bool HandleCorporalTag(name TagText, out string OutStrin
 		case 'PsiPP_SmotheringFog_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_AP_Cost); return true;
 		case 'PsiPP_SmotheringFog_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_Cooldown); return true;
 		case 'PsiPP_SmotheringFog_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
-		case 'PsiPP_SmotheringFog_DodgeReduction_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_DodgeReduction * 100); return true;
-		case 'PsiPP_SmotheringFog_DefenseReduction_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_DefenseReduction * 100); return true;
+		case 'PsiPP_SmotheringFog_DodgeReduction_ABH': OutString = TruncateFloat(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_DodgeReduction * 100); return true;
+		case 'PsiPP_SmotheringFog_DefenseReduction_ABH': OutString = TruncateFloat(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_DefenseReduction * 100); return true;
 
 		case 'PsiPP_Restoration_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_AP_Cost); return true;
 		case 'PsiPP_Restoration_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_Cooldown); return true;
@@ -1040,6 +1043,42 @@ static function X2GameplayMutatorTemplate CreateFakeTemplateNamed(name FakeName)
 //! ===============================================
 //! ============= HELPER FUNCTIONS ================
 //! ===============================================
+
+static function string TruncateFloat(float value)
+{
+	local string FloatString, TempString;
+	local int i;
+	local float TempFloat, TestFloat;
+
+	TempFloat = value;
+	for (i=0; i < 2; i++)
+	{
+		TempFloat *= 10.0;
+	}
+	TempFloat = Round(TempFloat);
+	for (i=0; i < 2; i++)
+	{
+		TempFloat /= 10.0;
+	}
+
+	TempString = string(TempFloat);
+	for (i = InStr(TempString, ".") + 1; i < Len(TempString) ; i++)
+	{
+		FloatString = Left(TempString, i);
+		TestFloat = float(FloatString);
+		if (TempFloat ~= TestFloat)
+		{
+			break;
+		}
+	}
+
+	if (Right(FloatString, 1) == ".")
+	{
+		FloatString $= "0";
+	}
+
+	return FloatString;
+}
 
 static private function XComGameState_Unit ResolveAbilitySourceUnit(Object ParseObj, Object StrategyParseObj)
 {

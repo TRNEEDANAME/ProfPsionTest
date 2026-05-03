@@ -94,7 +94,8 @@ function GetToHitModifiers(XComGameState_Effect EffectState, XComGameState_Unit 
 		return;
 	}
 
-	if (!Attacker.IsUnitAffectedByEffectName('PsiPP_MindMergeEffect'))
+	if (!Attacker.IsUnitAffectedByEffectName('PsiPP_MindMergeEffect_Tether')
+		&& !Attacker.IsUnitAffectedByEffectName('PsiPP_MindMergeEffect_Tether_PEXM'))
 	{
 		return;
 	}
@@ -135,7 +136,8 @@ function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGa
 		return 0;
 	}
 
-	if (!Attacker.IsUnitAffectedByEffectName('PsiPP_MindMergeEffect'))
+	if (!Attacker.IsUnitAffectedByEffectName('PsiPP_MindMergeEffect_Tether')
+		&& !Attacker.IsUnitAffectedByEffectName('PsiPP_MindMergeEffect_Tether_PEXM'))
 	{
 		return 0;
 	}
@@ -150,26 +152,25 @@ function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGa
 		return 0;
 	}
 
-	if (EffectState != none)
-	{
-		CasterRef = EffectState.ApplyEffectParameters.SourceStateObjectRef;
-		class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedRefs);
-		NetworkSize = NetworkedRefs.Length;
-		PsiPP_HiveMind_DamageIncrease_Effect = (NetworkSize / class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AmountUnitDamageIncrease) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease;
-
-		if (PsiPP_HiveMind_DamageIncrease_Effect > 0)
-		{
-			return PsiPP_HiveMind_DamageIncrease_Effect;
-		}
-	}
-
 	Attacker.GetUnitValue(default.HiveMindDamageBonusValueName, DamageBonusValue);
 	if (DamageBonusValue.fValue <= 0)
 	{
+		if (EffectState != none)
+		{
+			CasterRef = EffectState.ApplyEffectParameters.SourceStateObjectRef;
+			class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedRefs);
+			NetworkSize = NetworkedRefs.Length;
+			PsiPP_HiveMind_DamageIncrease_Effect = (NetworkSize / class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AmountUnitDamageIncrease) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease;
+			if (PsiPP_HiveMind_DamageIncrease_Effect > 0)
+			{
+				return PsiPP_HiveMind_DamageIncrease_Effect;
+			}
+		}
+
 		return 0;
 	}
 
-	return PsiPP_HiveMind_DamageIncrease_Effect;
+	return int(DamageBonusValue.fValue);
 }
 
 defaultproperties

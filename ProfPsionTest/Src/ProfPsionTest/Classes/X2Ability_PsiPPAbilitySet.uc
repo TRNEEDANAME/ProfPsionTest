@@ -718,7 +718,7 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
 
-	// Desorient effect
+	// disorient effect
 	DisorientedEffect = class'X2StatusEffects'.static.CreateDisorientedStatusEffect();
 	DisorientedEffect.iNumTurns = default.PsiPP_VoidCall_Desorient_NumTurns;
 	DisorientedEffect.DamageTypes.AddItem('Psi');
@@ -778,12 +778,18 @@ function name TR_PsiPP_VoidCall_StunChance(const out EffectAppliedData ApplyEffe
 {
 	//  this mimics the panic hit roll without actually BEING the panic hit roll
 	local XComGameState_Unit TargetUnit;
+	local XComGameState_Unit SourceUnit;
 	local int AttackVal, DefendVal, TargetRoll, RandRoll;
 
 	TargetUnit = XComGameState_Unit(kNewTargetState);
 	if( TargetUnit != none )
 	{
-		AttackVal = TargetUnit.GetCurrentStat(eStat_PsiOffense);
+		SourceUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+		if( SourceUnit == none )
+		{
+			return 'AA_EffectChanceFailed';
+		}
+		AttackVal = SourceUnit.GetCurrentStat(eStat_PsiOffense);
 		DefendVal = TargetUnit.GetCurrentStat(eStat_Will);
 		DefendVal = DefendVal / 2;
 		TargetRoll = AttackVal - DefendVal;
@@ -801,6 +807,7 @@ function name TR_PsiPP_VoidCall_PanicChance(const out EffectAppliedData ApplyEff
 	//  this mimics the panic hit roll without actually BEING the panic hit roll
 	local XComGameState_Unit TargetUnit;
 	local name ImmuneName;
+	local XComGameState_Unit SourceUnit;
 	local int AttackVal, DefendVal, TargetRoll, RandRoll;
 
 	TargetUnit = XComGameState_Unit(kNewTargetState);
@@ -814,10 +821,14 @@ function name TR_PsiPP_VoidCall_PanicChance(const out EffectAppliedData ApplyEff
 			}
 		}
 
-		// Maths
-		AttackVal = TargetUnit.GetCurrentStat(eStat_PsiOffense);
+		// Maths: use SourceUnit's Psi and target's Will
+		SourceUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
+		if( SourceUnit == none )
+		{
+			return 'AA_EffectChanceFailed';
+		}
+		AttackVal = SourceUnit.GetCurrentStat(eStat_PsiOffense);
 		DefendVal = TargetUnit.GetCurrentStat(eStat_Will);
-		DefendVal = DefendVal / 2;
 		TargetRoll = AttackVal - DefendVal;
 		TargetRoll = Clamp(TargetRoll, 0, 100);
 		RandRoll = `SYNC_RAND_STATIC(100);

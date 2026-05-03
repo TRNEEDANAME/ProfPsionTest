@@ -100,12 +100,9 @@ function RegisterForEvents(XComGameState_Effect EffectGameState)
 
 static function EventListenerReturn UpdatePsiStatOnDeath(Object EventData, Object EventSource, XComGameState NewGameState, Name EventID, Object CallbackData)
 {
-    local XComGameStateHistory			History;
-    local XComGameState_Effect			EffectState;
     local XComGameState_Unit			DeadUnit;
 	local XComGameState_Unit			SourceUnit;
     local XComGameState_Unit			SourceUnitState;
-    local StateObjectReference			EffectRef;
 
     DeadUnit = XComGameState_Unit(EventData);
 	SourceUnit = XComGameState_Unit(CallbackData);
@@ -114,50 +111,21 @@ static function EventListenerReturn UpdatePsiStatOnDeath(Object EventData, Objec
         return ELR_NoInterrupt;
     }
 
-    History = `XCOMHISTORY;
-    foreach DeadUnit.AffectedByEffects(EffectRef)
+    if (SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier2') || SourceUnit.HasSoldierAbility('PsiPP_ProficiencyTier3'))
     {
-        EffectState = XComGameState_Effect(History.GetGameStateForObjectID(EffectRef.ObjectID));
-        if (EffectState != none
-            && !EffectState.bRemoved
-            && EffectState.GetX2Effect().EffectName == class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName
-            && EffectState.ApplyEffectParameters.SourceStateObjectRef.ObjectID == SourceUnit.ObjectID)
+        SourceUnitState = XComGameState_Unit(NewGameState.GetGameStateForObjectID(SourceUnit.ObjectID));
+        if (SourceUnitState == none)
         {
-            SourceUnitState = XComGameState_Unit(NewGameState.GetGameStateForObjectID(SourceUnit.ObjectID));
-            if (SourceUnitState == none)
-            {
-                SourceUnitState = XComGameState_Unit(NewGameState.ModifyStateObject(class'XComGameState_Unit', SourceUnit.ObjectID));
-            }
+            SourceUnitState = XComGameState_Unit(NewGameState.ModifyStateObject(class'XComGameState_Unit', SourceUnit.ObjectID));
+        }
 
-            if (SourceUnitState != none)
-            {
-                `XEVENTMGR.TriggerEvent(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_TriggerEventName, SourceUnitState, SourceUnitState, NewGameState);
-            }
-
-            break;
+        if (SourceUnitState != none)
+        {
+            `XEVENTMGR.TriggerEvent(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_PsiBuff_TriggerEventName, SourceUnitState, SourceUnitState, NewGameState);
         }
     }
 
 	return ELR_NoInterrupt;
-}
-
-function int GetDamageModifier(XComGameState_Effect EffectState, XComGameState_Unit Attacker, Damageable TargetDamageable, XComGameState_Ability AbilityState,
-                                const out EffectAppliedData AppliedData, const int CurrentDamage, X2Effect_ApplyWeaponDamage WeaponDamageEffect, optional XComGameState NewGameState)
-{
-    local int BonusDamageMod;
-    local XComGameState_Ability ResolvedAbilityState;
-
-    ResolvedAbilityState = PsiPP_ResolveAbilityState(AbilityState, AppliedData, NewGameState);
-
-    if (!PsiPP_IsEligibleDamageAbility(ResolvedAbilityState))
-    {
-        return 0;
-    }
-
-    BonusDamageMod = GetNetworkDamageBonus(Attacker, DamageMod);
-    PsiPP_ProfTier2_BonusDamage = BonusDamageMod;
-
-    return BonusDamageMod;
 }
 
 function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGameState_Unit Attacker, Damageable TargetDamageable, XComGameState_Ability AbilityState, const out EffectAppliedData AppliedData, const int CurrentDamage, optional XComGameState NewGameState)
