@@ -11,8 +11,8 @@
 class X2DownloadableContentInfo_ProfPsionTest extends X2DownloadableContentInfo;
 
 
-var localized string bConsumeAllPoints_True;
-var localized string bConsumeAllPoints_False;
+var localized string PsiPP_ConsumeAllPoints_True;
+var localized string PsiPP_ConsumeAllPoints_False;
 
 var localized string bBypassSustain_True;
 var localized string bBypassSustain_False;
@@ -23,8 +23,18 @@ var localized string bUnitHasAbility_ProfT3_False;
 var localized string bUnitHasAbility_ProfT2_True;
 var localized string bUnitHasAbility_ProfT2_False;
 
-var localized string bPreventTargetToTeleport_True;
-var localized string bPreventTargetToTeleport_False;
+var localized string PsiPP_PreventTargetTeleport_True;
+var localized string PsiPP_PreventTargetTeleport_False;
+var localized string PsiPP_NetworkTag;
+var localized string PsiPP_BypassSustainTag;
+
+var localized string PsiPP_APCostFormat_Start;
+var localized string PsiPP_APCostFormat_End;
+var localized string PsiPP_APCostFree;
+
+var localized string PsiPP_NoCooldown;
+var localized string PsiPP_CooldownFormat_Start;
+var localized string PsiPP_CooldownFormat_End;
 
 var config(PsiPPSkills) bool RemovePsiLab;
 
@@ -69,6 +79,295 @@ static event OnPostTemplatesCreated()
 	{
 		HunkerDownTemplate.PostActivationEvents.AddItem(RefocusEventName);
 	}
+
+	AppendBypassSustainLocalization(AbilityTemplateManager);
+	AppendNetworkLocalization(AbilityTemplateManager);
+}
+
+static function AppendNetworkLocalization(X2AbilityTemplateManager AbilityTemplateManager)
+{
+	local array<name> TemplateNames;
+	local X2AbilityTemplate AbilityTemplate;
+	local int Index;
+
+	if (AbilityTemplateManager == none)
+	{
+		return;
+	}
+
+	AddAbilityTemplateNames(TemplateNames);
+	AddAbilityTemplateNames_AWC(TemplateNames);
+
+	if (default.bPexMActive)
+	{
+		AddAbilityTemplateNames_PEXM(TemplateNames);
+		AddAbilityTemplateNames_AWC_PEXM(TemplateNames);
+	}
+
+	for (Index = 0; Index < TemplateNames.Length; ++Index)
+	{
+		AbilityTemplate = AbilityTemplateManager.FindAbilityTemplate(TemplateNames[Index]);
+		if (AbilityTemplate != none)
+		{
+			AppendNetworkedTextIfNeeded(AbilityTemplate);
+		}
+	}
+}
+
+static function AppendBypassSustainLocalization(X2AbilityTemplateManager AbilityTemplateManager)
+{
+	local array<name> TemplateNames;
+	local X2AbilityTemplate AbilityTemplate;
+	local int Index;
+
+	if (AbilityTemplateManager == none)
+	{
+		return;
+	}
+
+	AddAbilityTemplateNames(TemplateNames);
+	AddAbilityTemplateNames_AWC(TemplateNames);
+
+	if (default.bPexMActive)
+	{
+		AddAbilityTemplateNames_PEXM(TemplateNames);
+		AddAbilityTemplateNames_AWC_PEXM(TemplateNames);
+	}
+
+	for (Index = 0; Index < TemplateNames.Length; ++Index)
+	{
+		AbilityTemplate = AbilityTemplateManager.FindAbilityTemplate(TemplateNames[Index]);
+		if (AbilityTemplate != none)
+		{
+			AppendBypassSustainTextIfNeeded(AbilityTemplate);
+		}
+	}
+}
+
+static function AddAbilityTemplateNames(out array<name> TemplateNames)
+{
+	TemplateNames.AddItem('PsiPP_ProfAbility');
+	TemplateNames.AddItem('PsiPP_ProficiencyTier2');
+	TemplateNames.AddItem('PsiPP_ProficiencyTier3');
+	TemplateNames.AddItem('PsiPP_ShieldedMind');
+	TemplateNames.AddItem('PsiPP_Soulburn');
+	TemplateNames.AddItem('PsiPP_VoidCall');
+	TemplateNames.AddItem('PsiPP_MindMerge');
+	TemplateNames.AddItem('PsiPP_MindMerge_Death');
+	TemplateNames.AddItem('PsiPP_MindMerge_SeverConnection_Passive');
+	TemplateNames.AddItem('PsiPP_MindMerge_SeverConnection');
+	TemplateNames.AddItem('PsiPP_Immobilise');
+	TemplateNames.AddItem('PsiPP_SmotheringFog');
+	TemplateNames.AddItem('PsiPP_Restoration');
+	TemplateNames.AddItem('PsiPP_OverHeat');
+	TemplateNames.AddItem('PsiPP_NeuralInhibition');
+	TemplateNames.AddItem('PsiPP_MindOverMatter');
+	TemplateNames.AddItem('PsiPP_Disconnect');
+	TemplateNames.AddItem('PsiPP_Disconnect_OverkillDamage');
+	TemplateNames.AddItem('PsiPP_DrawPower');
+	TemplateNames.AddItem('PsiPP_ComeBackToMe');
+	TemplateNames.AddItem('PsiPP_ReleaseZombie');
+	TemplateNames.AddItem('PsiPP_TurnUndead_Passive');
+	TemplateNames.AddItem('PsiPP_TurnUndead_Attack');
+	TemplateNames.AddItem('PsiPP_TurnUndead_Corpse');
+	TemplateNames.AddItem('PsiPP_MindControl');
+	TemplateNames.AddItem('PsiPP_Stasis');
+	TemplateNames.AddItem('PsiPP_SoulScorch');
+	TemplateNames.AddItem('PsiPP_MassHysteria');
+	TemplateNames.AddItem('PsiPP_HiveMind');
+	TemplateNames.AddItem('PsiPP_PowerOfMany');
+	TemplateNames.AddItem('PsiPP_EmbraceVoid');
+	TemplateNames.AddItem('PsiPP_GreaterMindMerge');
+}
+
+static function AddAbilityTemplateNames_AWC(out array<name> TemplateNames)
+{
+	TemplateNames.AddItem('PsiPP_Blink');
+	TemplateNames.AddItem('PsiPP_KineticWave');
+	TemplateNames.AddItem('PsiPP_Pillar');
+	TemplateNames.AddItem('PsiPP_Refocus');
+	TemplateNames.AddItem('PsiPP_Phoenix');
+	TemplateNames.AddItem('PsiPP_WitchHunter');
+	TemplateNames.AddItem('PsiPP_MindBurst');
+	TemplateNames.AddItem('PsiPP_HuntersMark');
+	TemplateNames.AddItem('PsiPP_MeltArmour');
+	TemplateNames.AddItem('PsiPP_WitchHunter_Passive');
+	TemplateNames.AddItem('PsiPP_Recall');
+	TemplateNames.AddItem('PsiPP_Fuse');
+	TemplateNames.AddItem('PsiPP_FusePostActivationConcealmentBreaker');
+	TemplateNames.AddItem('PsiPP_ControlledOutburst');
+}
+
+static function AddAbilityTemplateNames_PEXM(out array<name> TemplateNames)
+{
+	TemplateNames.AddItem('PsiPP_ShieldedMind_PEXM');
+	TemplateNames.AddItem('PsiPP_Soulburn_PEXM');
+	TemplateNames.AddItem('PsiPP_VoidCall_PEXM');
+	TemplateNames.AddItem('PsiPP_MindMerge_PEXM');
+	TemplateNames.AddItem('PsiPP_MindMerge_Death_PEXM');
+	TemplateNames.AddItem('PsiPP_MindMerge_SeverConnection_Passive_PEXM');
+	TemplateNames.AddItem('PsiPP_MindMerge_SeverConnection_PEXM');
+	TemplateNames.AddItem('PsiPP_Immobilise_PEXM');
+	TemplateNames.AddItem('PsiPP_SmotheringFog_PEXM');
+	TemplateNames.AddItem('PsiPP_Restoration_PEXM');
+	TemplateNames.AddItem('PsiPP_OverHeat_PEXM');
+	TemplateNames.AddItem('PsiPP_NeuralInhibition_PEXM');
+	TemplateNames.AddItem('PsiPP_MindOverMatter_PEXM');
+	TemplateNames.AddItem('PsiPP_ComeBackToMe_PEXM');
+	TemplateNames.AddItem('PsiPP_ReleaseZombie_PEXM');
+	TemplateNames.AddItem('PsiPP_TurnUndead_Passive_PEXM');
+	TemplateNames.AddItem('PsiPP_TurnUndead_Attack_PEXM');
+	TemplateNames.AddItem('PsiPP_TurnUndead_Corpse_PEXM');
+	TemplateNames.AddItem('PsiPP_MindControl_PEXM');
+	TemplateNames.AddItem('PsiPP_Stasis_PEXM');
+	TemplateNames.AddItem('PsiPP_SoulScorch_PEXM');
+	TemplateNames.AddItem('PsiPP_MassHysteria_PEXM');
+	TemplateNames.AddItem('PsiPP_GreaterMindMerge_PEXM');
+}
+
+static function AddAbilityTemplateNames_AWC_PEXM(out array<name> TemplateNames)
+{
+	TemplateNames.AddItem('PsiPP_Blink_PEXM');
+	TemplateNames.AddItem('PsiPP_KineticWave_PEXM');
+	TemplateNames.AddItem('PsiPP_Pillar_PEXM');
+	TemplateNames.AddItem('PsiPP_Refocus_PEXM');
+	TemplateNames.AddItem('PsiPP_Phoenix_PEXM');
+	TemplateNames.AddItem('PsiPP_WitchHunter_PEXM');
+	TemplateNames.AddItem('PsiPP_MindBurst_PEXM');
+	TemplateNames.AddItem('PsiPP_HuntersMark_PEXM');
+	TemplateNames.AddItem('PsiPP_MeltArmour_PEXM');
+	TemplateNames.AddItem('PsiPP_WitchHunter_Passive_PEXM');
+	TemplateNames.AddItem('PsiPP_Recall_PEXM');
+	TemplateNames.AddItem('PsiPP_Fuse_PEXM');
+	TemplateNames.AddItem('PsiPP_FusePostActivationConcealmentBreaker_PEXM');
+	TemplateNames.AddItem('PsiPP_ControlledOutburst_PEXM');
+}
+
+static function bool TemplateHasNetworkEffect(const X2AbilityTemplate Template)
+{
+	local X2Effect Effect;
+
+	if (Template == none)
+	{
+		return false;
+	}
+
+	foreach Template.AbilityTargetEffects(Effect)
+	{
+		if (X2Effect_PsiPP_NeuralNetwork(Effect) != none)
+		{
+			return true;
+		}
+	}
+
+	foreach Template.AbilityMultiTargetEffects(Effect)
+	{
+		if (X2Effect_PsiPP_NeuralNetwork(Effect) != none)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+static function bool TemplateHasBypassSustainDamageEffect(const X2AbilityTemplate Template)
+{
+	local X2Effect Effect;
+	local X2Effect_ApplyWeaponDamage DamageEffect;
+
+	if (Template == none)
+	{
+		return false;
+	}
+
+	foreach Template.AbilityTargetEffects(Effect)
+	{
+		DamageEffect = X2Effect_ApplyWeaponDamage(Effect);
+		if (DamageEffect != none && DamageEffect.bBypassSustainEffects)
+		{
+			return true;
+		}
+	}
+
+	foreach Template.AbilityMultiTargetEffects(Effect)
+	{
+		DamageEffect = X2Effect_ApplyWeaponDamage(Effect);
+		if (DamageEffect != none && DamageEffect.bBypassSustainEffects)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+static function AppendNetworkedTextIfNeeded(out X2AbilityTemplate Template)
+{
+	local string Suffix;
+
+	if (!TemplateHasNetworkEffect(Template))
+	{
+		return;
+	}
+
+	Suffix = default.PsiPP_NetworkTag;
+	if (Suffix == "")
+	{
+		return;
+	}
+
+	if (Template.LocLongDescription == "")
+	{
+		Template.LocLongDescription = Suffix;
+	}
+	else if (InStr(Template.LocLongDescription, Suffix) == INDEX_NONE)
+	{
+		Template.LocLongDescription $= Suffix;
+	}
+
+	if (Template.LocPromotionPopupText == "")
+	{
+		Template.LocPromotionPopupText = Suffix;
+	}
+	else if (InStr(Template.LocPromotionPopupText, Suffix) == INDEX_NONE)
+	{
+		Template.LocPromotionPopupText $= Suffix;
+	}
+}
+
+static function AppendBypassSustainTextIfNeeded(out X2AbilityTemplate Template)
+{
+	local string Suffix;
+
+	if (!TemplateHasBypassSustainDamageEffect(Template))
+	{
+		return;
+	}
+
+	Suffix = default.PsiPP_BypassSustainTag;
+	if (Suffix == "")
+	{
+		return;
+	}
+
+	if (Template.LocLongDescription == "")
+	{
+		Template.LocLongDescription = Suffix;
+	}
+	else if (InStr(Template.LocLongDescription, Suffix) == INDEX_NONE)
+	{
+		Template.LocLongDescription $= Suffix;
+	}
+
+	if (Template.LocPromotionPopupText == "")
+	{
+		Template.LocPromotionPopupText = Suffix;
+	}
+	else if (InStr(Template.LocPromotionPopupText, Suffix) == INDEX_NONE)
+	{
+		Template.LocPromotionPopupText $= Suffix;
+	}
 }
 
 // This is where the localisation is made, yes it's horrible and yes the code hurts
@@ -77,6 +376,7 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 {
 	local name TagText;
 	local XComGameState_Unit SourceUnit;
+	local XComGameState_Unit TargetUnit;
 	local bool bUnitHasAbility_ProfT3;
 	local bool bUnitHasAbility_ProfT2;
 
@@ -88,6 +388,7 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 	}
 
 	TagText = name(InString);
+	TargetUnit = ResolveAbilityTargetUnit(ParseObj, StrategyParseOb, GameState);
 
 	if (HandleProficiencyTag(TagText, OutString, SourceUnit, bUnitHasAbility_ProfT2, bUnitHasAbility_ProfT3))
 	{
@@ -99,7 +400,7 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		return true;
 	}
 
-	if (HandleCorporalTag(TagText, OutString))
+	if (HandleCorporalTag(TagText, OutString, ParseObj, StrategyParseOb, GameState, TargetUnit))
 	{
 		return true;
 	}
@@ -109,7 +410,7 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		return true;
 	}
 
-	if (HandleLieutenantTag(TagText, OutString, SourceUnit))
+	if (HandleLieutenantTag(TagText, OutString, SourceUnit, ParseObj, StrategyParseOb, GameState))
 	{
 		return true;
 	}
@@ -134,49 +435,52 @@ static function bool AbilityTagExpandHandler_CH(string InString, out string OutS
 		return true;
 	}
 
-	if (HandleProficiencyTag_PEXM(TagText, OutString, SourceUnit, bUnitHasAbility_ProfT2, bUnitHasAbility_ProfT3))
+	if (default.bPexMActive)
 	{
-		return true;
-	}
+		if (HandleProficiencyTag_PEXM(TagText, OutString, SourceUnit, bUnitHasAbility_ProfT2, bUnitHasAbility_ProfT3))
+		{
+			return true;
+		}
 
-	if (HandleSquaddieTag_PEXM(TagText, OutString))
-	{
-		return true;
-	}
+		if (HandleSquaddieTag_PEXM(TagText, OutString))
+		{
+			return true;
+		}
 
-	if (HandleCorporalTag_PEXM(TagText, OutString))
-	{
-		return true;
-	}
+		if (HandleCorporalTag_PEXM(TagText, OutString))
+		{
+			return true;
+		}
 
-	if (HandleSergeantTag_PEXM(TagText, OutString, SourceUnit))
-	{
-		return true;
-	}
+		if (HandleSergeantTag_PEXM(TagText, OutString, SourceUnit))
+		{
+			return true;
+		}
 
-	if (HandleLieutenantTag_PEXM(TagText, OutString, SourceUnit))
-	{
-		return true;
-	}
+		if (HandleLieutenantTag_PEXM(TagText, OutString, SourceUnit))
+		{
+			return true;
+		}
 
-	if (HandleCaptainTag_PEXM(TagText, OutString, ParseObj, StrategyParseOb, GameState, SourceUnit))
-	{
-		return true;
-	}
+		if (HandleCaptainTag_PEXM(TagText, OutString, ParseObj, StrategyParseOb, GameState, SourceUnit))
+		{
+			return true;
+		}
 
-	if (HandleMajorTag_PEXM(TagText, OutString))
-	{
-		return true;
-	}
+		if (HandleMajorTag_PEXM(TagText, OutString))
+		{
+			return true;
+		}
 
-	if (HandleColonelTag_PEXM(TagText, OutString))
-	{
-		return true;
-	}
+		if (HandleColonelTag_PEXM(TagText, OutString))
+		{
+			return true;
+		}
 
-	if (HandleAWCTag_PEXM(TagText, OutString))
-	{
-		return true;
+		if (HandleAWCTag_PEXM(TagText, OutString))
+		{
+			return true;
+		}
 	}
 
 	return false;
@@ -197,9 +501,9 @@ static private function bool HandleProficiencyTag(name TagText, out string OutSt
 			if (bUnitHasAbility_ProfT2)
 			{
 				OutString = class'X2Effect_PsiPP_NeuralNetwork_Buff'.default.NeuralNetworkBuffTier2Description;
-				OutString = Repl(OutString, "{TIER2}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff), false);
+				OutString = Repl(OutString, "{PsiPP_Tier2_PsiOffensePerDeadUnit}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_PsiBuff), false);
 				OutString = Repl(OutString, "{TIER2_DAMAGE}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuff), false);
-				OutString = Repl(OutString, "{TIER2_UNITS}", string(GetDeadNeuralNetworkUnitCount(SourceUnit)), false);
+				OutString = Repl(OutString, "{PsiPP_Tier2_DeadUnitCount}", string(GetDeadNeuralNetworkUnitCount(SourceUnit)), false);
 				return true;
 			}
 			OutString = "";
@@ -210,7 +514,7 @@ static private function bool HandleProficiencyTag(name TagText, out string OutSt
 			{
 				OutString = class'X2Effect_PsiPP_NeuralNetwork_Buff'.default.NeuralNetworkBuffTier3Description;
 				OutString = Repl(OutString, "{TIER3}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_PsiBuff), false);
-				OutString = Repl(OutString, "{TIER3_COOLDOWN}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_CooldownReduction), false);
+				OutString = Repl(OutString, "{PsiPP_Tier3_CooldownReduction}", string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_CooldownReduction), false);
 				return true;
 			}
 			OutString = "";
@@ -226,29 +530,55 @@ static private function bool HandleProficiencyTag(name TagText, out string OutSt
 	}
 }
 
+static private function string ParseAbilityPointCost(int APCost)
+{
+	local string OutString;
+	if (APCost <= 0)
+	{
+		OutString = default.PsiPP_APCostFree;
+	}
+	else
+	{
+		OutString = default.PsiPP_APCostFormat_Start $ APCost @ default.PsiPP_APCostFormat_End;
+	}
+	return OutString;
+}
+
+static private function string ParseAbilityCooldown(int Cooldown)
+{
+	local string OutString;
+	if (Cooldown <= 0)
+	{
+		OutString = default.PsiPP_NoCooldown;
+	}
+	else
+	{
+		OutString = default.PsiPP_CooldownFormat_Start $ Cooldown @ default.PsiPP_CooldownFormat_End;
+	}
+	return OutString;
+}
+
 static private function bool HandleSquaddieTag(name TagText, out string OutString)
 {
 	switch (TagText)
 	{
 		//* SOULBURN
-		case 'PsiPP_SoulBurn_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulBurn_AP_Cost); return true;
-		case 'PsiPP_SoulBurn_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulBurn_Cooldown); return true;
-		case 'PsiPP_Soulburn_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulBurn_Cooldown); return true;
-		case 'PsiPP_SoulBurn_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulBurn_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_SoulBurn_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulBurn_AP_Cost); return true;
+		case 'PsiPP_SoulBurn_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulBurn_Cooldown); return true;
+		case 'PsiPP_SoulBurn_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulBurn_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_SoulBurn_Damage_CV_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulBurn_Damage_CV); return true;
 		case 'PsiPP_SoulBurn_Damage_MG_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulBurn_Damage_MG); return true;
 		case 'PsiPP_SoulBurn_Damage_BM_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulBurn_Damage_BM); return true;
-		case 'PsiPP_SoulBurn_BypassSustain_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulBurn_BypassSustain ? default.bBypassSustain_True : default.bBypassSustain_False; return true;
 		
 		//* VOID CALL
-		case 'PsiPP_VoidCall_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_VoidCall_AP_Cost); return true;
-		case 'PsiPP_VoidCall_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_VoidCall_Cooldown); return true;
-		case 'PsiPP_VoidCall_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_VoidCall_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_VoidCall_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_VoidCall_AP_Cost); return true;
+		case 'PsiPP_VoidCall_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_VoidCall_Cooldown); return true;
+		case 'PsiPP_VoidCall_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_VoidCall_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		
 		//* MIND MERGE
-		case 'PsiPP_MindMerge_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_AP_Cost); return true;
-		case 'PsiPP_MindMerge_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_Cooldown); return true;
-		case 'PsiPP_MindMerge_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_MindMerge_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_AP_Cost); return true;
+		case 'PsiPP_MindMerge_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_Cooldown); return true;
+		case 'PsiPP_MindMerge_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 
 		case 'PsiPP_MindMerge_OffenseBoost_CV_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_OffenseBoost_CV); return true;
 		case 'PsiPP_MindMerge_CritBoost_CV_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_CritBoost_CV); return true;
@@ -263,33 +593,36 @@ static private function bool HandleSquaddieTag(name TagText, out string OutStrin
 		case 'PsiPP_MindMerge_ShieldHP_BM_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_ShieldHPBoost_BM); return true;
 
 		//* MIND MERGE - SEVER CONNECTION
-		case 'PsiPP_MindMerge_SeverConnection_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_SeverConnection_AP_Cost); return true;
-		case 'PsiPP_MindMerge_SeverConnection_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_SeverConnection_Cooldown); return true;
-		case 'PsiPP_MindMerge_SeverConnection_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_SeverConnection_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_MindMerge_SeverConnection_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_SeverConnection_AP_Cost); return true;
+		case 'PsiPP_MindMerge_SeverConnection_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_SeverConnection_Cooldown); return true;
+		case 'PsiPP_MindMerge_SeverConnection_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_SeverConnection_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		default: return false;
 	}
 }
 
-static private function bool HandleCorporalTag(name TagText, out string OutString)
+static private function bool HandleCorporalTag(name TagText, out string OutString, Object ParseObj, Object StrategyParseOb, XComGameState GameState, XComGameState_Unit TargetUnit)
 {
 	switch (TagText)
 	{
-		case 'PsiPP_Immobilise_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_AP_Cost); return true;
-		case 'PsiPP_Immobilise_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_Cooldown); return true;
+		case 'PsiPP_Immobilise_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_AP_Cost); return true;
+		case 'PsiPP_Immobilise_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_Cooldown); return true;
 		case 'PsiPP_Immobilise_Damage_CV_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_Damage_CV); return true;
 		case 'PsiPP_Immobilise_Damage_MG_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_Damage_MG); return true;
 		case 'PsiPP_Immobilise_Damage_BM_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_Damage_BM); return true;
 		case 'PsiPP_Immobilise_MobilityNerf_Conv_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_MobilityNerf_Conv); return true;
 		case 'PsiPP_Immobilise_MobilityNerf_Mag_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_MobilityNerf_Mag); return true;
 		case 'PsiPP_Immobilise_MobilityNerf_Beam_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_MobilityNerf_Beam); return true;
-		case 'PsiPP_Immobilise_BypassSustain_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_BypassSustain ? default.bBypassSustain_True : default.bBypassSustain_False; return true;
-		case 'PsiPP_Immobilise_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
-		case 'PsiPP_Immobilise_PreventTargetToTeleport_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_PreventTargetToTeleport ? default.bPreventTargetToTeleport_True : default.bPreventTargetToTeleport_False; return true;
-		case 'PsiPP_SmotheringFog_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_AP_Cost); return true;
-		case 'PsiPP_SmotheringFog_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_Cooldown); return true;
-		case 'PsiPP_SmotheringFog_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
-		case 'PsiPP_Restoration_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_AP_Cost); return true;
-		case 'PsiPP_Restoration_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_Cooldown); return true;
+		case 'PsiPP_Immobilise_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
+		case 'PsiPP_Immobilise_PreventTargetToTeleport_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_PreventTargetToTeleport ? default.PsiPP_PreventTargetTeleport_True : default.PsiPP_PreventTargetTeleport_False; return true;
+		
+		case 'PsiPP_SmotheringFog_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_AP_Cost); return true;
+		case 'PsiPP_SmotheringFog_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_Cooldown); return true;
+		case 'PsiPP_SmotheringFog_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
+		case 'PsiPP_SmotheringFog_DodgeReduction_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_DodgeReduction * 100); return true;
+		case 'PsiPP_SmotheringFog_DefenseReduction_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_DefenseReduction * 100); return true;
+
+		case 'PsiPP_Restoration_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_AP_Cost); return true;
+		case 'PsiPP_Restoration_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_Cooldown); return true;
 		case 'PsiPP_Restoration_NumTurnOfRegen_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_NumTurnOfRegen); return true;
 		case 'PsiPP_Restoration_HealHP_Conv_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_HealHP_Conv); return true;
 		case 'PsiPP_Restoration_HealHP_Mag_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_HealHP_Mag); return true;
@@ -297,7 +630,7 @@ static private function bool HandleCorporalTag(name TagText, out string OutStrin
 		case 'PsiPP_Restoration_RegenPerUse_Conv_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_RegenPerUse_Conv); return true;
 		case 'PsiPP_Restoration_RegenPerUse_Mag_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_RegenPerUse_Mag); return true;
 		case 'PsiPP_Restoration_RegenPerUse_Beam_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_RegenPerUse_Beam); return true;
-		case 'PsiPP_Restoration_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_Restoration_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		default: return false;
 	}
 }
@@ -313,27 +646,27 @@ static private function bool HandleSergeantTag(name TagText, out string OutStrin
 	}
 }
 
-static private function bool HandleLieutenantTag(name TagText, out string OutString, XComGameState_Unit SourceUnit)
+static private function bool HandleLieutenantTag(name TagText, out string OutString, XComGameState_Unit SourceUnit, Object ParseObj, Object StrategyParseOb, XComGameState GameState)
 {
 	switch (TagText)
 	{
-		case 'PsiPP_Disconnect_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_AP_Cost); return true;
-		case 'PsiPP_Disconnect_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_Cooldown); return true;
-		case 'PsiPP_Disconnect_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
-		case 'PsiPP_Disconnect_BypassSustain_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_BypassSustain ? default.bBypassSustain_True : default.bBypassSustain_False; return true;
-		case 'PsiPP_DisconnectAoE_BypassSustain_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DisconnectAoE_BypassSustain ? default.bBypassSustain_True : default.bBypassSustain_False; return true;
+		case 'PsiPP_Disconnect_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_AP_Cost); return true;
+		case 'PsiPP_Disconnect_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_Cooldown); return true;
+		case 'PsiPP_Disconnect_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_Disconnect_Damage_CV_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_Damage_CV); return true;
 		case 'PsiPP_Disconnect_Damage_MG_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_Damage_MG); return true;
 		case 'PsiPP_Disconnect_Damage_BM_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Disconnect_Damage_BM); return true;
-		case 'PsiPP_DrawPower_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_AP_Cost); return true;
-		case 'PsiPP_DrawPower_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_Cooldown); return true;
+		
+		case 'PsiPP_DrawPower_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_AP_Cost); return true;
+		case 'PsiPP_DrawPower_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_Cooldown); return true;
 		case 'PsiPP_DrawPower_AimNerf_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_AimNerf); return true;
-		case 'PsiPP_DrawPower_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
-		case 'PsiPP_DrawPower_WillNerfFormula_ABH': OutString = GetDrawPowerWillNerfString(SourceUnit); return true;
+		case 'PsiPP_DrawPower_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_DrawPower_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
+		case 'PsiPP_DrawPower_WillNerfFormula_ABH': OutString = GetDrawPowerWillNerfString(ResolveAbilityTargetUnit(ParseObj, StrategyParseOb, GameState)); return true;
 		case 'PsiPP_DrawPower_PsiGainFormula_ABH': OutString = GetDrawPowerPsiGainString(SourceUnit); return true;
-		case 'PsiPP_ComeBackToMe_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_ComeBackToMe_AP_Cost); return true;
-		case 'PsiPP_ComeBackToMe_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_ComeBackToMe_Cooldown); return true;
-		case 'PsiPP_ComeBackToMe_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_ComeBackToMe_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		
+		case 'PsiPP_ComeBackToMe_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_ComeBackToMe_AP_Cost); return true;
+		case 'PsiPP_ComeBackToMe_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_ComeBackToMe_Cooldown); return true;
+		case 'PsiPP_ComeBackToMe_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_ComeBackToMe_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		default: return false;
 	}
 }
@@ -345,24 +678,27 @@ static private function bool HandleCaptainTag(name TagText, out string OutString
 		case 'PsiPP_TurnUndead_Attack_Damage_CV_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_TurnUndead_Attack_Damage_CV); return true;
 		case 'PsiPP_TurnUndead_Attack_Damage_MG_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_TurnUndead_Attack_Damage_MG); return true;
 		case 'PsiPP_TurnUndead_Attack_Damage_BM_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_TurnUndead_Attack_Damage_BM); return true;
-		case 'PsiPP_TurnUndead_Attack_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_TurnUndead_AP_Cost); return true;
-		case 'PsiPP_TurnUndead_Attack_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_TurnUndead_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
-		case 'PsiPP_TurnUndead_Corpse_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_TurnUndead_AP_Cost); return true;
-		case 'PsiPP_TurnUndead_Corpse_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_TurnUndead_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
-		case 'PsiPP_TurnUndead_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_TurnUndead_Cooldown); return true;
-		case 'PsiPP_TurnUndead_BypassSustain_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_TurnUndead_BypassSustain ? default.bBypassSustain_True : default.bBypassSustain_False; return true;
+		case 'PsiPP_TurnUndead_Attack_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_TurnUndead_AP_Cost); return true;
+		case 'PsiPP_TurnUndead_Attack_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_TurnUndead_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
+		case 'PsiPP_TurnUndead_Corpse_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_TurnUndead_AP_Cost); return true;
+		case 'PsiPP_TurnUndead_Corpse_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_TurnUndead_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
+		case 'PsiPP_TurnUndead_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_TurnUndead_Cooldown); return true;
 		case 'PsiPP_TurnUndead_ZombieHP_ABH': OutString = GetTurnUndeadZombieHPString(); return true;
 		case 'PsiPP_TurnUndead_ZombieDamage_ABH': OutString = GetTurnUndeadZombieDamageString(); return true;
-		case 'PsiPP_MindControl_ChanceFormula_ABH': OutString = GetMindControlChanceString(SourceUnit, ResolveAbilityTargetUnit(ParseObj, StrategyParseOb, GameState)); return true;
-		case 'PsiPP_MindControl_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindControl_AP_Cost); return true;
-		case 'PsiPP_MindControl_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindControl_Cooldown); return true;
-		case 'PsiPP_MindControl_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindControl_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		
+		case 'PsiPP_MindControl_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindControl_AP_Cost); return true;
+		case 'PsiPP_MindControl_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindControl_Cooldown); return true;
+		case 'PsiPP_MindControl_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindControl_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_MindControl_AmountMoveActionPointsGranted_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindControl_AmountMoveActionPointsGranted); return true;
+		case 'PsiPP_MindControlFailedDebuff_Dodge_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindControlFailedDebuff_Dodge); return true;
+		case 'PsiPP_MindControlFailedDebuff_Will_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindControlFailedDebuff_Will); return true;
+		case 'PsiPP_MindControlFailedDebuff_Offense_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindControlFailedDebuff_Offense); return true;
+
 		case 'PsiPP_Stasis_TurnForEffect_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Stasis_Duration); return true;
-		case 'PsiPP_Stasis_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Stasis_AP_Cost); return true;
+		case 'PsiPP_Stasis_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Stasis_AP_Cost); return true;
 		case 'PsiPP_Stasis_AP_Cost': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Stasis_AP_Cost); return true;
-		case 'PsiPP_Stasis_Cooldown_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Stasis_Cooldown); return true;
-		case 'PsiPP_Stasis_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Stasis_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_Stasis_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Stasis_Cooldown); return true;
+		case 'PsiPP_Stasis_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Stasis_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		default: return false;
 
 	}
@@ -374,10 +710,13 @@ static private function bool HandleMajorTag(name TagText, out string OutString)
 	{
 		case 'PsiPP_SoulScorch_Radius': OutString = string(int(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulScorch_Radius)); return true;
 		case 'PsiPP_SoulScorch_DamageReduction_ABH': OutString = "1"; return true;
+
 		case 'PsiPP_MassHysteria_Radius_ABH': OutString = string(int(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MassHysteria_Radius)); return true;
+		
 		case 'PsiPP_HiveMind_OffenseBoost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AimBuff); return true;
 		case 'PsiPP_HiveMind_CritBoost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_CritChanceBuff); return true;
 		case 'PsiPP_HiveMind_DamageIncrease_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease); return true;
+		case 'PsiPP_HiveMind_AmountUnitDamageIncrease_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AmountUnitDamageIncrease); return true;
 		default: return false;
 	}
 }
@@ -386,16 +725,17 @@ static private function bool HandleColonelTag(name TagText, out string OutString
 {
 	switch (TagText)
 	{
-		case 'PsiPP_PowerOfMany_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_PowerOfMany_AP_Cost); return true;
+		case 'PsiPP_PowerOfMany_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_PowerOfMany_AP_Cost); return true;
 		case 'PsiPP_PowerOfMany_NumOfCharge_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_PowerOfMany_NumOfCharge); return true;
 		case 'PsiPP_PowerOfMany_Damage_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_PowerOfMany_Damage); return true;
-		case 'PsiPP_PowerOfMany_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_PowerOfMany_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
-		case 'PsiPP_PowerOfMany_BypassSustain_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_PowerOfMany_BypassSustain ? default.bBypassSustain_True : default.bBypassSustain_False; return true;
-		case 'PsiPP_EmbraceVoid_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_EmbraceVoid_AP_Cost); return true;
+		case 'PsiPP_PowerOfMany_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_PowerOfMany_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
+		
+		case 'PsiPP_EmbraceVoid_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_EmbraceVoid_AP_Cost); return true;
 		case 'PsiPP_EmbraceVoid_NumOfCharge_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_EmbraceVoid_NumOfCharge); return true;
-		case 'PsiPP_GreaterMindMerge_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_GreaterMindMerge_AP_Cost); return true;
+		
+		case 'PsiPP_GreaterMindMerge_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_GreaterMindMerge_AP_Cost); return true;
 		case 'PsiPP_GreaterMindMerge_NumOfCharge_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_GreaterMindMerge_NumOfCharge); return true;
-		case 'PsiPP_GreaterMindMerge_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_GreaterMindMerge_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_GreaterMindMerge_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_GreaterMindMerge_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		default: return false;
 	}
 }
@@ -406,45 +746,57 @@ static private function bool HandleAWCTag(name TagText, out string OutString)
 	{
 		case 'PsiPP_MindBurst_Damage_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPP_AWC'.default.PsiPP_MindBurst_Damage_CV); return true;
 		case 'PsiPP_MindBurst_DamageBuff_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_MindBurst_DamageBuff); return true;
-		case 'PsiPP_MindBurst_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_MindBurst_AP_Cost); return true;
-		case 'PsiPP_MindBurst_Cooldown_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_MindBurst_Cooldown); return true;
-		case 'PsiPP_MindBurst_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_MindBurst_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_MindBurst_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPP_AWC'.default.PsiPP_MindBurst_AP_Cost); return true;
+		case 'PsiPP_MindBurst_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPP_AWC'.default.PsiPP_MindBurst_Cooldown); return true;
+		case 'PsiPP_MindBurst_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_MindBurst_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
+		
 		case 'PsiPP_KineticWave_DesorientChance': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_KineticWave_DesorientChance); return true;
+		case 'PsiPP_KineticWave_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPP_AWC'.default.PsiPP_KineticWave_AP_Cost); return true;
+		case 'PsiPP_KineticWave_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPP_AWC'.default.PsiPP_KineticWave_Cooldown); return true;
+		case 'PsiPP_KineticWave_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_KineticWave_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
+
 		case 'PsiPP_Refocus_AimBuff_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Refocus_AimBuff); return true;
 		case 'PsiPP_Refocus_WillBuff_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Refocus_WillBuff); return true;
 		case 'PsiPP_Refocus_PsiBuff_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Refocus_PsiBuff); return true;
-		case 'PsiPP_KineticWave_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_KineticWave_AP_Cost); return true;
-		case 'PsiPP_KineticWave_Cooldown_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_KineticWave_Cooldown); return true;
-		case 'PsiPP_KineticWave_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_KineticWave_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
-		case 'PsiPP_Pillar_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Pillar_AP_Cost); return true;
-		case 'PsiPP_Pillar_Cooldown_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Pillar_Cooldown); return true;
+		
+		
+		case 'PsiPP_Pillar_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPP_AWC'.default.PsiPP_Pillar_AP_Cost); return true;
+		case 'PsiPP_Pillar_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPP_AWC'.default.PsiPP_Pillar_Cooldown); return true;
 		case 'PsiPP_Pillar_NumOfTurns_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Pillar_NumOfTurns); return true;
-		case 'PsiPP_Pillar_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_Pillar_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
-		case 'PsiPP_Blink_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Blink_AP_Cost); return true;
-		case 'PsiPP_Blink_Cooldown_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Blink_Cooldown); return true;
+		case 'PsiPP_Pillar_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_Pillar_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
+		
+		case 'PsiPP_Blink_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPP_AWC'.default.PsiPP_Blink_AP_Cost); return true;
+		case 'PsiPP_Blink_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPP_AWC'.default.PsiPP_Blink_Cooldown); return true;
 		case 'PsiPP_Blink_Range_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Blink_Range); return true;
+		
 		case 'PsiPP_WitchHunter_BoltCasterPierce_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_WitchHunter_BoltCasterPierce); return true;
 		case 'PsiPP_WitchHunter_BurningDamage_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_WitchHunter_BurningDamage); return true;
 		case 'PsiPP_WitchHunter_BurningDuration_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_WitchHunter_BurningDuration); return true;
-		case 'PsiPP_Recall_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Recall_AP_Cost); return true;
-		case 'PsiPP_Recall_Cooldown_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Recall_Cooldown); return true;
-		case 'PsiPP_Recall_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_Recall_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
-		case 'PsiPP_Fuse_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Fuse_AP_Cost); return true;
-		case 'PsiPP_Fuse_Cooldown_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Fuse_Cooldown); return true;
-		case 'PsiPP_Fuse_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_Fuse_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
-		case 'PsiPP_ControlledOutburst_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_ControlledOutburst_AP_Cost); return true;
-		case 'PsiPP_ControlledOutburst_Cooldown_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_ControlledOutburst_Cooldown); return true;
+		
+		case 'PsiPP_Recall_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPP_AWC'.default.PsiPP_Recall_AP_Cost); return true;
+		case 'PsiPP_Recall_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPP_AWC'.default.PsiPP_Recall_Cooldown); return true;
+		case 'PsiPP_Recall_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_Recall_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
+		
+		case 'PsiPP_Fuse_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPP_AWC'.default.PsiPP_Fuse_AP_Cost); return true;
+		case 'PsiPP_Fuse_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPP_AWC'.default.PsiPP_Fuse_Cooldown); return true;
+		case 'PsiPP_Fuse_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_Fuse_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
+		
+		case 'PsiPP_controlledOutburst_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPP_AWC'.default.PsiPP_ControlledOutburst_AP_Cost); return true;
+		case 'PsiPP_ControlledOutburst_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPP_AWC'.default.PsiPP_ControlledOutburst_Cooldown); return true;
 		case 'PsiPP_ControlledOutburst_Turn_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_ControlledOutburst_Turn); return true;
-		case 'PsiPP_ControlledOutburst_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_ControlledOutburst_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
-		case 'PsiPP_Phoenix_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Phoenix_AP_Cost); return true;
-		case 'PsiPP_Phoenix_Cooldown_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_Phoenix_Cooldown); return true;
-		case 'PsiPP_Phoenix_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_Phoenix_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
-		case 'PsiPP_HuntersMark_AP_Cost_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_AP_Cost); return true;
-		case 'PsiPP_HuntersMark_Cooldown_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_Cooldown); return true;
-		case 'PsiPP_HuntersMark_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_ConsumeAllPoints ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_ControlledOutburst_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_ControlledOutburst_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
+		
+		case 'PsiPP_Phoenix_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPP_AWC'.default.PsiPP_Phoenix_AP_Cost); return true;
+		case 'PsiPP_Phoenix_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPP_AWC'.default.PsiPP_Phoenix_Cooldown); return true;
+		case 'PsiPP_Phoenix_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_Phoenix_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
+		
+		case 'PsiPP_HuntersMark_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_AP_Cost); return true;
+		case 'PsiPP_HuntersMark_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_Cooldown); return true;
+		case 'PsiPP_HuntersMark_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_HuntersMark_CritBonus_CV_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_CritBonus_CV); return true;
 		case 'PsiPP_HuntersMark_CritBonus_MG_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_CritBonus_MG); return true;
 		case 'PsiPP_HuntersMark_CritBonus_BM_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_HuntersMark_CritBonus_BM); return true;
+		
 		case 'PsiPP_MeltArmour_Damage_CV_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_MeltArmour_Damage_CV.Shred); return true;
 		case 'PsiPP_MeltArmour_Damage_MG_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_MeltArmour_Damage_MG.Shred); return true;
 		case 'PsiPP_MeltArmour_Damage_BM_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_MeltArmour_Damage_BM.Shred); return true;
@@ -470,17 +822,16 @@ static private function bool HandleSquaddieTag_PEXM(name TagText, out string Out
 		case 'PsiPP_SoulBurn_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_SoulBurn_AP_Cost_PEXM); return true;
 		case 'PsiPP_SoulBurn_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_SoulBurn_Cooldown_PEXM); return true;
 		case 'PsiPP_Soulburn_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_SoulBurn_Cooldown_PEXM); return true;
-		case 'PsiPP_SoulBurn_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_SoulBurn_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_SoulBurn_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_SoulBurn_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_SoulBurn_Damage_CV_ABH_PEXM': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_SoulBurn_Damage_CV_PEXM); return true;
 		case 'PsiPP_SoulBurn_Damage_MG_ABH_PEXM': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_SoulBurn_Damage_MG_PEXM); return true;
 		case 'PsiPP_SoulBurn_Damage_BM_ABH_PEXM': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_SoulBurn_Damage_BM_PEXM); return true;
-		case 'PsiPP_SoulBurn_BypassSustain_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_SoulBurn_BypassSustain_PEXM ? default.bBypassSustain_True : default.bBypassSustain_False; return true;
 		case 'PsiPP_VoidCall_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_VoidCall_AP_Cost_PEXM); return true;
 		case 'PsiPP_VoidCall_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_VoidCall_Cooldown_PEXM); return true;
-		case 'PsiPP_VoidCall_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_VoidCall_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_VoidCall_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_VoidCall_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_MindMerge_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindMerge_AP_Cost_PEXM); return true;
 		case 'PsiPP_MindMerge_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindMerge_Cooldown_PEXM); return true;
-		case 'PsiPP_MindMerge_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindMerge_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_MindMerge_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindMerge_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_MindMerge_OffenseBoost_CV_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindMerge_OffenseBoost_CV_PEXM); return true;
 		case 'PsiPP_MindMerge_CritBoost_CV_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindMerge_CritBoost_CV_PEXM); return true;
 		case 'PsiPP_MindMerge_ShieldHP_CV_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindMerge_ShieldHPBoost_CV_PEXM); return true;
@@ -495,7 +846,7 @@ static private function bool HandleSquaddieTag_PEXM(name TagText, out string Out
 		case 'PsiPP_MindMerge_SeverConnection_Damage_CV_ABH_PEXM': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindMerge_SeverConnection_Damage_CV_PEXM); return true;
 		case 'PsiPP_MindMerge_SeverConnection_Damage_MG_ABH_PEXM': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindMerge_SeverConnection_Damage_MG_PEXM); return true;
 		case 'PsiPP_MindMerge_SeverConnection_Damage_BM_ABH_PEXM': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindMerge_SeverConnection_Damage_BM_PEXM); return true;
-		case 'PsiPP_MindMerge_SeverConnection_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindMerge_SeverConnection_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_MindMerge_SeverConnection_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindMerge_SeverConnection_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		default: return false;
 	}
 }
@@ -512,12 +863,11 @@ static private function bool HandleCorporalTag_PEXM(name TagText, out string Out
 		case 'PsiPP_Immobilise_MobilityNerf_Conv_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Immobilise_MobilityNerf_Conv_PEXM); return true;
 		case 'PsiPP_Immobilise_MobilityNerf_Mag_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Immobilise_MobilityNerf_Mag_PEXM); return true;
 		case 'PsiPP_Immobilise_MobilityNerf_Beam_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Immobilise_MobilityNerf_Beam_PEXM); return true;
-		case 'PsiPP_Immobilise_BypassSustain_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Immobilise_BypassSustain_PEXM ? default.bBypassSustain_True : default.bBypassSustain_False; return true;
-		case 'PsiPP_Immobilise_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Immobilise_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
-		case 'PsiPP_Immobilise_PreventTargetToTeleport_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Immobilise_PreventTargetToTeleport_PEXM ? default.bPreventTargetToTeleport_True : default.bPreventTargetToTeleport_False; return true;
+		case 'PsiPP_Immobilise_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Immobilise_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
+		case 'PsiPP_Immobilise_PreventTargetToTeleport_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Immobilise_PreventTargetToTeleport_PEXM ? default.PsiPP_PreventTargetTeleport_True : default.PsiPP_PreventTargetTeleport_False; return true;
 		case 'PsiPP_SmotheringFog_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_SmotheringFog_AP_Cost_PEXM); return true;
 		case 'PsiPP_SmotheringFog_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_SmotheringFog_Cooldown_PEXM); return true;
-		case 'PsiPP_SmotheringFog_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_SmotheringFog_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_SmotheringFog_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_SmotheringFog_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_Restoration_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Restoration_AP_Cost_PEXM); return true;
 		case 'PsiPP_Restoration_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Restoration_Cooldown_PEXM); return true;
 		case 'PsiPP_Restoration_NumTurnOfRegen_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Restoration_NumTurnOfRegen_PEXM); return true;
@@ -527,7 +877,7 @@ static private function bool HandleCorporalTag_PEXM(name TagText, out string Out
 		case 'PsiPP_Restoration_RegenPerUse_Conv_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Restoration_RegenPerUse_Conv_PEXM); return true;
 		case 'PsiPP_Restoration_RegenPerUse_Mag_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Restoration_RegenPerUse_Mag_PEXM); return true;
 		case 'PsiPP_Restoration_RegenPerUse_Beam_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Restoration_RegenPerUse_Beam_PEXM); return true;
-		case 'PsiPP_Restoration_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Restoration_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_Restoration_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Restoration_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		default: return false;
 	}
 }
@@ -549,7 +899,7 @@ static private function bool HandleLieutenantTag_PEXM(name TagText, out string O
 	{
 		case 'PsiPP_ComeBackToMe_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_ComeBackToMe_AP_Cost_PEXM); return true;
 		case 'PsiPP_ComeBackToMe_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_ComeBackToMe_Cooldown_PEXM); return true;
-		case 'PsiPP_ComeBackToMe_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_ComeBackToMe_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_ComeBackToMe_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_ComeBackToMe_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		default: return false;
 	}
 }
@@ -562,23 +912,23 @@ static private function bool HandleCaptainTag_PEXM(name TagText, out string OutS
 		case 'PsiPP_TurnUndead_Attack_Damage_MG_ABH_PEXM': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_TurnUndead_Attack_Damage_MG_PEXM); return true;
 		case 'PsiPP_TurnUndead_Attack_Damage_BM_ABH_PEXM': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_TurnUndead_Attack_Damage_BM_PEXM); return true;
 		case 'PsiPP_TurnUndead_Attack_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_TurnUndead_AP_Cost_PEXM); return true;
-		case 'PsiPP_TurnUndead_Attack_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_TurnUndead_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_TurnUndead_Attack_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_TurnUndead_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_TurnUndead_Corpse_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_TurnUndead_AP_Cost_PEXM); return true;
-		case 'PsiPP_TurnUndead_Corpse_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_TurnUndead_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_TurnUndead_Corpse_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_TurnUndead_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_TurnUndead_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_TurnUndead_Cooldown_PEXM); return true;
-		case 'PsiPP_TurnUndead_BypassSustain_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_TurnUndead_BypassSustain_PEXM ? default.bBypassSustain_True : default.bBypassSustain_False; return true;
 		case 'PsiPP_TurnUndead_ZombieHP_ABH_PEXM': OutString = GetTurnUndeadZombieHPString(); return true;
 		case 'PsiPP_TurnUndead_ZombieDamage_ABH_PEXM': OutString = GetTurnUndeadZombieDamageString(); return true;
-		case 'PsiPP_MindControl_ChanceFormula_ABH_PEXM': OutString = GetMindControlChanceString(SourceUnit, ResolveAbilityTargetUnit(ParseObj, StrategyParseOb, GameState)); return true;
+
 		case 'PsiPP_MindControl_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindControl_AP_Cost_PEXM); return true;
 		case 'PsiPP_MindControl_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindControl_Cooldown_PEXM); return true;
-		case 'PsiPP_MindControl_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindControl_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_MindControl_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindControl_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_MindControl_AmountMoveActionPointsGranted_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MindControl_AmountMoveActionPointsGranted_PEXM); return true;
+
 		case 'PsiPP_Stasis_TurnForEffect_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Stasis_Duration_PEXM); return true;
 		case 'PsiPP_Stasis_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Stasis_AP_Cost_PEXM); return true;
 		case 'PsiPP_Stasis_AP_Cost_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Stasis_AP_Cost_PEXM); return true;
 		case 'PsiPP_Stasis_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Stasis_Cooldown_PEXM); return true;
-		case 'PsiPP_Stasis_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Stasis_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_Stasis_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_Stasis_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		default: return false;
 	}
 }
@@ -600,7 +950,7 @@ static private function bool HandleColonelTag_PEXM(name TagText, out string OutS
 	{
 		case 'PsiPP_GreaterMindMerge_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_GreaterMindMerge_AP_Cost_PEXM); return true;
 		case 'PsiPP_GreaterMindMerge_NumOfCharge_ABH_PEXM': OutString = string(class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_GreaterMindMerge_NumOfCharge_PEXM); return true;
-		case 'PsiPP_GreaterMindMerge_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_GreaterMindMerge_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_GreaterMindMerge_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_GreaterMindMerge_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		default: return false;
 	}
 }
@@ -613,18 +963,18 @@ static private function bool HandleAWCTag_PEXM(name TagText, out string OutStrin
 		case 'PsiPP_MindBurst_DamageBuff_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_MindBurst_DamageBuff_PEXM); return true;
 		case 'PsiPP_MindBurst_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_MindBurst_AP_Cost_PEXM); return true;
 		case 'PsiPP_MindBurst_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_MindBurst_Cooldown_PEXM); return true;
-		case 'PsiPP_MindBurst_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_MindBurst_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_MindBurst_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_MindBurst_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_KineticWave_DesorientChance_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_KineticWave_DesorientChance_PEXM); return true;
 		case 'PsiPP_Refocus_AimBuff_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Refocus_AimBuff_PEXM); return true;
 		case 'PsiPP_Refocus_WillBuff_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Refocus_WillBuff_PEXM); return true;
 		case 'PsiPP_Refocus_PsiBuff_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Refocus_PsiBuff_PEXM); return true;
 		case 'PsiPP_KineticWave_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_KineticWave_AP_Cost_PEXM); return true;
 		case 'PsiPP_KineticWave_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_KineticWave_Cooldown_PEXM); return true;
-		case 'PsiPP_KineticWave_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_KineticWave_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_KineticWave_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_KineticWave_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_Pillar_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Pillar_AP_Cost_PEXM); return true;
 		case 'PsiPP_Pillar_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Pillar_Cooldown_PEXM); return true;
 		case 'PsiPP_Pillar_NumOfTurns_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Pillar_NumOfTurns_PEXM); return true;
-		case 'PsiPP_Pillar_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Pillar_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_Pillar_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Pillar_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_Blink_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Blink_AP_Cost_PEXM); return true;
 		case 'PsiPP_Blink_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Blink_Cooldown_PEXM); return true;
 		case 'PsiPP_Blink_Range_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Blink_Range_PEXM); return true;
@@ -633,20 +983,20 @@ static private function bool HandleAWCTag_PEXM(name TagText, out string OutStrin
 		case 'PsiPP_WitchHunter_BurningDuration_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_WitchHunter_BurningDuration_PEXM); return true;
 		case 'PsiPP_Recall_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Recall_AP_Cost_PEXM); return true;
 		case 'PsiPP_Recall_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Recall_Cooldown_PEXM); return true;
-		case 'PsiPP_Recall_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Recall_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_Recall_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Recall_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_Fuse_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Fuse_AP_Cost_PEXM); return true;
 		case 'PsiPP_Fuse_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Fuse_Cooldown_PEXM); return true;
-		case 'PsiPP_Fuse_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Fuse_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_Fuse_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Fuse_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_ControlledOutburst_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_ControlledOutburst_AP_Cost_PEXM); return true;
 		case 'PsiPP_ControlledOutburst_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_ControlledOutburst_Cooldown_PEXM); return true;
 		case 'PsiPP_ControlledOutburst_Turn_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_ControlledOutburst_Turn_PEXM); return true;
-		case 'PsiPP_ControlledOutburst_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_ControlledOutburst_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_ControlledOutburst_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_ControlledOutburst_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_Phoenix_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Phoenix_AP_Cost_PEXM); return true;
 		case 'PsiPP_Phoenix_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Phoenix_Cooldown_PEXM); return true;
-		case 'PsiPP_Phoenix_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Phoenix_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_Phoenix_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_Phoenix_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_HuntersMark_AP_Cost_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_HuntersMark_AP_Cost_PEXM); return true;
 		case 'PsiPP_HuntersMark_Cooldown_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_HuntersMark_Cooldown_PEXM); return true;
-		case 'PsiPP_HuntersMark_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_HuntersMark_ConsumeAllPoints_PEXM ? default.bConsumeAllPoints_True : default.bConsumeAllPoints_False; return true;
+		case 'PsiPP_HuntersMark_ConsumeAllPoints_ABH_PEXM': OutString = class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_HuntersMark_ConsumeAllPoints_PEXM ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_HuntersMark_CritBonus_CV_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_HuntersMark_CritBonus_CV_PEXM); return true;
 		case 'PsiPP_HuntersMark_CritBonus_MG_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_HuntersMark_CritBonus_MG_PEXM); return true;
 		case 'PsiPP_HuntersMark_CritBonus_BM_ABH_PEXM': OutString = string(class'X2Ability_PsiPP_AWC_PEXM'.default.PsiPP_HuntersMark_CritBonus_BM_PEXM); return true;
@@ -742,6 +1092,12 @@ static private function XComGameState_Unit ResolveAbilityTargetUnit(Object Parse
 	History = `XCOMHISTORY;
 
 	TargetUnit = XComGameState_Unit(StrategyParseObj);
+	if (TargetUnit != none)
+	{
+		return TargetUnit;
+	}
+
+	TargetUnit = XComGameState_Unit(ParseObj);
 	if (TargetUnit != none)
 	{
 		return TargetUnit;
@@ -917,7 +1273,7 @@ static private function string GetNeuralInhibitionChanceString(XComGameState_Uni
 	return string(PsiOffense) $ " * 1.5) - Target Psi";
 }
 
-static private function string GetDrawPowerWillNerfString(XComGameState_Unit SourceUnit)
+static private function string GetDrawPowerWillNerfString(XComGameState_Unit TargetUnit)
 {
 	local int Divisor;
 	local int Flat;
@@ -927,12 +1283,12 @@ static private function string GetDrawPowerWillNerfString(XComGameState_Unit Sou
 	Divisor = Max(1, 5);
 	Flat = 5;
 
-	if (SourceUnit == none)
+	if (TargetUnit == none)
 	{
 		return "(Psi Offense /" $ string(Divisor) $ ") + " $ string(Flat);
 	}
 
-	PsiOffense = int(SourceUnit.GetCurrentStat(eStat_PsiOffense));
+	PsiOffense = int(TargetUnit.GetCurrentStat(eStat_PsiOffense));
 	WillNerf = (PsiOffense / Divisor) + Flat;
 	return string(WillNerf);
 }
@@ -955,66 +1311,6 @@ static private function string GetDrawPowerPsiGainString(XComGameState_Unit Sour
 	PsiOffense = int(SourceUnit.GetCurrentStat(eStat_PsiOffense));
 	WillNerf = (PsiOffense / Divisor) + Flat;
 	return string(WillNerf / 2);
-}
-
-static private function string GetMindControlChanceString(XComGameState_Unit SourceUnit, XComGameState_Unit TargetUnit)
-{
-	local int AttackVal_Psi;
-	local int AttackVal_Will;
-	local int DefendVal_Will;
-	local int DefendVal_Psi;
-	local int FinalAttackVal;
-	local int FinalDefendVal;
-	local int TargetRoll;
-
-	AttackVal_Psi = int(SourceUnit.GetCurrentStat(eStat_PsiOffense));
-	AttackVal_Will = int(SourceUnit.GetCurrentStat(eStat_Will));
-
-	if (SourceUnit == none)
-	{
-		return "((Psi Offense + Will) * 2) / (Enemy Will/10) - (Enemy Psi/5)";
-	}
-
-	if (TargetUnit == none)
-	{
-		return "((" $ string(AttackVal_Psi) $ " + " $ string(AttackVal_Will) $ ") * 2) / (Enemy Will/10) - (Enemy Psi/5)";
-	}
-
-	FinalAttackVal = (AttackVal_Psi + AttackVal_Will) * 2;
-
-	DefendVal_Will = int(TargetUnit.GetCurrentStat(eStat_Will));
-	DefendVal_Will = DefendVal_Will / 10;
-	FinalDefendVal = Max(1, DefendVal_Will);
-
-	DefendVal_Psi = int(TargetUnit.GetCurrentStat(eStat_PsiOffense));
-	DefendVal_Psi = DefendVal_Psi / 5;
-
-	TargetRoll = (FinalAttackVal / FinalDefendVal) - DefendVal_Psi;
-	TargetRoll = Clamp(TargetRoll, 0, 100);
-
-	return string(TargetRoll) $ "%";
-}
-
-static private function string GetSoulScorchDistanceTilesString()
-{
-	local X2AbilityTemplate SoulScorchTemplate;
-	local X2AbilityMultiTarget_Volt VoltMultiTarget;
-	local float DistanceInTiles;
-
-	SoulScorchTemplate = class'X2AbilityTemplateManager'.static.GetAbilityTemplateManager().FindAbilityTemplate('PsiPP_SoulScorch');
-	if (SoulScorchTemplate == none)
-	{
-		return "N/A";
-	}
-
-	VoltMultiTarget = X2AbilityMultiTarget_Volt(SoulScorchTemplate.AbilityMultiTargetStyle);
-	if (VoltMultiTarget == none)
-	{
-		return "N/A";
-	}
-
-	DistanceInTiles = Sqrt(VoltMultiTarget.DistanceBetweenTargets) / class'XComWorldData'.const.WORLD_StepSize;
-	return string(int(DistanceInTiles + 0.5f));
 }
 
 static private function string GetTurnUndeadZombieHPString()

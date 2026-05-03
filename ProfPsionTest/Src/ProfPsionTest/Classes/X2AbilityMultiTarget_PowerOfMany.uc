@@ -1,3 +1,9 @@
+//---------------------------------------------------------------------------------------
+//  FILE:    X2AbilityMultiTarget_PowerOfMany
+//  AUTHOR:  TRNEEDANAME
+//  NOTE: How about we target the target using a weird effect and code ?
+//---------------------------------------------------------------------------------------
+
 class X2AbilityMultiTarget_PowerOfMany extends X2AbilityMultiTarget_BurstFire;
 
 simulated function GetMultiTargetOptions(const XComGameState_Ability Ability, out array<AvailableTarget> Targets)

@@ -270,7 +270,6 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn_PEXM()
 	local X2Condition_UnitProperty          TargetProperty;
 	local X2AbilityCooldown                 Cooldown;
 	local X2Effect_Burning					BurningEffect;
-	local X2Condition_UnitEffects           ExcludeEffectsCondition;
 	local X2Condition_AbilityProperty       OverHeatCondition;
 	local X2Condition_UnitType 		   		UnitTypeCondition;
 	local X2Effect_DisableWeapon            DisableWeapon;
@@ -376,7 +375,6 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall_PEXM()
 	local X2Effect_Panicked                  PanicEffect;
 	local X2Effect_Stunned                   StunEffect;
 	local X2Effect_PsiPP_NeuralInhibition	 NeuralInhibitionEffect;
-	local X2Condition_UnitEffects     	     ExcludeEffectsCondition;
 	local X2Condition_UnitType 		   		 UnitTypeCondition;
 	
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_VoidCall_PEXM');
@@ -536,13 +534,9 @@ static function X2DataTemplate TR_PsiPP_MindMerge_PEXM()
 	local X2Effect_PersistentStatChange     MindMergeEffect_BM;
 	local X2Condition_UnitType              UnitTypeCondition;
 	local X2Condition_UnitEffectsApplying 	ApplyingEffectsCondition;
-	local X2Effect_Persistent 				TetherEffect;
 	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_CV;
 	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_MG;
 	local X2Condition_PsiPP_WeaponTech      WeaponTechCondition_BM;
-	local X2Effect_PsiPP_HiveMind			HiveMindEffect;
-	local X2Condition_AbilityProperty		HiveMindCondition;
-	
 	local X2Effect_PsiPP_MindOverMatter 	PsiPP_MindOverMatter_PEXM;
 	local X2Condition_AbilityProperty     	MindOverMatterCondition;
 	local X2Condition_UnitEffects			ExcludeEffects;
@@ -1089,7 +1083,7 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog_PEXM()
 	local X2Effect_Blind							BlindEffect;
 	
 	local X2AbilityToHitCalc_StatCheck_UnitVsUnit 	StatContest;
-	local X2Effect_PsiPP_DodgeLoss	        		DodgeLoss;
+	local X2Effect_PsiPP_StatLoss	        		DodgeLoss;
 	local X2Condition_UnitType              		UnitTypeCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_SmotheringFog_PEXM');
@@ -1135,7 +1129,7 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog_PEXM()
 	BlindEffect.bRemoveWhenSourceDies = false;
 	Template.AddTargetEffect(BlindEffect);
 
-	DodgeLoss = new class'X2Effect_PsiPP_DodgeLoss';
+	DodgeLoss = new class'X2Effect_PsiPP_StatLoss';
 	DodgeLoss.Colour = eColor_Purple;
 	Template.AddTargetEffect(DodgeLoss);
 
@@ -1389,7 +1383,6 @@ static function X2AbilityTemplate TR_PsiPP_ComeBackToMe_PEXM()
 	local X2Condition_UnitProperty              		FriendCondition;
 	local X2Condition_PsiPP_ComeBackToMe				SolaceCondition;
 	local X2Effect_StunRecover							StunRecoverEffect;
-	local X2Condition_UnitEffectsWithAbilitySource      EffectCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_ComeBackToMe_PEXM');
 	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_LIEUTENANT_PRIORITY;
@@ -1561,7 +1554,8 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack_PEXM()
 	default.PsiPP_TurnUndead_Attack_Damage_BM_PEXM,
 	false,
 	true,
-	true);
+	true,
+	default.PsiPP_TurnUndead_BypassSustain_PEXM);
 
 	// DO NOT CHANGE THE ORDER OF THE DAMAGE AND THIS EFFECT
 	// Apply this effect to the target if it died
@@ -2235,9 +2229,7 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch_PEXM()
 	local X2AbilityCooldown							Cooldown;
 	local X2Condition_UnitProperty					UnitPropertyCondition;
 	local X2Condition_UnitType						UnitTypeCondition;
-	
 	local X2Effect_DisableWeapon					DisableWeapon;
-	local X2Condition_UnitEffects					ExcludeEffectsCondition;
 	local X2Effect_Burning							BurningEffect;
 	local WeaponDamageValue                  		SoulScorchDamageCV;
 	local WeaponDamageValue                  		SoulScorchDamageMG;
@@ -2444,8 +2436,6 @@ static function X2AbilityTemplate TR_PsiPP_MassHysteria_PEXM()
 	local X2Effect_Stunned                   StunEffect;
 	local X2Effect_Panicked                  PanicEffect;
 	local X2Effect_PsiPP_NeuralInhibition    NeuralInhibitionEffect;
-	
-	local X2Condition_UnitEffects            ExcludeEffectsCondition;
 	local X2Condition_UnitType				 UnitTypeCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_MassHysteria_PEXM');
@@ -2566,8 +2556,6 @@ static function X2AbilityTemplate TR_PsiPP_GreaterMindMerge_PEXM()
 	local X2Condition_PsiPP_WeaponTech      			WeaponTechCondition_CV;
 	local X2Condition_PsiPP_WeaponTech      			WeaponTechCondition_MG;
 	local X2Condition_PsiPP_WeaponTech      			WeaponTechCondition_BM;
-	local X2Effect_PsiPP_HiveMind						HiveMindEffect;
-	local X2Condition_AbilityProperty					HiveMindCondition;
 	local X2Effect_PsiPP_MindOverMatter 				PsiPP_MindOverMatter_PEXM;
 	local X2Condition_AbilityProperty      				MindOverMatterCondition;
 	local X2Effect_PsiPP_SetUnitValue       			SetPendingBeginTurnStun;

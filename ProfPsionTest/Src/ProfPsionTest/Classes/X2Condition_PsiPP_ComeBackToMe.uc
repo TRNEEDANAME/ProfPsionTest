@@ -1,3 +1,9 @@
+//---------------------------------------------------------------------------------------
+//  FILE:    X2Condition_PsiPP_ComeBackToMe
+//  AUTHOR:  TRNEEDANAME
+//  NOTE: Condition for checking the ComeBackToMe ability, why remake one ? Because yes
+//---------------------------------------------------------------------------------------
+
 class X2Condition_PsiPP_ComeBackToMe extends X2Condition;
 
 event name CallMeetsCondition(XComGameState_BaseObject kTarget)

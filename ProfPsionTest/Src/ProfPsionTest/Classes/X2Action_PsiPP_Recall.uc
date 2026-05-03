@@ -1,3 +1,9 @@
+//---------------------------------------------------------------------------------------
+//  FILE:    X2Action_PsiPP_Recall
+//  AUTHOR:  TRNEEDANAME
+//  NOTE: How the recall animation is played, copied from DenMother
+//---------------------------------------------------------------------------------------
+
 class X2Action_PsiPP_Recall extends X2Action_ViperGetOverHere;
 
 // Same as original, except without the StartTargetFaceViper() part that uses idle state machine to face the shooter. This interrupts the Raise Hand play animation action.

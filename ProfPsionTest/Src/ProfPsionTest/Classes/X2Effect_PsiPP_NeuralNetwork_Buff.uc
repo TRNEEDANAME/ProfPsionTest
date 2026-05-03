@@ -17,20 +17,20 @@ simulated private function UpdateDynamicDisplayInfo(XComGameState_Unit SourceUni
 
     AbilityName = default.NeuralNetworkName;
 	DescriptionText = default.NeuralNetworkBuffDynamicDescription;
-	DescriptionText = Repl(DescriptionText, "{COUNT}", "<Ability:PsiPP_NeuralNetwork_NumOfUnits_ABH/>", false);
-	DescriptionText = Repl(DescriptionText, "{PER_UNIT}", "<Ability:PsiPP_NeuralNetwork_PerUnitPsiBuff_ABH/>", false);
-	DescriptionText = Repl(DescriptionText, "{TOTAL}", "<Ability:PsiPP_NeuralNetwork_TotalPsiBuff_ABH/>", false);
+	DescriptionText = Repl(DescriptionText, "{PsiPP_UnitCount}", "<Ability:PsiPP_NeuralNetwork_NumOfUnits_ABH/>", false);
+	DescriptionText = Repl(DescriptionText, "{PsiPP_PsiOffensePerUnit}", "<Ability:PsiPP_NeuralNetwork_PerUnitPsiBuff_ABH/>", false);
+	DescriptionText = Repl(DescriptionText, "{PsiPP_PsiOffenseTotal}", "<Ability:PsiPP_NeuralNetwork_TotalPsiBuff_ABH/>", false);
 
 	Tier2LineText = default.NeuralNetworkBuffTier2Description;
-	Tier2LineText = Repl(Tier2LineText, "{TIER2}", "<Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/>", false);
-	Tier2LineText = Repl(Tier2LineText, "{TIER2_TOTAL_DAMAGE}", "<Ability:PsiPP_NeuralNetworkTier2_TotalDamage_ABH/>", false);
+	Tier2LineText = Repl(Tier2LineText, "{PsiPP_Tier2_PsiOffensePerDeadUnit}", "<Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/>", false);
+	Tier2LineText = Repl(Tier2LineText, "{PsiPP_Tier2_TotalDamage}", "<Ability:PsiPP_NeuralNetworkTier2_TotalDamage_ABH/>", false);
 	Tier2LineText = Repl(Tier2LineText, "{TIER2_DAMAGE}", "<Ability:PsiPP_NeuralNetworkTier2_TotalDamage_ABH/>", false);
-	Tier2LineText = Repl(Tier2LineText, "{TIER2_UNITS}", string(NumDeadNetworkedUnits), false);
-	Tier2LineText = Repl(Tier2LineText, "{TIER2_UNITS_TOTAL}", string(NumDeadNetworkedUnits * Tier2Bonus), false);
+	Tier2LineText = Repl(Tier2LineText, "{PsiPP_Tier2_DeadUnitCount}", string(NumDeadNetworkedUnits), false);
+	Tier2LineText = Repl(Tier2LineText, "{PsiPP_Tier2_PsiOffenseTotal}", string(NumDeadNetworkedUnits * Tier2Bonus), false);
 
 	Tier3LineText = default.NeuralNetworkBuffTier3Description;
 	Tier3LineText = Repl(Tier3LineText, "{TIER3}", "<Ability:PsiPP_NeuralNetworkTier3_PsiBuff_ABH/>", false);
-	Tier3LineText = Repl(Tier3LineText, "{TIER3_COOLDOWN}", "<Ability:PsiPP_NeuralNetworkTier3_CooldownReduction_ABH/>", false);
+	Tier3LineText = Repl(Tier3LineText, "{PsiPP_Tier3_CooldownReduction}", "<Ability:PsiPP_NeuralNetworkTier3_CooldownReduction_ABH/>", false);
 
 	DescriptionText $= "<br/>" $ Tier2LineText;
 	DescriptionText $= "<br/>" $ Tier3LineText;

@@ -1,3 +1,9 @@
+//---------------------------------------------------------------------------------------
+//  FILE:    X2Condition_PsiPP_ExcludeCharacterTemplates
+//  AUTHOR:  TRNEEDANAME
+//  NOTE: Over engineered exclusion logic
+//---------------------------------------------------------------------------------------
+
 class X2Condition_PsiPP_ExcludeCharacterTemplates extends X2Condition;
 
 var array<name> ExcludedCharacterTemplates;

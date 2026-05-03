@@ -1,3 +1,9 @@
+//---------------------------------------------------------------------------------------
+//  FILE:    X2Condition_PsiPP_WeaponTech
+//  AUTHOR:  TRNEEDANAME
+//  NOTE: Over engineered code to check for WeaponTech, it didn't need to be that weird...
+//---------------------------------------------------------------------------------------
+
 class X2Condition_PsiPP_WeaponTech extends X2Condition;
 
 var name WeaponTech;

@@ -1,16 +1,16 @@
 
-class X2Effect_PsiPP_DodgeLoss extends X2Effect;
+class X2Effect_PsiPP_StatLoss extends X2Effect;
 
 var EWidgetColor Colour;
-
 var localized string StatChangedMessage;
+var float PercentStatLoss;
+var ECharStatType StatType;
 
 simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffectParameters, XComGameState_BaseObject kNewTargetState, XComGameState NewGameState, XComGameState_Effect NewEffectState)
 {
-	local XComGameState_Unit TargetUnit, TargetUnit_FinalDodge;
+	local XComGameState_Unit TargetUnit, TargetUnit_FinalStat;
 	local XComGameState_Ability Ability;
-	local int TargetUnit_Dodge;
-	local int TargetUnit_DodgeNull;
+	local int TargetUnit_Stat;
 
 	//ensure the ability exsists
 	Ability = XComGameState_Ability(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.AbilityStateObjectRef.ObjectID));
@@ -19,16 +19,12 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 		Ability = XComGameState_Ability(`XCOMHISTORY.GetGameStateForObjectID(ApplyEffectParameters.AbilityStateObjectRef.ObjectID));
 	}
 
-		// Target has 1 Effect :
-		// 1. Lower dodge to 0
-		TargetUnit = XComGameState_Unit(kNewTargetState);
-		TargetUnit_FinalDodge = XComGameState_Unit(kNewTargetState);
+	TargetUnit = XComGameState_Unit(kNewTargetState);
+	TargetUnit_FinalStat = XComGameState_Unit(kNewTargetState);
 	if (TargetUnit != none  && Ability != none )
 	{
-		TargetUnit_Dodge = TargetUnit.GetCurrentStat(eStat_Dodge);
-		TargetUnit_DodgeNull = TargetUnit_Dodge - TargetUnit_Dodge;
-
-		TargetUnit_FinalDodge.ModifyCurrentStat(eStat_Dodge, TargetUnit_DodgeNull);
+		TargetUnit_Stat = TargetUnit.GetCurrentStat(StatType);
+		TargetUnit_FinalStat.ModifyCurrentStat(StatType, TargetUnit_Stat - int(TargetUnit_Stat * PercentStatLoss));
 	}
 }
 
@@ -37,7 +33,7 @@ simulated function AddX2ActionsForVisualization(XComGameState VisualizeGameState
 {
 	local XComGameState_Unit OldUnitState, NewUnitState;
 	local X2Action_PlaySoundAndFlyOver SoundAndFlyOver;
-	local int StatChanged_Dodge;
+	local int StatChanged;
 	local string Msg;
 
 	if (EffectApplyResult == 'AA_Success')
@@ -47,11 +43,11 @@ simulated function AddX2ActionsForVisualization(XComGameState VisualizeGameState
 		if (OldUnitState != none && NewUnitState != none)
 		{
 			//check new stat does not equal old stat, if they did not change StatChanged == 0
-			StatChanged_Dodge = NewUnitState.GetCurrentStat(eStat_Dodge) - OldUnitState.GetCurrentStat(eStat_Dodge);
-			if (StatChanged_Dodge != 0)
+			StatChanged = NewUnitState.GetCurrentStat(StatType) - OldUnitState.GetCurrentStat(StatType);
+			if (StatChanged != 0)
 			{
 				SoundAndFlyOver = X2Action_PlaySoundAndFlyOver(class'X2Action_PlaySoundAndFlyOver'.static.AddToVisualizationTree(ActionMetadata, VisualizeGameState.GetContext(), false, ActionMetadata.LastActionAdded));
-				Msg = Repl(default.StatChangedMessage, "<StatChanged/>", StatChanged_Dodge);
+				Msg = Repl(default.StatChangedMessage, "<StatChanged/>", StatChanged);
 				SoundAndFlyOver.SetSoundAndFlyOverParameters(None, Msg, '', Colour);
 			}
 		}
@@ -66,5 +62,7 @@ simulated function AddX2ActionsForVisualization_Tick(XComGameState VisualizeGame
 
 defaultproperties
 {
-	Colour = eColor_Purple
+	Colour = eColor_Purple;
+	PercentStatLoss = 1.0;
+	StatType = eStat_Dodge;
 }

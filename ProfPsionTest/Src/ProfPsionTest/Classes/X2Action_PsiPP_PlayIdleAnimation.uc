@@ -1,3 +1,9 @@
+//---------------------------------------------------------------------------------------
+//  FILE:    X2Action_PsiPP_PlayIdleAnimation
+//  AUTHOR:  TRNEEDANAME
+//  NOTE: How the idle animation is played, copied from DenMother (I think ?)
+//---------------------------------------------------------------------------------------
+
 class X2Action_PsiPP_PlayIdleAnimation extends X2Action_PlayAnimation;
 
 // Play different idle animations depending on cover, and end early if the unit is hit by ability/projectile.

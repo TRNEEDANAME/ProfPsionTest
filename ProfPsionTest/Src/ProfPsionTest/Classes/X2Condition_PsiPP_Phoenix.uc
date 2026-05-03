@@ -1,3 +1,9 @@
+//---------------------------------------------------------------------------------------
+//  FILE:    X2Condition_PsiPP_Phoenix
+//  AUTHOR:  TRNEEDANAME
+//  NOTE: Condition for checking the Phoenix ability
+//---------------------------------------------------------------------------------------
+
 class X2Condition_PsiPP_Phoenix extends X2Condition;
 
 event name CallMeetsCondition(XComGameState_BaseObject kTarget)

@@ -1,13 +1,26 @@
-[X2DownloadableContentInfo_ProfPsionTest]
-
-bConsumeAllPoints_True = "is not turn ending"
-bConsumeAllPoints_False = "ends the turn"
-
-bPreventTargetToTeleport_True = " Prevents units from teleporting upon taking damage."
-bPreventTargetToTeleport_False = ""
-
 ; Now we are doing some Localisation shenanigans.
 ; These aren't the "proper" way to do it, but take a look at the entire bloody thing and ask yourself "how", because I need to know.
+
+[X2DownloadableContentInfo_ProfPsionTest]
+
+PsiPP_ConsumeAllPoints_True = "<font color='#CA7200'>is not turn ending</font>"
+PsiPP_ConsumeAllPoints_False = "<font color='#CA7200'>ends the turn</font>"
+
+PsiPP_PreventTargetTeleport_True = "Prevents units from teleporting upon taking damage."
+PsiPP_PreventTargetTeleport_False = ""
+PsiPP_NetworkTag = "<br/><font color='#08861d'>Networks the target</font>"
+PsiPP_BypassSustainTag = "<br/><font color='#CA7200'>Bypasses Sustain</font>"
+
+PsiPP_APCostFree = "<font color='#CA7200'>Costs no action</font>"
+; the text is like so : PsiPP_APCostFormat_Start + APCOST_VALUE + PsiPP_APCostFormat_End
+PsiPP_APCostFormat_Start = "Costs <font color='#CA7200'>"
+PsiPP_APCostFormat_End = "action(s)</font>"
+
+PsiPP_NoCooldown = "<font color='#08861d'>No cooldown</font>"
+; the text is like so : PsiPP_CooldownFormat_Start + COOLDOWN_VALUE + PsiPP_CooldownFormat_End
+PsiPP_CooldownFormat_Start = "<font color='#08861d'>"
+PsiPP_CooldownFormat_End = "turn cooldown</font>"
+
 [X2Ability_PsiPPAbilitySet]
 PsiPP_MindMerge_Name = "Mind Merged"
 PsiPP_MindMerge_Desc = "Unit is mind merged and gain boosted stats"
@@ -27,15 +40,18 @@ PsiPP_ProficiencyTier2Description = "<font color='#CA7200'>LEVEL II</font> grant
 PsiPP_ProficiencyTier3Name = "The Gift - Level III"
 PsiPP_ProficiencyTier3Description = "<font color='#CA7200'>LEVEL III</font> grants +<font color='#9c568b'><Ability:PsiPP_NeuralNetworkTier3_PsiBuff_ABH/></font> Psi Offense for every unit in the network, in addition, dead units in the network provide +<font color='#9c568b'><Ability:PsiPP_NeuralNetworkTier2_PsiBuff_ABH/></font> Psi Offense.<br/>For every <font color='#06c90d'>2</font> units in the network, psionic abilities's damage is increased by <font color='#06c90d'><Ability:PsiPP_NeuralNetworkTier2_DamageBuff_ABH/></font><br/>The cooldown of all psionic abilities is reduced by <font color='#06c90d'><Ability:PsiPP_NeuralNetworkTier3_CooldownReduction_ABH/></font> turns for every <font color='#06c90d'>3</font> units in the network."
 
+PsiPP_MindControlFailedDebuff_Name = "Failed Mind Control"
+PsiPP_MindControlFailedDebuff_Description = "Apply <font color='#06c90d'>-<Ability:PsiPP_MindControlFailedDebuff_Dodge_ABH/></font> Dodge, <font color='#06c90d'>-<Ability:PsiPP_MindControlFailedDebuff_Will_ABH/></font> Will and <font color='#06c90d'>-<Ability:PsiPP_MindControlFailedDebuff_Offense_ABH/></font> Aim for 2 turns"
+
 [X2Effect_PsiPP_NeuralNetwork]
 NeuralNetworkEffectAcquiredString = "<XGParam:StrValue0/!UnitName/> is now part of the neural network."
 
 ; The magic sauce that makes the displaying of units & value work
 [X2Effect_PsiPP_NeuralNetwork_Buff]
 NeuralNetworkName = "Neural Network"
-NeuralNetworkBuffDynamicDescription = "Number of Networked units: <font color='#9c568b'>{COUNT}</font>.<br/>Each Networked unit grants <font color='#9c568b'>{PER_UNIT}</font> Psi Offense for a total bonus of <font color='#08861d'>{TOTAL}</font>."
-NeuralNetworkBuffTier2Description = "Tier II: Dead Networked units provide +<font color='#9c568b'>{TIER2}</font> Psi Offense, psionic abilities deal +<font color='#FF8800'>{TIER2_TOTAL_DAMAGE}</font> bonus damage.<br/>Number of dead units <font color='#9c568b'>{TIER2_UNITS}</font> for a total bonus of <font color='#08861d'>{TIER2_UNITS_TOTAL}</font>."
-NeuralNetworkBuffTier3Description = "Tier III: Each Networked unit provides reduce the cooldown of abilities by <font color='#9c568b'>{TIER3_COOLDOWN}</font>."
+NeuralNetworkBuffDynamicDescription = "Number of Networked units: <font color='#9c568b'>{PsiPP_UnitCount}</font>.<br/>Each Networked unit grants <font color='#9c568b'>{PsiPP_PsiOffensePerUnit}</font> Psi Offense for a total bonus of <font color='#08861d'>{PsiPP_PsiOffenseTotal}</font>."
+NeuralNetworkBuffTier2Description = "Tier II: Dead Networked units provide +<font color='#9c568b'>{PsiPP_Tier2_PsiOffensePerDeadUnit}</font> Psi Offense, psionic abilities deal +<font color='#FF8800'>{PsiPP_Tier2_TotalDamage}</font> bonus damage.<br/>Number of dead units <font color='#9c568b'>{PsiPP_Tier2_DeadUnitCount}</font> for a total bonus of <font color='#08861d'>{PsiPP_Tier2_PsiOffenseTotal}</font>."
+NeuralNetworkBuffTier3Description = "Tier III: Each Networked unit provides reduce the cooldown of abilities by <font color='#9c568b'>{PsiPP_Tier3_CooldownReduction}</font>."
 
 [X2Effect_PsiPP_HiveMind]
 FriendlyName = "Hive Mind"

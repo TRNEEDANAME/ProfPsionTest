@@ -1,3 +1,9 @@
+//---------------------------------------------------------------------------------------
+//  FILE:    X2Ability_PsiPPAbilitySet
+//  AUTHOR:  TRNEEDANAME
+//  NOTE: The main ability creation file. It's a bit too big
+//---------------------------------------------------------------------------------------
+
 class X2Ability_PsiPPAbilitySet extends X2Ability config(PsiPPSkills);
 
 // log
@@ -87,6 +93,9 @@ var config WeaponDamageValue PsiPP_MindMerge_SeverConnection_Damage_CV;
 var config WeaponDamageValue PsiPP_MindMerge_SeverConnection_Damage_MG;
 var config WeaponDamageValue PsiPP_MindMerge_SeverConnection_Damage_BM;
 
+//? Shielded Mind
+var config int PsiPP_ShieldedMind_PsiOffensePerWillBonus;
+
 //! Corporal : Immobilise, Smothering Fog, Restoration
 
 //? Restoration
@@ -116,6 +125,8 @@ var config bool PsiPP_SmotheringFog_ConsumeAllPoints;
 var config bool PsiPP_SmotheringFog_ExcludeRobotic;
 var config int PsiPP_SmotheringFog_Cooldown;
 var config int PsiPP_SmotheringFog_NumTurns;
+var config float PsiPP_SmotheringFog_DodgeReduction;
+var config float PsiPP_SmotheringFog_DefenseReduction;
 var config int PsiPP_SmotheringFog_SightRadiusReduction;
 
 //? Immobilise
@@ -194,12 +205,19 @@ var config bool PsiPP_MindControl_ConsumeAllPoints;
 var config int PsiPP_MindControl_Cooldown;
 var config bool PsiPP_MindControl_ExcludeRobotic;
 var config int PsiPP_MindControl_AmountMoveActionPointsGranted;
+var config int PsiPP_MindControlFailedDebuff_Dodge; // 20
+var config int PsiPP_MindControlFailedDebuff_Will; // 20
+var config int PsiPP_MindControlFailedDebuff_Offense; // 10
+
+var localized string PsiPP_MindControlFailedDebuff_Name;
+var localized string PsiPP_MindControlFailedDebuff_Description;
 
 //? Stasis
 var config bool PsiPP_Stasis_ConsumeAllPoints;
 var config int PsiPP_Stasis_AP_Cost;
 var config int PsiPP_Stasis_Cooldown;
 var config int PsiPP_Stasis_Duration;
+var config bool PsiPP_Stasis_ExcludeRobotic;
 
 //! Major : Soulscorch, Mass Hysteria, Hive Mind
 
@@ -207,6 +225,7 @@ var config int PsiPP_Stasis_Duration;
 var config int PsiPP_HiveMind_AimBuff;
 var config int PsiPP_HiveMind_CritChanceBuff;
 var config int PsiPP_HiveMind_DamageIncrease;
+var config int PsiPP_HiveMind_AmountUnitDamageIncrease;
 
 
 //? Soul Scorch
@@ -1415,7 +1434,7 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog()
 	local X2Effect_Blind							BlindEffect;
 	local X2Effect_PsiPP_NeuralNetwork				NetworkEffect;
 	local X2AbilityToHitCalc_StatCheck_UnitVsUnit 	StatContest;
-	local X2Effect_PsiPP_DodgeLoss	        		DodgeLoss;
+	local X2Effect_PsiPP_StatLoss	        		DodgeLoss, DefenseLoss;
 	local X2Condition_UnitType              		UnitTypeCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_SmotheringFog');
@@ -1461,9 +1480,16 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog()
 	BlindEffect.bRemoveWhenSourceDies = false;
 	Template.AddTargetEffect(BlindEffect);
 
-	DodgeLoss = new class'X2Effect_PsiPP_DodgeLoss';
+	DodgeLoss = new class'X2Effect_PsiPP_StatLoss';
 	DodgeLoss.Colour = eColor_Purple;
+	DodgeLoss.PercentStatLoss = default.PsiPP_SmotheringFog_DodgeReduction;
 	Template.AddTargetEffect(DodgeLoss);
+
+	DefenseLoss = new class'X2Effect_PsiPP_StatLoss';
+	DefenseLoss.Colour = eColor_Purple;
+	DefenseLoss.StatType = eStat_Defense;
+	DefenseLoss.PercentStatLoss = default.PsiPP_SmotheringFog_DefenseReduction;
+	Template.AddTargetEffect(DefenseLoss);
 
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
@@ -2343,7 +2369,7 @@ static function X2AbilityTemplate TR_PsiPP_ComeBackToMe()
 	local X2Condition_PsiPP_ComeBackToMe				SolaceCondition;
 	local X2Effect_StunRecover							StunRecoverEffect;
 	local X2Condition_UnitEffectsWithAbilitySource      EffectCondition;
-	local X2EventListener_PsiPP_Events 		StunAfterEnd;
+	local X2EventListener_PsiPP_Events 					StunAfterEnd;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_ComeBackToMe');
 	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_LIEUTENANT_PRIORITY;
@@ -2468,6 +2494,7 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
 	local X2Condition_UnitValue 			UnitValue;
 	local X2AbilityCooldown					Cooldown;
 	local X2Effect_PsiPP_SharedCooldown		SharedCooldown;
+	local X2Effect_PsiPP_NeuralNetwork		NetworkEffect;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_TurnUndead_Attack');
 	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_CAPTAIN_PRIORITY;
@@ -2517,6 +2544,14 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
 
 	//Template.AddShooterEffectExclusions();
+	NetworkEffect = new class'X2Effect_PsiPP_NeuralNetwork';
+	NetworkEffect.SetDisplayInfo(ePerkBuff_Penalty, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_Name, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_Description, Template.IconImage, true,, Template.AbilitySourceName);
+	NetworkEffect.BuildPersistentEffect(1, true, true, false);
+	NetworkEffect.AddPersistentStatChange(eStat_Will, -class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetwork_WillReduction);
+	NetworkEffect.DuplicateResponse = eDupe_Ignore;
+	NetworkEffect.bApplyOnHit = true;
+	NetworkEffect.bApplyOnMiss = true;
+	Template.AddTargetEffect(NetworkEffect);
 
 	// Damage Effect
 	AddPsiAmpTieredDamageEffects(
@@ -2526,7 +2561,8 @@ static function X2DataTemplate TR_PsiPP_TurnUndead_Attack()
 	default.PsiPP_TurnUndead_Attack_Damage_BM,
 	false,
 	true,
-	true);
+	true,
+	default.PsiPP_TurnUndead_BypassSustain);
 
 	// DO NOT CHANGE THE ORDER OF THE DAMAGE AND THIS EFFECT
 	// Apply this effect to the target if it died
@@ -3091,10 +3127,11 @@ static function X2AbilityTemplate TR_PsiPP_MindControl()
 	MindControlFailedDebuffEffect.BuildPersistentEffect(1, false, false, false, eGameRule_PlayerTurnBegin);
 	MindControlFailedDebuffEffect.bApplyOnHit = false;
 	MindControlFailedDebuffEffect.bApplyOnMiss = true;
-	MindControlFailedDebuffEffect.SetDisplayInfo(ePerkBuff_Penalty, Template.LocFriendlyName, Template.LocLongDescription, Template.IconImage,,, Template.AbilitySourceName);
-	MindControlFailedDebuffEffect.AddPersistentStatChange(eStat_Dodge, -20);
-	MindControlFailedDebuffEffect.AddPersistentStatChange(eStat_Will, -20);
-	MindControlFailedDebuffEffect.AddPersistentStatChange(eStat_Offense, -10);
+	MindControlFailedDebuffEffect.SetDisplayInfo(ePerkBuff_Penalty, default.PsiPP_MindControlFailedDebuff_Name, default.PsiPP_MindControlFailedDebuff_Description, Template.IconImage,,, Template.AbilitySourceName);
+
+	MindControlFailedDebuffEffect.AddPersistentStatChange(eStat_Dodge, -default.PsiPP_MindControlFailedDebuff_Dodge); // 20
+	MindControlFailedDebuffEffect.AddPersistentStatChange(eStat_Will, -default.PsiPP_MindControlFailedDebuff_Will); // 20
+	MindControlFailedDebuffEffect.AddPersistentStatChange(eStat_Offense, -default.PsiPP_MindControlFailedDebuff_Offense); // 10
 	MindControlFailedDebuffEffect.TargetConditions.AddItem(MindControlFailedCondition);
 	Template.AddTargetEffect(MindControlFailedDebuffEffect);
 
@@ -3141,6 +3178,7 @@ static function X2AbilityTemplate TR_PsiPP_Stasis()
 	local X2Effect_Stasis                   StasisEffect;
 	local X2AbilityCooldown                 Cooldown;
 	local X2Effect_RemoveEffects            RemoveEffects;
+	local X2Condition_UnitProperty          UnitPropertyCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Stasis');
 	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_CAPTAIN_PRIORITY;
@@ -3164,7 +3202,12 @@ static function X2AbilityTemplate TR_PsiPP_Stasis()
 	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
 	Template.AddShooterEffectExclusions();
 
-	Template.AbilityTargetConditions.AddItem(new class'X2Condition_StasisTarget');
+	UnitPropertyCondition = new class'X2Condition_UnitProperty';
+	UnitPropertyCondition.ExcludeDead = true;
+	UnitPropertyCondition.ExcludeFriendlyToSource = false;
+	UnitPropertyCondition.ExcludeRobotic = default.PsiPP_Stasis_ExcludeRobotic;
+	UnitPropertyCondition.FailOnNonUnits = true;
+	Template.AbilityTargetConditions.AddItem(UnitPropertyCondition);
 	Template.AbilityTargetConditions.AddItem(default.GameplayVisibilityCondition);
 
 	RemoveEffects = new class'X2Effect_RemoveEffects';
@@ -3356,7 +3399,7 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch()
 	if (default.EnableCinematicCamera) {
 		Template.CinescriptCameraType = "Psionic_FireAtUnit";
 	}
-	//Template.DamagePreviewFn = PsiPP_SoulScorch_DamagePreview;
+	Template.DamagePreviewFn = PsiPP_SoulScorch_DamagePreview;
 	Template.ActivationSpeech = 'Insanity';
 	Template.bFrameEvenWhenUnitIsHidden = true;
 	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";

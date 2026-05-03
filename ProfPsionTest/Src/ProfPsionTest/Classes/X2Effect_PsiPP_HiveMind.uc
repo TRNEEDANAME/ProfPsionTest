@@ -46,7 +46,7 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 
 	AimBonus = NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AimBuff;
 	CritBonus = NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_CritChanceBuff;
-	DamageBonus = (NetworkSize / 2) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease;
+	DamageBonus = (NetworkSize / class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AmountUnitDamageIncrease) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease;
 
 	TargetUnit.SetUnitFloatValue(default.HiveMindAimBonusValueName, AimBonus, eCleanup_BeginTactical);
 	TargetUnit.SetUnitFloatValue(default.HiveMindCritBonusValueName, CritBonus, eCleanup_BeginTactical);
@@ -101,7 +101,7 @@ function GetToHitModifiers(XComGameState_Effect EffectState, XComGameState_Unit 
 
 	CasterRef = EffectState.ApplyEffectParameters.SourceStateObjectRef;
 	class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedRefs);
-	NetworkSize = NetworkedRefs.Length + 1;
+	NetworkSize = NetworkedRefs.Length;
 
 	AimBonus = NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AimBuff;
 	CritBonus = NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_CritChanceBuff;
@@ -154,8 +154,8 @@ function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGa
 	{
 		CasterRef = EffectState.ApplyEffectParameters.SourceStateObjectRef;
 		class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedRefs);
-		NetworkSize = NetworkedRefs.Length + 1;
-		PsiPP_HiveMind_DamageIncrease_Effect = (NetworkSize / 2) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease;
+		NetworkSize = NetworkedRefs.Length;
+		PsiPP_HiveMind_DamageIncrease_Effect = (NetworkSize / class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AmountUnitDamageIncrease) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease;
 
 		if (PsiPP_HiveMind_DamageIncrease_Effect > 0)
 		{

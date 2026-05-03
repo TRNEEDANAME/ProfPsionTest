@@ -1,3 +1,9 @@
+//---------------------------------------------------------------------------------------
+//  FILE:    X2AbilityToHitCalc_PsiPP_MindControl
+//  AUTHOR:  TRNEEDANAME
+//  NOTE: How the Mind Control hit calc works, the maths are pretty weird but eh
+//---------------------------------------------------------------------------------------
+
 class X2AbilityToHitCalc_PsiPP_MindControl extends X2AbilityToHitCalc;
 
 protected function int GetHitChance(XComGameState_Ability kAbility, AvailableTarget kTarget, optional out ShotBreakdown m_ShotBreakdown, optional bool bDebugLog = false)

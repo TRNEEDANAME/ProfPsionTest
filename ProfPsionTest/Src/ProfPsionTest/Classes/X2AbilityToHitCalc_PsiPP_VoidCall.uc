@@ -1,3 +1,9 @@
+//---------------------------------------------------------------------------------------
+//  FILE:    X2AbilityToHitCalc_PsiPP_VoidCall
+//  AUTHOR:  TRNEEDANAME
+//  NOTE: How the Void Call hit calc works
+//---------------------------------------------------------------------------------------
+
 class X2AbilityToHitCalc_PsiPP_VoidCall extends X2AbilityToHitCalc;
 
 protected function int GetHitChance(XComGameState_Ability kAbility, AvailableTarget kTarget, optional out ShotBreakdown m_ShotBreakdown, optional bool bDebugLog = false)

@@ -1,5 +1,3 @@
-// This is an Unreal Script
-
 class UIStrategyScreenListener_TR_PsiPP_ClassUnlocks  extends UIStrategyScreenListener; //Name after filename .uc
 
 event OnInit(UIScreen Screen)

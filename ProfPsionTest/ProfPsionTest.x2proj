@@ -64,7 +64,7 @@
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_WOTC_APA_AddAbilitiesToTarget.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2DownloadableContentInfo_ProfPsionTest.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_Immobilise.uc" />
-    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_DodgeLoss.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_StatLoss.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Condition_PsiPP_Health.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_Restoration.uc" />
     <Content Include="Src\ProfPsionTest\Classes\XComGameState_Effect_PsiPP_Immobilise.uc" />

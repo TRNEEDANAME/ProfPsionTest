@@ -1,3 +1,9 @@
+//---------------------------------------------------------------------------------------
+//  FILE:    X2AbilityMultiTarget_TR_PsiPP_SoulScorch
+//  AUTHOR:  TRNEEDANAME
+//  NOTE: Souls Scorch multi-target logic, once again over engineered to death
+//---------------------------------------------------------------------------------------
+
 class X2AbilityMultiTarget_TR_PsiPP_SoulScorch extends X2AbilityMultiTarget_Radius;
 
 simulated function GetMultiTargetOptions(const XComGameState_Ability Ability, out array<AvailableTarget> Targets)
@@ -72,5 +78,5 @@ simulated function GetMultiTargetOptions(const XComGameState_Ability Ability, ou
 		}
 	}
 
-	`LOG("[SoulScorchMultiTarget] Template=" @ TemplateName @ "Targets=" @ Targets.Length @ "RadiusTiles=" @ RadiusTiles @ "CenterTile=" @ CenterTile.X @ CenterTile.Y @ CenterTile.Z, class'X2Ability_PsiPPAbilitySet'.default.EnableLog, 'PsiPP_Psion');
+	`LOG("[SoulScorchMultiTarget] Template=" @ TemplateName @ "Targets=" @ Targets.Length @ "RadiusTiles=" @ RadiusTiles @ "CenterTile=" @ CenterTile.X @ CenterTile.Y @ CenterTile.Z, class'X2Ability_PsiPPAbilitySet'.default.EnableLog, 'PsiPP_PsiSpecialist');
 }

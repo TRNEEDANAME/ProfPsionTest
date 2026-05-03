@@ -1,3 +1,9 @@
+//---------------------------------------------------------------------------------------
+//  FILE:    X2Character_PsiPP_Zombie
+//  AUTHOR:  TRNEEDANAME
+//  NOTE: Zombies everywhere
+//---------------------------------------------------------------------------------------
+
 class X2Character_PsiPP_Zombie extends X2Character config(GameData_CharacterStats);
 
 static function array<X2DataTemplate> CreateTemplates()
@@ -43,6 +49,7 @@ static function X2CharacterTemplate TR_PsiPP_PsiZombie(Name TemplateName)
 	CharTemplate.UnitSize = 1;
 
 	// Traversal Rules
+	// If people want to change that they can use my "Traversal Changer" mod. I am not dealing with those again.
 	CharTemplate.bCanUse_eTraversal_Normal = true;
 	CharTemplate.bCanUse_eTraversal_ClimbOver = true;
 	CharTemplate.bCanUse_eTraversal_ClimbOnto = true;
