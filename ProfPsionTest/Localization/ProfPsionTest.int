@@ -43,6 +43,9 @@ PsiPP_ProficiencyTier3Description = "<font color='#CA7200'>LEVEL III</font> gran
 PsiPP_MindControlFailedDebuff_Name = "Failed Mind Control"
 PsiPP_MindControlFailedDebuff_Description = "Apply <font color='#06c90d'>-<Ability:PsiPP_MindControlFailedDebuff_Dodge_ABH/></font> Dodge, <font color='#06c90d'>-<Ability:PsiPP_MindControlFailedDebuff_Will_ABH/></font> Will and <font color='#06c90d'>-<Ability:PsiPP_MindControlFailedDebuff_Offense_ABH/></font> Aim for 2 turns"
 
+PsiPP_SmotheringFog_Effect_Name = "Smothering Fog"
+PsiPP_SmotheringFog_Effect_Description = "The unit looses <font color='#08861d'><Ability:PsiPP_SmotheringFog_DodgeReduction_ABH/>%</font> dodge and <font color='#08861d'><Ability:PsiPP_SmotheringFog_DefenseReduction_ABH/>%</font> defense for <font color='#06c90d'><Ability:PsiPP_SmotheringFog_NumTurns_ABH/></font> turns"
+
 [X2Effect_PsiPP_NeuralNetwork]
 NeuralNetworkEffectAcquiredString = "<XGParam:StrValue0/!UnitName/> is now part of the neural network."
 

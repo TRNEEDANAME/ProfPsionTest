@@ -612,6 +612,7 @@ static private function bool HandleCorporalTag(name TagText, out string OutStrin
 		case 'PsiPP_Immobilise_Damage_CV_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_Damage_CV); return true;
 		case 'PsiPP_Immobilise_Damage_MG_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_Damage_MG); return true;
 		case 'PsiPP_Immobilise_Damage_BM_ABH': OutString = GetDamageRangeString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_Damage_BM); return true;
+		case 'PsiPP_Immobilise_BypassSustain_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_BypassSustain ? default.bBypassSustain_True : default.bBypassSustain_False; return true;
 		case 'PsiPP_Immobilise_MobilityNerf_Conv_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_MobilityNerf_Conv); return true;
 		case 'PsiPP_Immobilise_MobilityNerf_Mag_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_MobilityNerf_Mag); return true;
 		case 'PsiPP_Immobilise_MobilityNerf_Beam_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Immobilise_MobilityNerf_Beam); return true;
@@ -623,6 +624,7 @@ static private function bool HandleCorporalTag(name TagText, out string OutStrin
 		case 'PsiPP_SmotheringFog_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
 		case 'PsiPP_SmotheringFog_DodgeReduction_ABH': OutString = TruncateFloat(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_DodgeReduction * 100); return true;
 		case 'PsiPP_SmotheringFog_DefenseReduction_ABH': OutString = TruncateFloat(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_DefenseReduction * 100); return true;
+		case 'PsiPP_SmotheringFog_NumTurns_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SmotheringFog_NumTurns); return true;
 
 		case 'PsiPP_Restoration_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_AP_Cost); return true;
 		case 'PsiPP_Restoration_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_Restoration_Cooldown); return true;

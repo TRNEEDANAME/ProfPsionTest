@@ -129,6 +129,9 @@ var config float PsiPP_SmotheringFog_DodgeReduction;
 var config float PsiPP_SmotheringFog_DefenseReduction;
 var config int PsiPP_SmotheringFog_SightRadiusReduction;
 
+var localized string PsiPP_SmotheringFog_Effect_Name;
+var localized string PsiPP_SmotheringFog_Effect_Description;
+
 //? Immobilise
 var config int PsiPP_Immobilise_Cooldown;
 var config int PsiPP_Immobilise_AP_Cost;
@@ -1494,12 +1497,17 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog()
 	DodgeLoss = new class'X2Effect_PsiPP_StatLoss';
 	DodgeLoss.Colour = eColor_Purple;
 	DodgeLoss.PercentStatLoss = default.PsiPP_SmotheringFog_DodgeReduction;
+	DodgeLoss.BuildPersistentEffect(default.PsiPP_SmotheringFog_NumTurns, false, true, false, eGameRule_PlayerTurnBegin);
+	DodgeLoss.bRemoveWhenSourceDies = false;
 	Template.AddTargetEffect(DodgeLoss);
 
 	DefenseLoss = new class'X2Effect_PsiPP_StatLoss';
 	DefenseLoss.Colour = eColor_Purple;
 	DefenseLoss.StatType = eStat_Defense;
 	DefenseLoss.PercentStatLoss = default.PsiPP_SmotheringFog_DefenseReduction;
+	DefenseLoss.SetDisplayInfo(ePerkBuff_Penalty, default.PsiPP_SmotheringFog_Effect_Name, default.PsiPP_SmotheringFog_Effect_Description, "img:///UILibrary_MZChimeraIcons.Grenade_Smoke", true, , Template.AbilitySourceName);
+	DefenseLoss.BuildPersistentEffect(default.PsiPP_SmotheringFog_NumTurns, false, true, false, eGameRule_PlayerTurnBegin);
+	DefenseLoss.bRemoveWhenSourceDies = false;
 	Template.AddTargetEffect(DefenseLoss);
 
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;

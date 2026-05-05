@@ -79,7 +79,7 @@ var config int PsiPP_WitchHunter_BurningDamage;
 var config int PsiPP_WitchHunter_BurningDuration;
 
 var config bool PsiPP_KineticWave_ConsumeAllPoints;
-var config int PsiPP_KineticWave_ConeEndDiameter;
+var config int PsiPP_KineticWave_ConeWidth;
 var config int PsiPP_KineticWave_ConeLength;
 var config int PsiPP_KineticWave_KnockbackDistance;
 var config int PsiPP_KineticWave_DesorientChance;
@@ -151,10 +151,8 @@ static function X2AbilityTemplate TR_PsiPP_KineticWave()
 	
 	ConeMultiTarget = new class'X2AbilityMultiTarget_Cone';
 	ConeMultiTarget.bUseWeaponRadius = true;
-	ConeMultiTarget.ConeEndDiameter = default.PsiPP_KineticWave_ConeEndDiameter * class'XComWorldData'.const.WORLD_StepSize;
+	ConeMultiTarget.ConeEndDiameter = default.PsiPP_KineticWave_ConeWidth * class'XComWorldData'.const.WORLD_StepSize;
 	ConeMultiTarget.ConeLength = default.PsiPP_KineticWave_ConeLength * class'XComWorldData'.const.WORLD_StepSize;
-	ConeMultiTarget.bExcludeSelfAsTargetIfWithinRadius = true;
-	ConeMultiTarget.bLockShooterZ = true;
 	Template.AbilityMultiTargetStyle = ConeMultiTarget;
 
 	KnockbackEffect = new class'X2Effect_Knockback';

@@ -1142,6 +1142,8 @@ static function X2AbilityTemplate TR_PsiPP_SmotheringFog_PEXM()
 
 	DodgeLoss = new class'X2Effect_PsiPP_StatLoss';
 	DodgeLoss.Colour = eColor_Purple;
+	DodgeLoss.BuildPersistentEffect(default.PsiPP_SmotheringFog_NumTurns_PEXM, false, true, false, eGameRule_PlayerTurnBegin);
+	DodgeLoss.bRemoveWhenSourceDies = false;
 	Template.AddTargetEffect(DodgeLoss);
 
 	Template.AbilityTargetStyle = default.SimpleSingleTarget;
