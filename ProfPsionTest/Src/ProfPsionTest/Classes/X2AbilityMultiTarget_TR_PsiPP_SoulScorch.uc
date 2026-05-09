@@ -31,6 +31,10 @@ simulated function GetMultiTargetOptions(const XComGameState_Ability Ability, ou
 	{
 		RadiusTiles = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MassHysteria_Radius;
 	}
+	else if (TemplateName == 'PsiPP_MassHysteria_PEXM')
+	{
+		RadiusTiles = class'X2Ability_PsiPPAbilitySet_PEXM'.default.PsiPP_MassHysteria_Radius_PEXM;
+	}
 	else
 	{
 		RadiusTiles = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_SoulScorch_Radius;

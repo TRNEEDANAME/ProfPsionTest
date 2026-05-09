@@ -10,18 +10,14 @@
 
 class X2DownloadableContentInfo_ProfPsionTest extends X2DownloadableContentInfo;
 
-
 var localized string PsiPP_ConsumeAllPoints_True;
 var localized string PsiPP_ConsumeAllPoints_False;
 
 var localized string bBypassSustain_True;
 var localized string bBypassSustain_False;
 
-var localized string bUnitHasAbility_ProfT3_True;
-var localized string bUnitHasAbility_ProfT3_False;
-
-var localized string bUnitHasAbility_ProfT2_True;
-var localized string bUnitHasAbility_ProfT2_False;
+var localized string PsiPP_ExcludeRoboticTargets_True;
+var localized string PsiPP_ExcludeRoboticTargets_False;
 
 var localized string PsiPP_PreventTargetTeleport_True;
 var localized string PsiPP_PreventTargetTeleport_False;
@@ -647,6 +643,7 @@ static private function bool HandleSergeantTag(name TagText, out string OutStrin
 		case 'PsiPP_NeuralInhibition_Chance_ABH': OutString = GetNeuralInhibitionChanceString(SourceUnit); return true;
 		case 'PsiPP_MindOverMatter_DamageReduction_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindOverMatter_DamageReduction); return true;
 		case 'PsiPP_MindOverMatter_RegenAmountPerTurn_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindOverMatter_RegenAmountPerTurn); return true;
+		case 'PsiPP_MindOverMatter_DamageTypeToIgnore_ABH': OutString = GetMindOverMatterDamageTypeToIgnoreString(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindOverMatter_DamageTypesToIgnoreForDamageReduction); return true;
 		default: return false;
 	}
 }
@@ -807,6 +804,7 @@ static private function bool HandleAWCTag(name TagText, out string OutString)
 		case 'PsiPP_MeltArmour_Damage_BM_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_MeltArmour_Damage_BM.Shred); return true;
 		case 'PsiPP_MeltArmour_AcidDamage_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_MeltArmour_AcidDamage); return true;
 		case 'PsiPP_MeltArmour_AcidDuration_ABH': OutString = string(class'X2Ability_PsiPP_AWC'.default.PsiPP_MeltArmour_AcidDuration); return true;
+		case 'PsiPP_MeltArmour_ExcludeRoboticTargets_ABH': OutString = class'X2Ability_PsiPP_AWC'.default.PsiPP_MeltArmour_ExcludeRoboticTargets ? default.PsiPP_ExcludeRoboticTargets_True : default.PsiPP_ExcludeRoboticTargets_False; return true;
 		default: return false;
 	}
 }
@@ -1196,6 +1194,25 @@ static private function XComGameState_Unit ResolveAbilityTargetUnit(Object Parse
 	}
 
 	return TargetUnit;
+}
+
+static private function string GetMindOverMatterDamageTypeToIgnoreString(array<name> DamageTypeToIgnore)
+{
+	local string OutString;
+	local int i;
+
+	OutString = "";
+	for (i = 0; i < DamageTypeToIgnore.Length; i++)
+	{
+		if (OutString != "")
+		{
+			OutString = OutString $ ", ";
+		}
+
+		OutString = OutString $ string(DamageTypeToIgnore[i]);
+	}
+
+	return OutString;
 }
 
 //! I love counting, these functions do so. They gather unit counts, total damage bonuses and such

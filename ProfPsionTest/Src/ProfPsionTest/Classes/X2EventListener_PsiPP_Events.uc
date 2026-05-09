@@ -206,9 +206,14 @@ static protected function EventListenerReturn PsiPP_ComeBackToMeEL(Object EventD
 		}
 	}
 
-        AbilityRef = UnitState.FindAbility('ComeBackToMe');
+		AbilityRef = UnitState.FindAbility('PsiPP_ComeBackToMe');
+		if (AbilityRef.ObjectID == 0)
+		{
+			AbilityRef = UnitState.FindAbility('ComeBackToMe');
+		}
+
 		AbilityState = XComGameState_Ability(History.GetGameStateForObjectID(AbilityRef.ObjectID));
-		if (AbilityState != none)
+		if (AbilityState != none && AbilityState.iCooldown <= 0)
 		{
 			NewGameState = class'XComGameStateContext_ChangeContainer'.static.CreateChangeState(string(GetFuncName()));
 			UnitState = XComGameState_Unit(NewGameState.ModifyStateObject(UnitState.Class, UnitState.ObjectID));

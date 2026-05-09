@@ -86,6 +86,7 @@ static function ApplyCooldownReduction(int SourceUnitObjectID, XComGameState New
 		return;
 	}
 
+	`log("ProfTier3 -- Number of networked units: " $ NetworkedIndex, class'X2Ability_PsiPPAbilitySet'.default.EnableLog, 'PsiPP_PsiSpecialist');
 	CooldownReduction = (NetworkedIndex / class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_AmountUnitsCooldownReduction) * Max(1, class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier3_CooldownReduction);
 	`log("ProfTier3 -- Cooldown reduction calculated: " $ CooldownReduction, class'X2Ability_PsiPPAbilitySet'.default.EnableLog, 'PsiPP_PsiSpecialist');
 	if (CooldownReduction <= 0)

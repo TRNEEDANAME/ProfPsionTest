@@ -2444,7 +2444,7 @@ static function X2AbilityTemplate TR_PsiPP_MassHysteria_PEXM()
 	local X2AbilityCooldown                  Cooldown;
 	local X2Condition_UnitProperty           UnitPropertyCondition;
 	local X2Condition_UnitImmunities	     UnitImmunityCondition;
-	local X2AbilityMultiTarget_Radius        RadiusMultiTarget;
+	local X2AbilityMultiTarget_TR_PsiPP_SoulScorch RadiusMultiTarget;
 	local X2Effect_PersistentStatChange      DisorientedEffect;
 	local X2Effect_Stunned                   StunEffect;
 	local X2Effect_Panicked                  PanicEffect;
@@ -2501,7 +2501,7 @@ static function X2AbilityTemplate TR_PsiPP_MassHysteria_PEXM()
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);
 	Template.DisplayTargetHitChance = true;
 
-	RadiusMultiTarget = new class'X2AbilityMultiTarget_Radius';
+	RadiusMultiTarget = new class'X2AbilityMultiTarget_TR_PsiPP_SoulScorch';
 	RadiusMultiTarget.fTargetRadius = default.PsiPP_MassHysteria_Radius_PEXM;
 	RadiusMultiTarget.bIgnoreBlockingCover = true;
 	Template.AbilityMultiTargetStyle = RadiusMultiTarget;

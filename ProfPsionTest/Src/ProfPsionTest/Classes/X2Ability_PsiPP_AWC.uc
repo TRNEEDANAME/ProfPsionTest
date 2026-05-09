@@ -1215,7 +1215,12 @@ static function X2AbilityTemplate TR_PsiPP_Phoenix()
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;
 	Template.BuildVisualizationFn = TypicalAbility_BuildVisualization;
 
-	Template.ChosenActivationIncreasePerUse = class'X2AbilityTemplateManager'.default.NonAggressiveChosenActivationIncreasePerUse;
+	if (class'X2Ability_PsiPPAbilitySet'.default.EnableCinematicCamera) {
+		Template.CinescriptCameraType = "Psionic_FireAtUnit";
+	}
+
+	Template.bShowActivation = false;
+	Template.CustomFireAnim = 'PsiPP_ProjectileMedium';
 
 	return Template;
 }
@@ -1608,7 +1613,7 @@ static function X2AbilityTemplate TR_PsiPP_MeltArmour()
 	AcidEffect.bRemoveWhenSourceDies = false;
 	Template.AddTargetEffect(AcidEffect);
 
-	Template.CustomFireAnim = 'PsiPP_ProjectileMedium';
+	Template.CustomFireAnim = 'PsiPP_SelfCast';
 	Template.bShowActivation = false;
 	Template.AbilityConfirmSound = "TacticalUI_ActivateAbility";
 	Template.BuildNewGameStateFn = TypicalAbility_BuildGameState;

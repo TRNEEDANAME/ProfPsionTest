@@ -1,14 +1,35 @@
+## Anims
+- Kinetic Wave : Null Lance --- DONE
+- Void Call : Soulfire --- DONE
+- Mass Hysteria : Void Rift --- DONE
+- Soul Scorch : Void Rift --- DONE
+- Controlled Outburst : Insanity
+- Immobilise : Seems broken, should use Soulfire --- DONE
+- Smothering Fog : Soulfire --- DONE
+- Greater Mind Merge : ????
+- Raise Undead Corpse : Fuse --- DONE
+- Raise Undead Attack : Fuse --- DONE
+- Melt Armour : Fuse --- DONE
+- Mind Control : Domination
+- Soul Burn : Soulfire --- DONE
+- Mind Merge : Holy Warrior
+- Draw Power : Soul Steal --- DONE
+- Mind Burst : Insanity --- DONE
+- Restoration : Fuse --- DONE
+- Phoenix : Soulfire
+
 ## FX
 
 - Kinetic Wave : Null Lance
-- Void Call : Void Rift
+- Void Call : Soulfire
+- Mass Hysteria : Void Rift
 - Soul Scorch : Void Rift
 - Controlled Outburst : Insanity
 - Immobilise : Seems broken, should use Soulfire
 - Smothering Fog : Soulfire
 - Greater Mind Merge : ????
 - Raise Undead Corpse : Fuse
-- Raise Undead Attack : Soulfire
+- Raise Undead Attack : Fuse
 - Melt Armour : Fuse
 - Mind Control : Domination
 - Soul Burn : Soulfire
@@ -16,6 +37,7 @@
 - Draw Power : Soul Steal
 - Mind Burst : Insanity
 - Restoration : Fuse
+- Phoenix : Soulfire
 
 ## Ability
 

@@ -6,7 +6,7 @@
 PsiPP_ConsumeAllPoints_True = "<font color='#CA7200'>is not turn ending</font>"
 PsiPP_ConsumeAllPoints_False = "<font color='#CA7200'>ends the turn</font>"
 
-PsiPP_PreventTargetTeleport_True = "Prevents units from teleporting upon taking damage."
+PsiPP_PreventTargetTeleport_True = "Prevents some units from teleporting upon taking damage."
 PsiPP_PreventTargetTeleport_False = ""
 PsiPP_NetworkTag = "<br/><font color='#08861d'>Networks the target</font>"
 PsiPP_BypassSustainTag = "<br/><font color='#CA7200'>Bypasses Sustain</font>"
@@ -20,6 +20,9 @@ PsiPP_NoCooldown = "<font color='#08861d'>No cooldown</font>"
 ; the text is like so : PsiPP_CooldownFormat_Start + COOLDOWN_VALUE + PsiPP_CooldownFormat_End
 PsiPP_CooldownFormat_Start = "<font color='#08861d'>"
 PsiPP_CooldownFormat_End = "turn cooldown</font>"
+
+PsiPP_ExcludeRoboticTargets_True = "Does not work on robots"
+PsiPP_ExcludeRoboticTargets_False = "Work on robots"
 
 [X2Ability_PsiPPAbilitySet]
 PsiPP_MindMerge_Name = "Mind Merged"
