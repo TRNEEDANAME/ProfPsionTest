@@ -78,7 +78,7 @@ static function int GetNetworkDamageBonus(XComGameState_Unit Attacker, int PerTw
         return 0;
     }
 
-    return (NetworkedIndex / class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits) * PerTwoUnitsBonus;
+    return (NetworkedIndex * PerTwoUnitsBonus) / class'X2Ability_PsiPPAbilitySet'.default.PsiPP_NeuralNetworkTier2_DamageBuffAmountUnits;
 }
 
 function RegisterForEvents(XComGameState_Effect EffectGameState)
@@ -146,31 +146,8 @@ function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGa
     return BonusDamageMod;
 }
 
-function float GetPostDefaultAttackingDamageModifier_CH(
-    XComGameState_Effect EffectState,
-    XComGameState_Unit SourceUnit,
-    Damageable Target,
-    XComGameState_Ability AbilityState,
-    const out EffectAppliedData ApplyEffectParameters,
-    float CurrentDamage,
-    X2Effect_ApplyWeaponDamage WeaponDamageEffect,
-    XComGameState NewGameState)
-{
-    local XComGameState_Ability ResolvedAbilityState;
-
-    ResolvedAbilityState = PsiPP_ResolveAbilityState(AbilityState, ApplyEffectParameters, NewGameState);
-
-    if (!PsiPP_IsEligibleDamageAbility(ResolvedAbilityState))
-    {
-        return 0.0;
-    }
-
-    PsiPP_ProfTier2_BonusDamage = GetNetworkDamageBonus(SourceUnit, DamageMod);
-    return float(PsiPP_ProfTier2_BonusDamage);
-}
-
     defaultproperties
     {
-        PsionicDamageTypeName="psi"
+        PsionicDamageTypeName="Psi"
         bDisplayInSpecialDamageMessageUI = true
     }

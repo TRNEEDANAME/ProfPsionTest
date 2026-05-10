@@ -8,6 +8,11 @@ var name HiveMindAimBonusValueName;
 var name HiveMindCritBonusValueName;
 var name HiveMindDamageBonusValueName;
 
+static function int GetHiveMindDamageBonus(int NetworkSize)
+{
+	return (NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease) / class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AmountUnitDamageIncrease;
+}
+
 event string GetSpecialDamageMessageName()
 {
 	return default.HiveMindDamageBonusReason;
@@ -46,7 +51,7 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 
 	AimBonus = NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AimBuff;
 	CritBonus = NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_CritChanceBuff;
-	DamageBonus = (NetworkSize / class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AmountUnitDamageIncrease) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease;
+	DamageBonus = GetHiveMindDamageBonus(NetworkSize);
 
 	TargetUnit.SetUnitFloatValue(default.HiveMindAimBonusValueName, AimBonus, eCleanup_BeginTactical);
 	TargetUnit.SetUnitFloatValue(default.HiveMindCritBonusValueName, CritBonus, eCleanup_BeginTactical);
@@ -86,8 +91,10 @@ function GetToHitModifiers(XComGameState_Effect EffectState, XComGameState_Unit 
 	local int NetworkSize;
 	local int AimBonus;
 	local int CritBonus;
+	local int DamageBonus;
 	local ShotModifierInfo AimModifier;
 	local ShotModifierInfo CritModifier;
+	local ShotModifierInfo DamageModifier;
 
 	if (Attacker == none || EffectState == none)
 	{
@@ -106,6 +113,7 @@ function GetToHitModifiers(XComGameState_Effect EffectState, XComGameState_Unit 
 
 	AimBonus = NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AimBuff;
 	CritBonus = NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_CritChanceBuff;
+	DamageBonus = GetHiveMindDamageBonus(NetworkSize);
 
 	if (AimBonus > 0)
 	{
@@ -160,7 +168,7 @@ function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGa
 			CasterRef = EffectState.ApplyEffectParameters.SourceStateObjectRef;
 			class'X2Effect_PsiPP_NeuralNetwork'.static.GatherEnemiesInNeuralNetwork(CasterRef, NetworkedRefs);
 			NetworkSize = NetworkedRefs.Length;
-			PsiPP_HiveMind_DamageIncrease_Effect = (NetworkSize / class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AmountUnitDamageIncrease) * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_DamageIncrease;
+			PsiPP_HiveMind_DamageIncrease_Effect = GetHiveMindDamageBonus(NetworkSize);
 			if (PsiPP_HiveMind_DamageIncrease_Effect > 0)
 			{
 				return PsiPP_HiveMind_DamageIncrease_Effect;
@@ -170,7 +178,8 @@ function int GetAttackingDamageModifier(XComGameState_Effect EffectState, XComGa
 		return 0;
 	}
 
-	return int(DamageBonusValue.fValue);
+	PsiPP_HiveMind_DamageIncrease_Effect = int(DamageBonusValue.fValue);
+	return PsiPP_HiveMind_DamageIncrease_Effect;
 }
 
 defaultproperties
