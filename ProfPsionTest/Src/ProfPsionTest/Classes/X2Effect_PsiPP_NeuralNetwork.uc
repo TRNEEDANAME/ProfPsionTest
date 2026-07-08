@@ -28,6 +28,16 @@ simulated protected function OnEffectAdded(const out EffectAppliedData ApplyEffe
 
 	super.OnEffectAdded(ApplyEffectParameters, kNewTargetState, NewGameState, NewEffectState);
 
+		// If the effect was applied to the source itself (self-target), don't keep the network effect.
+		if (ApplyEffectParameters.SourceStateObjectRef.ObjectID == ApplyEffectParameters.TargetStateObjectRef.ObjectID)
+		{
+			if (NewEffectState != none)
+			{
+				NewEffectState.RemoveEffect(NewGameState, NewGameState);
+			}
+			return;
+		}
+
 	SourceUnit = XComGameState_Unit(NewGameState.GetGameStateForObjectID(ApplyEffectParameters.SourceStateObjectRef.ObjectID));
 	if (SourceUnit == none)
 	{
