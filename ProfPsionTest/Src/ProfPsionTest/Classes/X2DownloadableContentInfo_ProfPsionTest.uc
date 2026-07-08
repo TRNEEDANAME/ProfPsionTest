@@ -34,12 +34,14 @@ var localized string PsiPP_CooldownFormat_End;
 
 var config(PsiPPSkills) bool RemovePsiLab;
 
-var privatewrite config bool bPexMActive;
+var privatewrite config bool bPexMActive, bPsiOverhaulV3Active;
 
 static function OnPreCreateTemplates()
 {
 	default.bPexMActive = class'Help'.static.IsModActive('PsionicsExMachina');
-	`LOG("OnPreCreateTemplates bPexMActive: " @ default.bPexMActive, true, 'Psi-Specialist');
+	default.bPsiOverhaulV3Active = class'Help'.static.IsModActive('XCOMPsionicsOverhaulV3');
+	`LOG("OnPreCreateTemplates bPexMActive: " @ default.bPexMActive, default.bPexMActive, 'Psi-Specialist');
+	`LOG("OnPreCreateTemplates bPsiOverhaulV3Active: " @ default.bPsiOverhaulV3Active, default.bPsiOverhaulV3Active, 'Psi-Specialist');
 }
 
 /// <summary>
@@ -61,8 +63,9 @@ static event OnPostTemplatesCreated()
 	local X2AbilityTemplateManager AbilityTemplateManager;
 	local X2AbilityTemplate HunkerDownTemplate;
 	local name RefocusEventName;
+	local bool bPsiOverhaulV3Active;
 
-	if (default.RemovePsiLab)
+	if (default.RemovePsiLab && !bPsiOverhaulV3Active)
 	{
 		TrashTheOldPsiLab();
 	}
