@@ -34,7 +34,7 @@ static function X2DataTemplate CreateTemplate_PsiPP_Zombie_MeleeAttack_CV()
 
 	Template.iRange = 2;
 	Template.iRadius = 1;
-	Template.NumUpgradeSlots = 2;
+	Template.NumUpgradeSlots = 0;
 	Template.InfiniteAmmo = true;
 	Template.iPhysicsImpulse = 5;
 	Template.iIdealRange = 1;
@@ -73,7 +73,7 @@ static function X2DataTemplate CreateTemplate_PsiPP_Zombie_MeleeAttack_MG()
 
 	Template.iRange = 2;
 	Template.iRadius = 1;
-	Template.NumUpgradeSlots = 2;
+	Template.NumUpgradeSlots = 0;
 	Template.InfiniteAmmo = true;
 	Template.iPhysicsImpulse = 5;
 	Template.iIdealRange = 1;
@@ -112,7 +112,7 @@ static function X2DataTemplate CreateTemplate_PsiPP_Zombie_MeleeAttack_BM()
 
 	Template.iRange = 2;
 	Template.iRadius = 1;
-	Template.NumUpgradeSlots = 2;
+	Template.NumUpgradeSlots = 0;
 	Template.InfiniteAmmo = true;
 	Template.iPhysicsImpulse = 5;
 	Template.iIdealRange = 1;
