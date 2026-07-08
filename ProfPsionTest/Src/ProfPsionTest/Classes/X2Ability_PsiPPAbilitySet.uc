@@ -558,7 +558,6 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn()
 	local X2AbilityCooldown                 Cooldown;
 	local X2Effect_PsiPP_NeuralNetwork		NetworkEffect;
 	local X2Effect_Burning					BurningEffect;
-	local X2Condition_UnitEffects           ExcludeEffectsCondition;
 	local X2Condition_AbilityProperty       OverHeatCondition;
 	local X2Condition_UnitType 		   		UnitTypeCondition;
 	local X2Effect_DisableWeapon            DisableWeapon;
@@ -625,9 +624,6 @@ static function X2AbilityTemplate TR_PsiPP_Soulburn()
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
 	NetworkEffect.bApplyOnHit = true;
 	NetworkEffect.bApplyOnMiss = true;
-	ExcludeEffectsCondition = new class'X2Condition_UnitEffects';
-	ExcludeEffectsCondition.AddExcludeEffect(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName, 'AA_DuplicateEffectIgnored');
-	NetworkEffect.TargetConditions.AddItem( ExcludeEffectsCondition );
 	Template.AddTargetEffect(NetworkEffect);
 
 	//* Extra effects
@@ -678,7 +674,6 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 	local X2Effect_Stunned                   StunEffect;
 	local X2Effect_PsiPP_NeuralInhibition	 NeuralInhibitionEffect;
 	local X2Effect_PsiPP_NeuralNetwork       NetworkEffect;
-	local X2Condition_UnitEffects     	     ExcludeEffectsCondition;
 	local X2Condition_UnitType 		   		 UnitTypeCondition;
 	
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_VoidCall');
@@ -769,9 +764,6 @@ static function X2AbilityTemplate TR_PsiPP_VoidCall()
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
 	NetworkEffect.bApplyOnHit = true;
 	NetworkEffect.bApplyOnMiss = true;
-	ExcludeEffectsCondition = new class'X2Condition_UnitEffects';
-	ExcludeEffectsCondition.AddExcludeEffect(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName, 'AA_DuplicateEffectIgnored');
-	NetworkEffect.TargetConditions.AddItem( ExcludeEffectsCondition );
 	Template.AddTargetEffect(NetworkEffect);
 
 	return Template;
@@ -2425,10 +2417,6 @@ static function X2AbilityTemplate TR_PsiPP_ComeBackToMe()
 	StunAfterEnd.ListenerData.EventFn = class'X2EventListener_PsiPP_Events'.static.PsiPP_ComeBackToMeEL;
 	Template.AbilityTriggers.AddItem(StunAfterEnd);
 
-	EffectCondition = new class'X2Condition_UnitEffectsWithAbilitySource';
-	EffectCondition.AddExcludeEffect(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName, 'AA_DuplicateEffectIgnored');
-	Template.AbilityTargetConditions.AddItem(EffectCondition);
-
 	SolaceCondition = new class'X2Condition_PsiPP_ComeBackToMe';
 	Template.AbilityTargetConditions.AddItem(SolaceCondition);
 
@@ -2462,8 +2450,6 @@ static function X2AbilityTemplate TR_PsiPP_ComeBackToMe()
     if (default.EnableCinematicCamera) {
 		Template.CinescriptCameraType = "Psionic_FireAtUnit";
 	}
-
-	Template.ChosenActivationIncreasePerUse = class'X2AbilityTemplateManager'.default.NonAggressiveChosenActivationIncreasePerUse;
 
 	return Template;
 }
@@ -3288,7 +3274,6 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch()
 	local X2Condition_UnitType						UnitTypeCondition;
 	local X2Effect_PsiPP_NeuralNetwork				NetworkEffect;
 	local X2Effect_DisableWeapon					DisableWeapon;
-	local X2Condition_UnitEffects					ExcludeEffectsCondition;
 	local X2Effect_Burning							BurningEffect;
 	local WeaponDamageValue                  		SoulScorchDamageCV;
 	local WeaponDamageValue                  		SoulScorchDamageMG;
@@ -3400,10 +3385,6 @@ static function X2AbilityTemplate TR_PsiPP_SoulScorch()
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
 	NetworkEffect.bApplyOnHit = true;
 	NetworkEffect.bApplyOnMiss = true;
-
-	ExcludeEffectsCondition = new class'X2Condition_UnitEffects';
-	ExcludeEffectsCondition.AddExcludeEffect(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName, 'AA_DuplicateEffectIgnored');
-	NetworkEffect.TargetConditions.AddItem(ExcludeEffectsCondition);
 	Template.AddTargetEffect(NetworkEffect);
 	Template.AddMultiTargetEffect(NetworkEffect);
 
@@ -3510,7 +3491,6 @@ static function X2AbilityTemplate TR_PsiPP_MassHysteria()
 	local X2Effect_Panicked                  PanicEffect;
 	local X2Effect_PsiPP_NeuralInhibition    NeuralInhibitionEffect;
 	local X2Effect_PsiPP_NeuralNetwork       NetworkEffect;
-	local X2Condition_UnitEffects            ExcludeEffectsCondition;
 	local X2Condition_UnitType				 UnitTypeCondition;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_MassHysteria');
@@ -3599,9 +3579,6 @@ static function X2AbilityTemplate TR_PsiPP_MassHysteria()
 	NetworkEffect.DuplicateResponse = eDupe_Ignore;
 	NetworkEffect.bApplyOnHit = true;
 	NetworkEffect.bApplyOnMiss = true;
-	ExcludeEffectsCondition = new class'X2Condition_UnitEffects';
-	ExcludeEffectsCondition.AddExcludeEffect(class'X2Effect_PsiPP_NeuralNetwork'.default.EffectName, 'AA_DuplicateEffectIgnored');
-	NetworkEffect.TargetConditions.AddItem(ExcludeEffectsCondition);
 	Template.AddTargetEffect(NetworkEffect);
 	Template.AddMultiTargetEffect(NetworkEffect);
 
