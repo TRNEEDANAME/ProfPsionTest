@@ -49,6 +49,12 @@ PsiPP_MindControlFailedDebuff_Description = "Apply <font color='#06c90d'>-<Abili
 PsiPP_SmotheringFog_Effect_Name = "Smothering Fog"
 PsiPP_SmotheringFog_Effect_Description = "The unit looses <font color='#08861d'><Ability:PsiPP_SmotheringFog_DodgeReduction_ABH/>%</font> dodge and <font color='#08861d'><Ability:PsiPP_SmotheringFog_DefenseReduction_ABH/>%</font> defense for <font color='#06c90d'><Ability:PsiPP_SmotheringFog_NumTurns_ABH/></font> turns"
 
+PsiPP_MindMerge_SeverConnection_DoesDamage_HelpText_True = "damaging affected networked targets"
+PsiPP_MindMerge_SeverConnection_DoesDamage_HelpText_False = ""
+
+PsiPP_MindMerge_SeverConnection_DoesDamage_DescText_True = "and deals <font color='#06c90d'><Ability:PsiPP_MindMerge_SeverConnection_Damage_CV_ABH/>/<Ability:PsiPP_MindMerge_SeverConnection_Damage_MG_ABH/>/<Ability:PsiPP_MindMerge_SeverConnection_Damage_BM_ABH/></font> damage to linked targets."
+PsiPP_MindMerge_SeverConnection_DoesDamage_DescText_False = ""
+
 [X2Effect_PsiPP_NeuralNetwork]
 NeuralNetworkEffectAcquiredString = "<XGParam:StrValue0/!UnitName/> is now part of the neural network."
 

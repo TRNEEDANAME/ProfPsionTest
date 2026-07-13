@@ -173,9 +173,9 @@ LocPromotionPopupText = "Improves the ally's Aim by <font color='#08861d'><Abili
 
 [PsiPP_MindMerge_SeverConnection X2AbilityTemplate]
 LocFriendlyName = "Sever Connection"
-LocHelpText = "Disconnect all active Mind Merge links, damaging affected networked targets."
-LocLongDescription = "Breaks active Mind Merge links and deals <font color='#06c90d'><Ability:PsiPP_MindMerge_SeverConnection_Damage_CV_ABH/>/<Ability:PsiPP_MindMerge_SeverConnection_Damage_MG_ABH/>/<Ability:PsiPP_MindMerge_SeverConnection_Damage_BM_ABH/></font> damage to linked targets.<br/>Can only be used while a Mind Merge is active.<br/><Ability:PsiPP_MindMerge_SeverConnection_AP_Cost_ABH/>, <Ability:PsiPP_MindMerge_SeverConnection_ConsumeAllPoints_ABH/>, <Ability:PsiPP_MindMerge_SeverConnection_Cooldown_ABH/>."
-LocPromotionPopupText = "Breaks active Mind Merge links and deals <font color='#06c90d'><Ability:PsiPP_MindMerge_SeverConnection_Damage_CV_ABH/>/<Ability:PsiPP_MindMerge_SeverConnection_Damage_MG_ABH/>/<Ability:PsiPP_MindMerge_SeverConnection_Damage_BM_ABH/></font> damage to linked targets.<br/>Can only be used while a Mind Merge is active.<br/><Ability:PsiPP_MindMerge_SeverConnection_AP_Cost_ABH/>, <Ability:PsiPP_MindMerge_SeverConnection_ConsumeAllPoints_ABH/>, <Ability:PsiPP_MindMerge_SeverConnection_Cooldown_ABH/>."
+LocHelpText = "Disconnect all active Mind Merge links, <Ability:PsiPP_MindMerge_SeverConnection_DoesDamageHelpText_ABH/>."
+LocLongDescription = "Breaks active Mind Merge links <Ability:PsiPP_MindMerge_SeverConnection_DoesDamageDescText_ABH/><br/>Can only be used while a Mind Merge is active.<br/><Ability:PsiPP_MindMerge_SeverConnection_AP_Cost_ABH/>, <Ability:PsiPP_MindMerge_SeverConnection_ConsumeAllPoints_ABH/>, <Ability:PsiPP_MindMerge_SeverConnection_Cooldown_ABH/>."
+LocPromotionPopupText = "Breaks active Mind Merge links <Ability:PsiPP_MindMerge_SeverConnection_DoesDamageDescText_ABH/><br/>Can only be used while a Mind Merge is active.<br/><Ability:PsiPP_MindMerge_SeverConnection_AP_Cost_ABH/>, <Ability:PsiPP_MindMerge_SeverConnection_ConsumeAllPoints_ABH/>, <Ability:PsiPP_MindMerge_SeverConnection_Cooldown_ABH/>."
 
 ; ======================================================
 ; =================== CORPORAL =========================

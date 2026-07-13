@@ -47,6 +47,6 @@
 ## Localisation
 
 - Some colours are hard to see (purple used by Psi calculations) : change to easier to see colour --- FIXED
-- Some tags (end turn & such) end with a `.`, 
+- Some tags (end turn & such) end with a `.` --- FIXED
     which can break the flow of a sentence or create weird double ups : Rewrite localisation so it's standardised -- DESC -> NETWORK -> AP COST -> END TURN -> COOLDOWN -> CHARGE
 - Some tags don't apply (show the raw tag instead of value) : Double check --- FIXED

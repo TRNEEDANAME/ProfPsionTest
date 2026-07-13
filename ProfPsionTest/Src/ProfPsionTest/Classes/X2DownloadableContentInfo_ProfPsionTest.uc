@@ -32,6 +32,12 @@ var localized string PsiPP_NoCooldown;
 var localized string PsiPP_CooldownFormat_Start;
 var localized string PsiPP_CooldownFormat_End;
 
+var localized string PsiPP_MindMerge_SeverConnection_DoesDamage_HelpText_True;
+var localized string PsiPP_MindMerge_SeverConnection_DoesDamage_HelpText_False;
+
+var localized string PsiPP_MindMerge_SeverConnection_DoesDamage_DescText_True;
+var localized string PsiPP_MindMerge_SeverConnection_DoesDamage_DescText_False;
+
 var config(PsiPPSkills) bool RemovePsiLab;
 
 var privatewrite config bool bPexMActive, bPsiOverhaulV3Active;
@@ -595,6 +601,9 @@ static private function bool HandleSquaddieTag(name TagText, out string OutStrin
 		case 'PsiPP_MindMerge_ShieldHP_BM_ABH': OutString = string(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_ShieldHPBoost_BM); return true;
 
 		//* MIND MERGE - SEVER CONNECTION
+		case 'PsiPP_MindMerge_SeverConnection_DoesDamageHelpText_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_SeverConnection_DoesDamage ? default.PsiPP_MindMerge_SeverConnection_DoesDamage_HelpText_True : default.PsiPP_MindMerge_SeverConnection_DoesDamage_HelpText_False; return true;
+		case 'PsiPP_MindMerge_SeverConnection_DoesDamageDescText_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_SeverConnection_DoesDamage ? default.PsiPP_MindMerge_SeverConnection_DoesDamage_DescText_True : default.PsiPP_MindMerge_SeverConnection_DoesDamage_DescText_False; return true;
+
 		case 'PsiPP_MindMerge_SeverConnection_AP_Cost_ABH': OutString = ParseAbilityPointCost(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_SeverConnection_AP_Cost); return true;
 		case 'PsiPP_MindMerge_SeverConnection_Cooldown_ABH': OutString = ParseAbilityCooldown(class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_SeverConnection_Cooldown); return true;
 		case 'PsiPP_MindMerge_SeverConnection_ConsumeAllPoints_ABH': OutString = class'X2Ability_PsiPPAbilitySet'.default.PsiPP_MindMerge_SeverConnection_ConsumeAllPoints ? default.PsiPP_ConsumeAllPoints_True : default.PsiPP_ConsumeAllPoints_False; return true;
