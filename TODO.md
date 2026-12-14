@@ -16,7 +16,7 @@
 - Draw Power : Soul Steal --- DONE
 - Mind Burst : Insanity --- DONE
 - Restoration : Fuse --- DONE
-- Phoenix : Soulfire
+- Phoenix : Soulfire --- DONE
 
 ## FX
 
@@ -50,3 +50,27 @@
 - Some tags (end turn & such) end with a `.` --- FIXED
     which can break the flow of a sentence or create weird double ups : Rewrite localisation so it's standardised -- DESC -> NETWORK -> AP COST -> END TURN -> COOLDOWN -> CHARGE
 - Some tags don't apply (show the raw tag instead of value) : Double check --- FIXED
+
+
+--------------
+
+
+Recall : Use the standard Psi anim (medium) & Templar FX
+Kinetic Wave : FX
+Pillar : doesn't show the pillar
+Soul burn : FX
+Embrace the Void : FX
+Mind Burst : FX
+Soul scorch : FX
+Mass Hysteria : FX
+Controlled outburst : FX
+Smothering fog : FX
+Restoration : FX
+Raise undead : FX & anim (medium cast)
+Turn undead : FX
+Draw power : FX
+Melt armour : FX
+Mind control : FX
+Power of many : FX & anim (medium cast)
+Disconnect : FX
+Greater mind merge : FX & anim (use selfcast)

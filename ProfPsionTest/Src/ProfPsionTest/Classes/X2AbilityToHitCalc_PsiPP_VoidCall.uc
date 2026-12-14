@@ -6,6 +6,14 @@
 
 class X2AbilityToHitCalc_PsiPP_VoidCall extends X2AbilityToHitCalc;
 
+// The raw formula, kept separate from the game state so it can be run with arbitrary values (see X2DownloadableContentInfo_PsiPP_Debug).
+static function int CalcHitChance(int SourcePsi, int TargetWill, optional out int DefendVal)
+{
+	DefendVal = TargetWill / 2;
+
+	return Clamp(SourcePsi - DefendVal, 0, 100);
+}
+
 protected function int GetHitChance(XComGameState_Ability kAbility, AvailableTarget kTarget, optional out ShotBreakdown m_ShotBreakdown, optional bool bDebugLog = false)
 {
 	local ShotBreakdown EmptyShotBreakdown;
@@ -30,8 +38,7 @@ protected function int GetHitChance(XComGameState_Ability kAbility, AvailableTar
 	}
 
 	AttackVal = class'X2Effect_PsiPP_NeuralNetwork_Buff'.static.GetEffectivePsiOffenseForUnit(SourceUnit);
-	DefendVal = TargetUnit.GetCurrentStat(eStat_Will) / 2;
-	TargetRoll = Clamp(AttackVal - DefendVal, 0, 100);
+	TargetRoll = CalcHitChance(AttackVal, int(TargetUnit.GetCurrentStat(eStat_Will)), DefendVal);
 	`log("VoidCall ToHit: Source=" $ SourceUnit.ObjectID $
 		" Psi=" $ AttackVal $
 		" TargetWillHalf=" $ DefendVal, class'X2Ability_PsiPPAbilitySet'.default.EnableLog);

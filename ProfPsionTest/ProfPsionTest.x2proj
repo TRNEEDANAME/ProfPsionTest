@@ -62,7 +62,7 @@
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_ProficiencyTier2.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_ProficiencyTier3.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_WOTC_APA_AddAbilitiesToTarget.uc" />
-    <Content Include="Src\ProfPsionTest\Classes\X2DownloadableContentInfo_ProfPsionTest.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2DLCInfo_ProfPsionTest.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_Immobilise.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Effect_PsiPP_StatLoss.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Condition_PsiPP_Health.uc" />
@@ -155,6 +155,7 @@
     <Content Include="Config\XComStukovLoot.ini" />
     <Content Include="Src\ProfPsionTest\Classes\X2Ability_PsiPPAbilitySet_PEXM.uc" />
     <Content Include="Src\ProfPsionTest\Classes\X2Ability_PsiPP_AWC_PEXM.uc" />
+    <Content Include="Src\ProfPsionTest\Classes\X2DownloadableContentInfo_PsiPP_Debug.uc" />
     <Content Include="Content\TR_PsiPP_Content_MindMerged.upk" />
   </ItemGroup>
 </Project>

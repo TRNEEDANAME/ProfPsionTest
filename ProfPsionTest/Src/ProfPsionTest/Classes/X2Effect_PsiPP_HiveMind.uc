@@ -91,10 +91,10 @@ function GetToHitModifiers(XComGameState_Effect EffectState, XComGameState_Unit 
 	local int NetworkSize;
 	local int AimBonus;
 	local int CritBonus;
-	local int DamageBonus;
+	//local int DamageBonus;
 	local ShotModifierInfo AimModifier;
 	local ShotModifierInfo CritModifier;
-	local ShotModifierInfo DamageModifier;
+	//local ShotModifierInfo DamageModifier;
 
 	if (Attacker == none || EffectState == none)
 	{
@@ -113,7 +113,7 @@ function GetToHitModifiers(XComGameState_Effect EffectState, XComGameState_Unit 
 
 	AimBonus = NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_AimBuff;
 	CritBonus = NetworkSize * class'X2Ability_PsiPPAbilitySet'.default.PsiPP_HiveMind_CritChanceBuff;
-	DamageBonus = GetHiveMindDamageBonus(NetworkSize);
+	//DamageBonus = GetHiveMindDamageBonus(NetworkSize);
 
 	if (AimBonus > 0)
 	{

@@ -102,11 +102,11 @@ PhotoboothSoloBLines_Female[0]="Using enemies's mind against them"
 
 ; - GTS Unlocks -
 
-[TR_PsiProficiencyClassUnlock1 X2SoldierAbilityUnlockTemplate]
+[TR_PsiPP_GTSUnlock1 X2SoldierAbilityUnlockTemplate]
 DisplayName = "Psi-Specialist: Deep Meditation I"
 Summary = "All Psi-Specialist soldiers' Gift Ability Squaddie proficiency will now start at level 2, regardless of rank."
 
-[TR_PsiProficiencyClassUnlock2 X2SoldierAbilityUnlockPsion]
+[TR_PsiPP_GTSUnlock2 X2SoldierAbilityUnlockPsion]
 DisplayName = "Psi-Specialist: Deep Meditation II"
 Summary = "All Psi-Specialist soldiers' Gift Ability Squaddie proficiency will now start at level 3, regardless of rank.<br/><br/><font color='#CA7200'>Requires Psi-Specialist: Deep Meditation I</font>"
 
@@ -265,6 +265,12 @@ LocHelpText = "Deal massive damage to a humanoid enemy or raise a humanoid corps
 LocLongDescription = "Grants two active abilities: Turn Undead (attack) and Raise Undead (corpse reanimation).<br/>The Zombie has <font color='#06c90d'><Ability:PsiPP_TurnUndead_ZombieHP_ABH></font> health,1 Armour and 12 Mobility. It can perform a basic melee attack against adjacent enemies for <font color='#06c90d'><Ability:PsiPP_TurnUndead_ZombieDamage_ABH></font>."
 LocPromotionPopupText = "Grants two active abilities: Turn Undead (attack) and Raise Undead (corpse reanimation).<br/>The Zombie has <font color='#06c90d'><Ability:PsiPP_TurnUndead_ZombieHP_ABH></font> health,1 Armour and 12 Mobility. It can perform a basic melee attack against adjacent enemies for <font color='#06c90d'><Ability:PsiPP_TurnUndead_ZombieDamage_ABH></font>."
 
+[PsiPP_ReleaseZombie X2AbilityTemplate]
+LocFriendlyName = "Release a zombie"
+LocHelpText = "Release a zombie, removing the link between the <Ability:ClassName/> and the zombie"
+LocLongDescription = "Release a zombie"
+LocPromotionPopupText = "Release a zombie"
+
 [PsiPP_Stasis X2AbilityTemplate]
 LocFriendlyName = "Stasis"
 LocHelpText = "Stuns the target for <font color='#06c90d'><Ability:PsiPP_Stasis_TurnForEffect_ABH/></font> turn, but renders them immune to any damage or attack, it can be targeted on allies or the <Ability:ClassName/>"
@@ -388,8 +394,8 @@ LocPromotionPopupText = "Send an enemy into a Berserk state"
 [PsiPP_Phoenix X2AbilityTemplate]
 LocFriendlyName = "Phoenix"
 LocHelpText = "Revive a Bleeding Out/Unconscious ally unit and heal them"
-LocLongDescription = "Target a bleeding out/unconscious ally and revive them, healing them for <font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Conv_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Mag_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Beam_ABH/></font> at the same time. If the <Ability:ClassName/> has Restoration, the ally also gets <font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Conv_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Mag_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Beam_ABH/></font> Health Regen for <font color='#CA7200'><Ability:PsiPP_Restoration_NumTurnOfRegen_ABH/></font> turns.<Ability:PsiPP_Phoenix_AP_Cost_ABH/>, <Ability:PsiPP_Phoenix_ConsumeAllPoints_ABH/>, it has a <Ability:PsiPP_Phoenix_Cooldown_ABH/>."
-LocLongDescription = "Target a bleeding out/unconscious ally and revive them, healing them for <font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Conv_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Mag_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_HealHP_Beam_ABH/></font> at the same time. If the <Ability:ClassName/> has Restoration, the ally also gets <font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Conv_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Mag_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Restoration_RegenPerUse_Beam_ABH/></font> Health Regen for <font color='#CA7200'><Ability:PsiPP_Restoration_NumTurnOfRegen_ABH/></font> turns.<Ability:PsiPP_Phoenix_AP_Cost_ABH/>, <Ability:PsiPP_Phoenix_ConsumeAllPoints_ABH/>, it has a <Ability:PsiPP_Phoenix_Cooldown_ABH/>."
+LocLongDescription = "Target a bleeding out/unconscious ally and revive them, healing them for <font color='#06c90d'><Ability:PsiPP_Phoenix_HealHP_Conv_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Phoenix_HealHP_Mag_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Phoenix_HealHP_Beam_ABH/></font> at the same time. If the <Ability:ClassName/> has Restoration, the ally also gets <font color='#06c90d'><Ability:PsiPP_Phoenix_RegenPerUse_Conv_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Phoenix_RegenPerUse_Mag_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Phoenix_RegenPerUse_Beam_ABH/></font> Health Regen for <font color='#CA7200'><Ability:PsiPP_Restoration_NumTurnOfRegen_ABH/></font> turns.<Ability:PsiPP_Phoenix_AP_Cost_ABH/>, <Ability:PsiPP_Phoenix_ConsumeAllPoints_ABH/>, it has a <Ability:PsiPP_Phoenix_Cooldown_ABH/>."
+LocLongDescription = "Target a bleeding out/unconscious ally and revive them, healing them for <font color='#06c90d'><Ability:PsiPP_Phoenix_HealHP_Conv_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Phoenix_HealHP_Mag_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Phoenix_HealHP_Beam_ABH/></font> at the same time. If the <Ability:ClassName/> has Restoration, the ally also gets <font color='#06c90d'><Ability:PsiPP_Phoenix_RegenPerUse_Conv_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Phoenix_RegenPerUse_Mag_ABH/></font>/<font color='#06c90d'><Ability:PsiPP_Phoenix_RegenPerUse_Beam_ABH/></font> Health Regen for <font color='#CA7200'><Ability:PsiPP_Restoration_NumTurnOfRegen_ABH/></font> turns.<Ability:PsiPP_Phoenix_AP_Cost_ABH/>, <Ability:PsiPP_Phoenix_ConsumeAllPoints_ABH/>, it has a <Ability:PsiPP_Phoenix_Cooldown_ABH/>."
 
 [PsiPP_MindBurst X2AbilityTemplate]
 LocFriendlyName = "Mind Burst"
@@ -518,6 +524,13 @@ LocFriendlyName = "Turn Undead"
 LocHelpText = "Deal massive damage to a humanoid enemy or raise a humanoid corpse as a Psi-Zombie"
 LocLongDescription = "Grants two active abilities: Turn Undead (attack) and Raise Undead (corpse reanimation).<br/>The Zombie has <font color='#06c90d'><Ability:PsiPP_TurnUndead_ZombieHP_ABH_PEXM></font> health,1 Armour and 12 Mobility. It can perform a basic melee attack against adjacent enemies for <font color='#06c90d'><Ability:PsiPP_TurnUndead_ZombieDamage_ABH_PEXM></font>."
 LocPromotionPopupText = "Grants two active abilities: Turn Undead (attack) and Raise Undead (corpse reanimation).<br/>The Zombie has <font color='#06c90d'><Ability:PsiPP_TurnUndead_ZombieHP_ABH_PEXM></font> health,1 Armour and 12 Mobility. It can perform a basic melee attack against adjacent enemies for <font color='#06c90d'><Ability:PsiPP_TurnUndead_ZombieDamage_ABH_PEXM></font>."
+
+[PsiPP_ReleaseZombie_PEXM X2AbilityTemplate]
+LocFriendlyName = "Release a zombie"
+LocHelpText = "Release a zombie, removing the link between the <Ability:ClassName/> and the zombie"
+LocLongDescription = "Release a zombie"
+LocPromotionPopupText = "Release a zombie"
+
 
 [PsiPP_Stasis_PEXM X2AbilityTemplate]
 LocFriendlyName = "Stasis"

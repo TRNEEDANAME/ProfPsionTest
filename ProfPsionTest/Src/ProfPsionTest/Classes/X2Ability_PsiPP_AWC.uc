@@ -828,9 +828,9 @@ static function X2AbilityTemplate TR_PsiPP_Recall()
 	local X2Effect_RemoveEffects			RemoveEffects;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Recall');
-	Template.IconImage = "img:///UILibrary_XPACK_Common.PerkIcons.UIPerk_Exchange";
+	Template.IconImage = "img:///UILibrary_XPACK_Common.PerkIcons.UIPerk_teleportally";
 
-	Template.AbilitySourceName = 'eAbilitySource_Standard';
+	Template.AbilitySourceName = 'eAbilitySource_Psionic';
 	Template.eAbilityIconBehaviorHUD = eAbilityIconBehavior_AlwaysShow;
 	Template.Hostility = eHostility_Offensive;
 	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.CLASS_CORPORAL_PRIORITY;
@@ -872,8 +872,6 @@ static function X2AbilityTemplate TR_PsiPP_Recall()
 	Template.AbilityToHitCalc = default.DeadEye;
 
 	GetOverHereEffect = new class'X2Effect_GetOverHere';
- 	GetOverHereEffect.OverrideStartAnimName = 'NO_GrapplePullStart';
- 	GetOverHereEffect.OverrideStopAnimName = 'NO_GrapplePullStop';
 	GetOverHereEffect.RequireVisibleTile = true;
 	Template.AddTargetEffect(GetOverHereEffect);
 
@@ -892,26 +890,110 @@ static function X2AbilityTemplate TR_PsiPP_Recall()
 	Template.bFrameEvenWhenUnitIsHidden = true;
 	Template.ActionFireClass = class'XComGame.X2Action_ViperGetOverHere';
 	Template.ActivationSpeech = 'Justice';
+	Template.CinescriptCameraType = "ChosenWarlock_TeleportAlly";
 		
 	return Template;
 }
 
-static function PsiPP_Recall_BuildVisualization(XComGameState VisualizeGameState)
+simulated function PsiPP_Recall_BuildVisualization(XComGameState VisualizeGameState)
 {
 	local XComGameStateVisualizationMgr VisMgr;
-	local X2Action_ViperGetOverHere GetOverHereAction;
-	local X2Action_ExitCover ExitCover;
+	local XComGameStateHistory History;
+	local XComGameStateContext_Ability  AbilityContext;
+	local StateObjectReference InteractingUnitRef;
+	local X2AbilityTemplate AbilityTemplate;
+	local VisualizationActionMetadata SourceTrack, EmptyTrack, ActionMetadata;
+	local int i;
+	local XComGameState_WorldEffectTileData WorldDataUpdate;
+	local X2Action_PlayAnimation AnimAction;
+	local X2Action_MoveVisibleTeleport TargetTeleport;
+	local X2Action_PlayEffect EffectAction;
+	local X2Action_MarkerNamed JoinActions;
+	local Array<X2Action> LeafNodes;
+	local X2Action_CameraLookAt LookAtAction;
+	local X2Action_Delay DelayAction;
 
 	VisMgr = `XCOMVISUALIZATIONMGR;
+	History = `XCOMHISTORY;
 
-	TypicalAbility_BuildVisualization(VisualizeGameState);
+	AbilityContext = XComGameStateContext_Ability(VisualizeGameState.GetContext());
+	AbilityTemplate = class'XComGameState_Ability'.static.GetMyTemplateManager().FindAbilityTemplate(AbilityContext.InputContext.AbilityTemplateName);
 
-	ExitCover = X2Action_ExitCover(VisMgr.GetNodeOfType(VisMgr.BuildVisTree, class'X2Action_ExitCover'));
-	ExitCover.bUsePreviousGameState = true;
+	//Configure the visualization track for the shooter
+	//****************************************************************************************
+	InteractingUnitRef = AbilityContext.InputContext.SourceObject;
 
-	GetOverHereAction = X2Action_ViperGetOverHere(VisMgr.GetNodeOfType(VisMgr.BuildVisTree, class'X2Action_ViperGetOverHere'));
-	GetOverHereAction.StartAnimName = 'MZ_StranglePullStart';
-	GetOverHereAction.StopAnimName = 'MZ_StranglePullStop';
+	SourceTrack = EmptyTrack;
+	SourceTrack.StateObject_OldState = History.GetGameStateForObjectID(InteractingUnitRef.ObjectID, eReturnType_Reference, VisualizeGameState.HistoryIndex - 1);
+	SourceTrack.StateObject_NewState = VisualizeGameState.GetGameStateForObjectID(InteractingUnitRef.ObjectID);
+	SourceTrack.VisualizeActor = History.GetVisualizer(InteractingUnitRef.ObjectID);
+
+	// Have the camera look at the Warlock
+	LookAtAction = X2Action_CameraLookAt(class'X2Action_CameraLookAt'.static.AddToVisualizationTree(SourceTrack, AbilityContext));
+	LookAtAction.LookAtActor = SourceTrack.VisualizeActor;
+	LookAtAction.BlockUntilActorOnScreen = true;
+
+	// Exit Cover, Play anim, enter cover
+	class'X2Action_ExitCover_TeleportAlly'.static.AddToVisualizationTree(SourceTrack, AbilityContext);
+
+	AnimAction = X2Action_PlayAnimation(class'X2Action_PlayAnimation'.static.AddToVisualizationTree(SourceTrack, AbilityContext));
+	AnimAction.Params.AnimName = 'PsiPP_Recall';
+
+	class'X2Action_EnterCover'.static.AddToVisualizationTree(SourceTrack, AbilityContext);
+
+	//****************************************************************************************
+	//Configure the visualization track for the Target
+	//****************************************************************************************
+	// Wait for notify, Play FX out, Delay, Play FX in
+	InteractingUnitRef = AbilityContext.InputContext.PrimaryTarget;
+
+	ActionMetadata = EmptyTrack;
+	ActionMetadata.StateObject_OldState = History.GetGameStateForObjectID(InteractingUnitRef.ObjectID, eReturnType_Reference, VisualizeGameState.HistoryIndex - 1);
+	ActionMetadata.StateObject_NewState = VisualizeGameState.GetGameStateForObjectID(InteractingUnitRef.ObjectID);
+	ActionMetadata.VisualizeActor = History.GetVisualizer(InteractingUnitRef.ObjectID);
+
+	LookAtAction = X2Action_CameraLookAt(class'X2Action_CameraLookAt'.static.AddToVisualizationTree(ActionMetadata, AbilityContext, false, AnimAction));
+	LookAtAction.LookAtActor = ActionMetadata.VisualizeActor;
+	LookAtAction.BlockUntilActorOnScreen = true;
+	LookAtAction.AddInputEvent('Visualizer_AbilityHit');
+
+	// move action
+	class'X2VisualizerHelpers'.static.ParsePath(AbilityContext, ActionMetadata);
+
+	TargetTeleport = X2Action_MoveVisibleTeleport(VisMgr.GetNodeOfType(VisMgr.BuildVisTree, class'X2Action_MoveVisibleTeleport', ActionMetadata.VisualizeActor));
+	TargetTeleport.PlayAnim = false;
+	TargetTeleport.bLookAtEndPos = true;
+
+	EffectAction = X2Action_PlayEffect(class'X2Action_PlayEffect'.static.AddToVisualizationTree(ActionMetadata, AbilityContext, false, , TargetTeleport.ParentActions));
+	EffectAction.EffectName = "FX_Chosen_Teleport.P_Chosen_Teleport_Out_w_Sound";
+	EffectAction.EffectLocation = AbilityContext.InputContext.MovementPaths[0].MovementData[0].Position;
+
+	EffectAction = X2Action_PlayEffect(class'X2Action_PlayEffect'.static.AddToVisualizationTree(ActionMetadata, AbilityContext, true, TargetTeleport));
+	EffectAction.EffectName = "FX_Chosen_Teleport.P_Chosen_Teleport_In_w_Sound";
+	EffectAction.EffectLocation = AbilityContext.InputContext.MovementPaths[0].MovementData[1].Position;
+
+	DelayAction = X2Action_Delay(class'X2Action_Delay'.static.AddToVisualizationTree(ActionMetadata, AbilityContext, true, EffectAction));
+	DelayAction.Duration = 1.5;
+
+	//****************************************************************************************
+
+	foreach VisualizeGameState.IterateByClassType(class'XComGameState_WorldEffectTileData', WorldDataUpdate)
+	{
+		ActionMetadata = EmptyTrack;
+		ActionMetadata.VisualizeActor = none;
+		ActionMetadata.StateObject_NewState = WorldDataUpdate;
+		ActionMetadata.StateObject_OldState = WorldDataUpdate;
+
+		for (i = 0; i < AbilityTemplate.AbilityTargetEffects.Length; ++i)
+		{
+			AbilityTemplate.AbilityTargetEffects[i].AddX2ActionsForVisualization(VisualizeGameState, ActionMetadata, AbilityContext.FindTargetEffectApplyResult(AbilityTemplate.AbilityTargetEffects[i]));
+		}
+
+	}
+
+	VisMgr.GetAllLeafNodes(VisMgr.BuildVisTree, LeafNodes);
+	JoinActions = X2Action_MarkerNamed(class'X2Action_MarkerNamed'.static.AddToVisualizationTree(SourceTrack, AbilityContext, false, , LeafNodes));
+	JoinActions.SetName("Join_TeleportAlly");
 }
 
 
@@ -1158,6 +1240,7 @@ static function X2AbilityTemplate TR_PsiPP_Phoenix()
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_Phoenix');
 
 	Template.IconImage = "img:///UILibrary_PerkIcons.UIPerk_rapidregeneration";
+	Template.AbilitySourceName = 'eAbilitySource_Psionic';
 	Template.ShotHUDPriority = class'UIUtilities_Tactical'.const.STABILIZE_PRIORITY;
 	Template.bUseAmmoAsChargesForHUD = true;
 	Template.Hostility = eHostility_Defensive;

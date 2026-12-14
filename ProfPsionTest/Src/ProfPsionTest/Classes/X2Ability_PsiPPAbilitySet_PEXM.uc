@@ -1993,7 +1993,7 @@ static function X2AbilityTemplate TR_PsiPP_ReleaseZombie_PEXM()
 {
 	local X2AbilityTemplate				Template;
 	local X2AbilityCost_ActionPoints    ActionPointCost;
-	local X2Effect_RemoveEffects		PerkEffect;
+	local X2Effect_KillUnit				KillUnitEffect;
 
 	`CREATE_X2ABILITY_TEMPLATE(Template, 'PsiPP_ReleaseZombie_PEXM');
 
@@ -2014,9 +2014,11 @@ static function X2AbilityTemplate TR_PsiPP_ReleaseZombie_PEXM()
 
 	Template.AbilityShooterConditions.AddItem(default.LivingShooterProperty);
 
-	PerkEffect = new class'X2Effect_RemoveEffects';
-	PerkEffect.EffectNamesToRemove.AddItem(class'X2Ability_Sectoid'.default.SireZombieLinkName);
-	Template.AddTargetEffect(PerkEffect);
+	// Kill the zombie, same as when a Sectoid's sired zombies die (removing the SireZombieLink effect alone does nothing)
+	KillUnitEffect = new class'X2Effect_KillUnit';
+	KillUnitEffect.BuildPersistentEffect(1, false, false, false, eGameRule_PlayerTurnBegin);
+	KillUnitEffect.DeathActionClass = class'X2Action_ZombieSireDeath';
+	Template.AddTargetEffect(KillUnitEffect);
 
 	Template.AbilityTargetStyle = default.SelfTarget;
 	Template.AbilityTriggers.AddItem(default.PlayerInputTrigger);

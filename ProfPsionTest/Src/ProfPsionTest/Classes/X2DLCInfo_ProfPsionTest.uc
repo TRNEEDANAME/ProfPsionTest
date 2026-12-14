@@ -1,5 +1,5 @@
 //---------------------------------------------------------------------------------------
-//  FILE:   XComDownloadableContentInfo_ProfPsionTest.uc
+//  FILE:   X2DLCInfo_ProfPsionTest.uc
 //
 //	Use the X2DownloadableContentInfo class to specify unique mod behavior when the
 //  player creates a new campaign or loads a saved game.
@@ -8,7 +8,7 @@
 //  Copyright (c) 2016 Firaxis Games, Inc. All rights reserved.
 //---------------------------------------------------------------------------------------
 
-class X2DownloadableContentInfo_ProfPsionTest extends X2DownloadableContentInfo;
+class X2DLCInfo_ProfPsionTest extends X2DownloadableContentInfo;
 
 var localized string PsiPP_ConsumeAllPoints_True;
 var localized string PsiPP_ConsumeAllPoints_False;
@@ -69,9 +69,8 @@ static event OnPostTemplatesCreated()
 	local X2AbilityTemplateManager AbilityTemplateManager;
 	local X2AbilityTemplate HunkerDownTemplate;
 	local name RefocusEventName;
-	local bool bPsiOverhaulV3Active;
 
-	if (default.RemovePsiLab && !bPsiOverhaulV3Active)
+	if (default.RemovePsiLab && !default.bPsiOverhaulV3Active)
 	{
 		TrashTheOldPsiLab();
 	}

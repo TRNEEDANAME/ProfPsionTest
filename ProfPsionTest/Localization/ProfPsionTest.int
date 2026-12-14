@@ -1,10 +1,10 @@
 ; Now we are doing some Localisation shenanigans.
 ; These aren't the "proper" way to do it, but take a look at the entire bloody thing and ask yourself "how", because I need to know.
 
-[X2DownloadableContentInfo_ProfPsionTest]
+[X2DLCInfo_ProfPsionTest]
 
-PsiPP_ConsumeAllPoints_True = "<font color='#CA7200'>is not turn ending</font>"
-PsiPP_ConsumeAllPoints_False = "<font color='#CA7200'>ends the turn</font>"
+PsiPP_ConsumeAllPoints_True = "<font color='#CA7200'>ends the turn</font>"
+PsiPP_ConsumeAllPoints_False = "<font color='#CA7200'>is not turn ending</font>"
 
 PsiPP_PreventTargetTeleport_True = "Prevents some units from teleporting upon taking damage."
 PsiPP_PreventTargetTeleport_False = ""
